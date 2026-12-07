@@ -1,0 +1,172 @@
+// Shared cross-module contracts for the darts app.
+// Single source of truth for types used by domain logic, storage, API and UI.
+
+// ---- Darts ----
+/** 0 = miss, 1 single, 2 double, 3 triple */
+export type Multiplier = 0 | 1 | 2 | 3;
+/**
+ * segment 0–20 or 25. Bull = {25,2}, outer bull = {25,1}.
+ * X01 miss = {0,0}. ATC dart = {target,1} hit or {target,0} miss.
+ */
+export interface Dart {
+  segment: number;
+  multiplier: Multiplier;
+}
+
+// ---- X01 ----
+export interface X01Settings {
+  start: number;
+  doubleOut: boolean;
+  doubleIn: boolean;
+  legsToWin: number;
+}
+/**
+ * One thrown dart. On a bust, the busting dart has isBust=true; the whole turn
+ * (same leg/player/turn) then counts as 0 for the player's remaining and stats.
+ */
+export interface X01Throw {
+  leg: number;
+  playerId: string;
+  turn: number;
+  dartNo: 1 | 2 | 3;
+  dart: Dart;
+  /** counted score: 0 if the player has not yet doubled in */
+  score: number;
+  remainingBefore: number;
+  isBust: boolean;
+}
+export interface X01Game {
+  id: string;
+  settings: X01Settings;
+  playerIds: string[];
+  throws: X01Throw[];
+  startedAt: string;
+}
+export interface X01View {
+  leg: number;
+  currentPlayerId: string;
+  dartNo: 1 | 2 | 3;
+  turnDarts: Dart[];
+  remaining: Record<string, number>;
+  legsWon: Record<string, number>;
+  finished: boolean;
+  winnerId: string | null;
+}
+
+// ---- Around the Clock ----
+export interface AtcSettings {
+  bullFinish: boolean;
+}
+export interface AtcThrow {
+  playerId: string;
+  turn: number;
+  dartNo: 1 | 2 | 3;
+  target: number;
+  hit: boolean;
+}
+export interface AtcGame {
+  id: string;
+  settings: AtcSettings;
+  playerIds: string[];
+  throws: AtcThrow[];
+  startedAt: string;
+}
+export interface AtcView {
+  currentPlayerId: string;
+  dartNo: 1 | 2 | 3;
+  /** current target per player, null once the player completed all targets */
+  target: Record<string, number | null>;
+  dartsUsed: Record<string, number>;
+  finished: boolean;
+  winnerIds: string[];
+}
+
+// ---- Wire format (API + outbox) ----
+export type GameType = 'x01' | 'atc';
+export type GameStatus = 'finished' | 'abandoned';
+export interface DartRow {
+  leg: number;
+  playerId: string;
+  turn: number;
+  dartNo: number;
+  segment: number;
+  multiplier: number;
+  score: number;
+  isBust: boolean;
+  /** X01 only; null for ATC */
+  remainingBefore: number | null;
+}
+export interface GamePayload {
+  id: string;
+  type: GameType;
+  status: GameStatus;
+  settings: X01Settings | AtcSettings;
+  playerIds: string[];
+  startedAt: string;
+  finishedAt: string;
+  /** null on ATC tie or abandoned game */
+  winnerPlayerId: string | null;
+  darts: DartRow[];
+}
+export interface Player {
+  id: string;
+  name: string;
+  isMe: boolean;
+}
+export interface GameSummary {
+  id: string;
+  type: GameType;
+  status: GameStatus;
+  startedAt: string;
+  winnerPlayerId: string | null;
+  playerIds: string[];
+}
+
+// ---- Stats ----
+export interface GameDarts {
+  gameId: string;
+  type: GameType;
+  status: GameStatus;
+  startedAt: string;
+  winnerPlayerId: string | null;
+  /** from the game's settings; false for ATC */
+  doubleOut: boolean;
+  /** this player's darts only */
+  darts: DartRow[];
+}
+export interface X01GameStats {
+  gameId: string;
+  startedAt: string;
+  threeDartAvg: number;
+  first9Avg: number;
+  checkoutAttempts: number;
+  checkoutHits: number;
+  highestCheckout: number | null;
+  c100: number;
+  c140: number;
+  c180: number;
+  dartsPerLegWon: number[];
+}
+export interface AtcGameStats {
+  gameId: string;
+  startedAt: string;
+  /** null if the player did not complete all targets */
+  totalDarts: number | null;
+  dartsPerTarget: Record<number, number>;
+}
+export interface PlayerStats {
+  x01: {
+    games: X01GameStats[];
+    totals: Omit<X01GameStats, 'gameId' | 'startedAt' | 'dartsPerLegWon'> & {
+      checkoutPct: number | null;
+      avgDartsPerLeg: number | null;
+    };
+    /** keyed by dartLabel, e.g. "T20", "D16", "5", "Bull", "Miss" */
+    segmentHits: Record<string, number>;
+  };
+  atc: {
+    games: AtcGameStats[];
+    best: number | null;
+    avgDartsPerTarget: Record<number, number>;
+  };
+}
