@@ -77,7 +77,7 @@ Per player, over time (chart) and per game:
 - Own-phone multiplayer: real accounts; `players` gets an optional user link, existing data stays.
 - Camera detection (v2/v3): fills `darts` instead of the keypad. Reliable detection is hard (commercial systems use 2–3 fixed cameras); to be scoped separately.
 - Option to move to Hetzner + Coolify if Cloudflare ever stops fitting.
-- Native app path: wrap the same React app with **Capacitor** (+ Capgo for OTA updates) if camera detection needs native performance. Considered and rejected for now: Flutter + Shorebird, React Native + Expo (both full rewrites), Electron (desktop only), TWA (no gain over PWA).
+- Native app path (Konsti: "Capacitor or TWA later"): **TWA** for a Play-Store/APK wrapper with updates via the website, or **Capacitor** (+ Capgo for OTA) if camera detection needs native performance. Both reuse the same React app. Rejected: Flutter + Shorebird, React Native + Expo (full rewrites), Electron (desktop only).
 
 ## Left to the builder
 Visual design details, component structure, exact chart types, checkout-table source, test setup.
