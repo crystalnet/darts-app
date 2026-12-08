@@ -28,10 +28,11 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
     const c = loadCurrent();
     return c && c.type === 'x01' ? c.game : null;
   });
-  const [bust, setBust] = useState(false);
+  const [bustId, setBustId] = useState<string | null>(null); // player who just busted
+  const [notice, setNotice] = useState<string | null>(null); // last visit total / leg won
   const [saveFailed, setSaveFailed] = useState(false);
   const bustTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const submitted = useRef(false); // enqueue exactly once, even with StrictMode double effects
+  const submitted = useRef(false); // Save enqueues exactly once (double taps / StrictMode)
 
   const names = new Map(cachedPlayers().map((p) => [p.id, p.name]));
   const nameOf = (id: string) => names.get(id) ?? 'Player';
@@ -45,15 +46,6 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
 
   useEffect(() => () => clearTimeout(bustTimer.current), []);
 
-  // Finished: queue the result once, drop the running game, try to sync.
-  useEffect(() => {
-    if (!game || !view?.finished || submitted.current) return;
-    submitted.current = true;
-    if (!enqueue(x01ToPayload(game, 'finished', view.winnerId))) setSaveFailed(true);
-    clearCurrent();
-    void flush(api.putGame).catch(() => undefined);
-  }, [game, view]);
-
   if (!game || !view) return null;
 
   const update = (g: Game) => {
@@ -61,27 +53,61 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
     setGame(g);
   };
 
+  const clearFlash = () => {
+    clearTimeout(bustTimer.current);
+    setBustId(null);
+    setNotice(null);
+  };
+
   const onDart = (d: Dart) => {
     if (finished) return;
     const next = addX01Dart(game, d);
     update(next);
-    clearTimeout(bustTimer.current);
-    if (next.throws[next.throws.length - 1]?.isBust) {
-      setBust(true);
-      bustTimer.current = setTimeout(() => setBust(false), 1500);
-    } else setBust(false);
+    clearFlash();
+    const last = next.throws[next.throws.length - 1];
+    const nv = deriveX01(next);
+    if (last.isBust) setBustId(last.playerId);
+    // a turn ends on bust, third dart or a won leg: show what it scored
+    if (last.isBust || last.dartNo === 3 || nv.leg !== view.leg) {
+      const total = last.isBust
+        ? 0
+        : next.throws
+            .filter((t) => t.leg === last.leg && t.playerId === last.playerId && t.turn === last.turn)
+            .reduce((sum, t) => sum + t.score, 0);
+      setNotice(nv.leg !== view.leg ? `Leg to ${nameOf(last.playerId)}` : `${nameOf(last.playerId)}: ${total}`);
+    }
+    bustTimer.current = setTimeout(() => {
+      setBustId(null);
+      setNotice(null);
+    }, 2000);
   };
 
   const onUndo = () => {
-    clearTimeout(bustTimer.current);
-    setBust(false);
+    clearFlash();
     update(undoX01(game));
+  };
+
+  // Finished game stays as `current` until saved, so the checkout dart can still be undone.
+  const save = () => {
+    if (submitted.current || !view.winnerId) return;
+    submitted.current = true;
+    if (!enqueue(x01ToPayload(game, 'finished', view.winnerId))) {
+      submitted.current = false; // keep the running game so Save can be retried
+      setSaveFailed(true);
+      return;
+    }
+    clearCurrent();
+    void flush(api.putGame).catch(() => undefined);
+    navigate({ name: 'home' });
   };
 
   const quit = () => {
     if (!window.confirm('Quit this game? It will be saved as abandoned.')) return;
+    if (!enqueue(x01ToPayload(game, 'abandoned', null))) {
+      setSaveFailed(true); // stay here, game stays running
+      return;
+    }
     submitted.current = true;
-    enqueue(x01ToPayload(game, 'abandoned', null));
     clearCurrent();
     void flush(api.putGame).catch(() => undefined);
     navigate({ name: 'home' });
@@ -103,15 +129,18 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
           ))}
         </ul>
         {saveFailed && <p className="error">Could not save game on this device</p>}
-        <button className="btn btn--primary" onClick={() => navigate({ name: 'home' })}>Done</button>
+        <button className="btn btn--primary" onClick={save}>Save</button>
+        <button className="btn" onClick={onUndo}>Undo last dart</button>
       </main>
     );
   }
 
   const remaining = view.remaining[view.currentPlayerId];
+  const { doubleIn, doubleOut, start } = game.settings;
+  const notIn = doubleIn && remaining === start;
   const hint =
-    remaining <= 170
-      ? suggestCheckout(remaining, (4 - view.dartNo) as 1 | 2 | 3, game.settings.doubleOut)
+    remaining <= 170 && !notIn
+      ? suggestCheckout(remaining, (4 - view.dartNo) as 1 | 2 | 3, doubleOut)
       : null;
 
   return (
@@ -119,12 +148,16 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
       <header className="topbar">
         <button className="btn btn--ghost" onClick={quit}>Quit</button>
         <h1>
-          {game.settings.start} - Leg {view.leg}
+          {start} - Leg {view.leg}
         </h1>
+        {doubleIn && <span className="x01game__badge">DI</span>}
+        {doubleOut && <span className="x01game__badge">DO</span>}
       </header>
-      <Scoreboard game={game} view={view} nameOf={nameOf} bust={bust} />
+      <Scoreboard game={game} view={view} nameOf={nameOf} bustPlayerId={bustId} />
       <div className="x01game__info">
-        {bust && <p className="x01game__bust" role="alert">BUST</p>}
+        {bustId && <p className="x01game__bust" role="alert">BUST</p>}
+        {notice && <p className="x01game__notice">{notice}</p>}
+        {saveFailed && <p className="error">Could not save game on this device</p>}
         {hint && <p className="x01game__hint">Checkout: {hint.map(dartLabel).join(' ')}</p>}
       </div>
       <Keypad onDart={onDart} onUndo={onUndo} canUndo={game.throws.length > 0} />

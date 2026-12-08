@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Dart, Multiplier } from '../../domain/types';
+import type { Dart } from '../../domain/types';
 
 const SEGMENTS = [...Array.from({ length: 20 }, (_, i) => i + 1), 25];
 const MODS: { label: string; m: 1 | 2 | 3 }[] = [
@@ -17,7 +17,7 @@ interface Props {
 
 /** Number grid 1-20 + 25 with an S/D/T modifier that resets to S after every dart. */
 export default function Keypad({ onDart, onUndo, canUndo, disabled }: Props) {
-  const [mod, setMod] = useState<Multiplier>(1);
+  const [mod, setMod] = useState<1 | 2 | 3>(1);
 
   const throwDart = (d: Dart) => {
     onDart(d);
@@ -46,7 +46,7 @@ export default function Keypad({ onDart, onUndo, canUndo, disabled }: Props) {
             className="btn keypad__key"
             // the bull has no treble
             disabled={disabled || (s === 25 && mod === 3)}
-            onClick={() => throwDart({ segment: s, multiplier: mod === 0 ? 1 : mod })}
+            onClick={() => throwDart({ segment: s, multiplier: mod })}
           >
             {s}
           </button>
