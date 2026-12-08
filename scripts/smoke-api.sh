@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# End-to-end smoke test of the Pages Functions API against local wrangler + local D1.
+# Self-contained: starts the dev server, runs checks, stops it. Exits non-zero on any mismatch.
+set -u
+cd "$(dirname "$0")/.."
+
+PORT=8788
+BASE="http://localhost:$PORT"
+TMP="${TMPDIR:-/tmp}/darts-smoke.$$"
+mkdir -p "$TMP"
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$TMP/xdg}" WRANGLER_SEND_METRICS=false
+
+[ -f .dev.vars ] || printf 'APP_PASSWORD=test\nSESSION_SECRET=test\n' > .dev.vars
+[ -d dist ] || npm run build || exit 1
+
+# Fresh local DB so reruns are deterministic.
+PERSIST="$TMP/state"
+npx wrangler d1 migrations apply darts --local --persist-to "$PERSIST" || exit 1
+npx wrangler pages dev dist --port "$PORT" --persist-to "$PERSIST" > "$TMP/server.log" 2>&1 &
+SERVER=$!
+cleanup() { pkill -P "$SERVER" 2>/dev/null; kill "$SERVER" 2>/dev/null; rm -rf "$TMP"; }
+trap cleanup EXIT
+
+for _ in $(seq 1 60); do
+  curl -s -o /dev/null "$BASE/api/players" && break
+  sleep 1
+done
+curl -s -o /dev/null "$BASE/api/players" || { echo "server did not start"; cat "$TMP/server.log"; exit 1; }
+
+FAIL=0
+check() { # name expected actual
+  if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: expected '$2' got '$3'"; FAIL=1; fi
+}
+code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+
+check "login wrong password" 401 "$(code -X POST -H 'content-type: application/json' -d '{"password":"nope"}' "$BASE/api/login")"
+check "no cookie" 401 "$(code "$BASE/api/players")"
+
+# The cookie is Secure and we talk plain http, so extract the token and send it explicitly.
+curl -s -D "$TMP/h" -o /dev/null -X POST -H 'content-type: application/json' -d '{"password":"test"}' "$BASE/api/login"
+check "login ok" "204" "$(head -1 "$TMP/h" | awk '{print $2}')"
+TOKEN=$(grep -i '^set-cookie:' "$TMP/h" | sed -E 's/^[^:]*: *session=([^;]*).*/\1/' | tr -d '\r')
+grep -i '^set-cookie:' "$TMP/h" | grep -q 'HttpOnly; Secure; SameSite=Strict; Max-Age=31536000; Path=/' \
+  && echo "ok   cookie flags" || { echo "FAIL cookie flags"; FAIL=1; }
+C=(-H "Cookie: session=$TOKEN" -H 'content-type: application/json')
+
+check "create player" 201 "$(code "${C[@]}" -X POST -d '{"id":"p1","name":"Konsti","isMe":true}' "$BASE/api/players")"
+check "create player 2" 201 "$(code "${C[@]}" -X POST -d '{"id":"p2","name":"Anna","isMe":false}' "$BASE/api/players")"
+check "patch isMe" 200 "$(code "${C[@]}" -X PATCH -d '{"isMe":true}' "$BASE/api/players/p2")"
+check "isMe moved" '[{"id":"p1","name":"Konsti","isMe":false},{"id":"p2","name":"Anna","isMe":true}]' \
+  "$(curl -s "${C[@]}" "$BASE/api/players")"
+
+GAME='{"id":"g1","type":"x01","status":"finished","settings":{"start":501,"doubleOut":true,"doubleIn":false,"legsToWin":1},"playerIds":["p1","p2"],"startedAt":"2026-01-01T10:00:00Z","finishedAt":"2026-01-01T10:20:00Z","winnerPlayerId":"p1","darts":[{"leg":1,"playerId":"p1","turn":1,"dartNo":1,"segment":20,"multiplier":3,"score":60,"isBust":false,"remainingBefore":501},{"leg":1,"playerId":"p2","turn":1,"dartNo":1,"segment":25,"multiplier":2,"score":50,"isBust":false,"remainingBefore":501}]}'
+check "put game 1st" 200 "$(code "${C[@]}" -X PUT -d "$GAME" "$BASE/api/games/g1")"
+check "put game 2nd" 200 "$(code "${C[@]}" -X PUT -d "$GAME" "$BASE/api/games/g1")"
+check "put id mismatch" 400 "$(code "${C[@]}" -X PUT -d "$GAME" "$BASE/api/games/other")"
+check "put unknown player" 400 "$(code "${C[@]}" -X PUT -d "${GAME//\"p2\"/\"zz\"}" "$BASE/api/games/g1")"
+check "put invalid payload" 400 "$(code "${C[@]}" -X PUT -d '{"id":"g1"}' "$BASE/api/games/g1")"
+
+LIST=$(curl -s "${C[@]}" "$BASE/api/games?limit=50")
+check "game listed once" '[{"id":"g1","type":"x01","status":"finished","startedAt":"2026-01-01T10:00:00Z","winnerPlayerId":"p1","playerIds":["p1","p2"]}]' "$LIST"
+
+# Dart count is verified straight in the local D1 (no API exposes raw darts).
+DARTS=$(npx wrangler d1 execute darts --local --persist-to "$PERSIST" --json --command 'SELECT COUNT(*) AS n FROM darts' 2>/dev/null | grep -o '"n": *[0-9]*' | grep -o '[0-9]*$')
+check "darts count unchanged after 2 PUTs" 2 "$DARTS"
+
+check "stats stub" '{}' "$(curl -s "${C[@]}" "$BASE/api/stats/p1")"
+check "delete game" 204 "$(code "${C[@]}" -X DELETE "$BASE/api/games/g1")"
+check "game gone" '[]' "$(curl -s "${C[@]}" "$BASE/api/games")"
+DARTS=$(npx wrangler d1 execute darts --local --persist-to "$PERSIST" --json --command 'SELECT COUNT(*) AS n FROM darts' 2>/dev/null | grep -o '"n": *[0-9]*' | grep -o '[0-9]*$')
+check "darts cascaded" 0 "$DARTS"
+
+[ "$FAIL" = 0 ] && echo "SMOKE OK" || { echo "SMOKE FAILED"; exit 1; }
