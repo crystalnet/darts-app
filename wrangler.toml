@@ -1,0 +1,9 @@
+name = "darts-app"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "darts"
+database_id = "local-placeholder" # real id is set at deploy
+migrations_dir = "migrations"
