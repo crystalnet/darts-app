@@ -67,7 +67,9 @@ check "game listed once" '[{"id":"g1","type":"x01","status":"finished","startedA
 DARTS=$(npx wrangler d1 execute darts --local --persist-to "$PERSIST" --json --command 'SELECT COUNT(*) AS n FROM darts' 2>/dev/null | grep -o '"n": *[0-9]*' | grep -o '[0-9]*$')
 check "darts count unchanged after 2 PUTs" 2 "$DARTS"
 
-check "stats stub" '{}' "$(curl -s "${C[@]}" "$BASE/api/stats/p1")"
+STATS=$(curl -s "${C[@]}" "$BASE/api/stats/p1")
+check "stats x01 avg > 0" true "$(echo "$STATS" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).x01.totals.threeDartAvg>0))')"
+check "stats unknown player" 404 "$(code "${C[@]}" "$BASE/api/stats/nobody")"
 check "delete game" 204 "$(code "${C[@]}" -X DELETE "$BASE/api/games/g1")"
 check "game gone" '[]' "$(curl -s "${C[@]}" "$BASE/api/games")"
 DARTS=$(npx wrangler d1 execute darts --local --persist-to "$PERSIST" --json --command 'SELECT COUNT(*) AS n FROM darts' 2>/dev/null | grep -o '"n": *[0-9]*' | grep -o '[0-9]*$')
