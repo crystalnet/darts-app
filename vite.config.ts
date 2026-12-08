@@ -25,6 +25,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // The plugin only sets these for injectRegister 'auto'; without them a new SW
+        // waits until every app instance is closed (never, for a PWA kept in memory).
+        skipWaiting: true,
+        clientsClaim: true,
         navigateFallbackDenylist: [/^\/api\//],
       },
     }),
