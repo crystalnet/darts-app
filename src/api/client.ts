@@ -7,6 +7,13 @@ export class AuthError extends Error {
   }
 }
 
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
 async function request(method: string, path: string, body?: unknown): Promise<Response> {
   const res = await fetch(path, {
     method,
@@ -15,7 +22,7 @@ async function request(method: string, path: string, body?: unknown): Promise<Re
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (res.status === 401) throw new AuthError();
-  if (!res.ok) throw new Error(`${method} ${path} failed: ${res.status}`);
+  if (!res.ok) throw new ApiError(res.status, `${method} ${path} failed: ${res.status}`);
   return res;
 }
 

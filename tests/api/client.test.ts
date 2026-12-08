@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { api, AuthError } from '../../src/api/client';
+import { api, ApiError, AuthError } from '../../src/api/client';
 
 const mock = (status: number, body?: unknown) =>
   vi.stubGlobal('fetch', vi.fn(async () => new Response(body === undefined ? null : JSON.stringify(body), { status })));
@@ -13,6 +13,8 @@ describe('api client', () => {
   it('500 -> Error with status', async () => {
     mock(500);
     await expect(api.games()).rejects.toThrow(/500/);
+    await expect(api.games()).rejects.toMatchObject({ status: 500 });
+    await expect(api.games()).rejects.toBeInstanceOf(ApiError);
   });
   it('parses json and sends credentials', async () => {
     mock(200, [{ id: 'a' }]);

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { enqueue, flush, pending } from '../../src/storage/outbox';
 import { AuthError } from '../../src/api/client';
 import type { GamePayload } from '../../src/domain/types';
@@ -58,5 +58,22 @@ describe('outbox', () => {
     expect(f2).toBe(f1);
     await f1;
     expect(calls).toBe(1);
+  });
+  it('keeps a newer same-id payload enqueued during send', async () => {
+    enqueue(p('a', { v: 1 }));
+    await flush(async () => { enqueue(p('a', { v: 2 })); });
+    expect(pending()).toHaveLength(1);
+    expect((pending()[0] as unknown as { v: number }).v).toBe(2);
+  });
+  it('enqueue returns false instead of throwing when storage fails', () => {
+    expect(enqueue(p('a'))).toBe(true);
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+    expect(enqueue(p('b'))).toBe(false);
+    spy.mockRestore();
+  });
+  it('filters junk entries', async () => {
+    localStorage.setItem('darts.outbox', JSON.stringify([null, 5, {}, { id: 'a' }]));
+    expect(ids()).toEqual(['a']);
+    expect(await flush(async () => {})).toBe('ok');
   });
 });
