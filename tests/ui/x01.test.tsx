@@ -20,6 +20,7 @@ import X01Setup from '../../src/ui/screens/X01Setup';
 import X01Game from '../../src/ui/screens/X01Game';
 import { loadCurrent, saveCurrent } from '../../src/storage/localGame';
 import { enqueue, pending } from '../../src/storage/outbox';
+import { addX01Dart } from '../../src/domain/x01';
 import type { X01Game as Game } from '../../src/domain/types';
 
 const players = [
@@ -84,6 +85,78 @@ describe('X01Setup', () => {
     render(<X01Setup navigate={navigate} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Go to Players' }));
     expect(navigate).toHaveBeenCalledWith({ name: 'players' });
+  });
+});
+
+describe('X01Setup with a game in progress', () => {
+  const ASK = 'A game is in progress. Save it and start a new one?';
+  const queued = () => vi.mocked(enqueue).mock.calls[0][0];
+  /** old game g1 with one dart thrown (or checked out when `finish`) */
+  const seedOld = (finish = false) => {
+    const g = seed(finish ? 40 : 301);
+    saveCurrent({ type: 'x01', game: addX01Dart(g, finish ? { segment: 20, multiplier: 2 } : { segment: 20, multiplier: 1 }) });
+  };
+  const startNew = async () => {
+    await waitFor(() => expect(screen.getByRole('button', { name: /Konsti/ }).getAttribute('aria-pressed')).toBe('true'));
+    key('Start game');
+  };
+
+  it('cancel keeps the old game and stays on setup', async () => {
+    seedOld();
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const navigate = vi.fn();
+    render(<X01Setup navigate={navigate} />);
+    await startNew();
+    expect(confirm).toHaveBeenCalledWith(ASK);
+    expect(loadCurrent()?.game.id).toBe('g1');
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('OK queues the running game as abandoned and starts the new one', async () => {
+    seedOld();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const navigate = vi.fn();
+    render(<X01Setup navigate={navigate} />);
+    await startNew();
+    // outbox is already drained by the flush, so inspect what was queued
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(queued()).toMatchObject({ id: 'g1', status: 'abandoned', winnerPlayerId: null });
+    expect(queued().darts).toHaveLength(1);
+    expect(loadCurrent()?.game.id).not.toBe('g1');
+    expect(navigate).toHaveBeenCalledWith({ name: 'x01-game' });
+    expect(api.putGame).toHaveBeenCalled();
+  });
+
+  it('OK queues a finished-but-unsaved game as finished with its winner', async () => {
+    seedOld(true);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<X01Setup navigate={vi.fn()} />);
+    await startNew();
+    expect(queued()).toMatchObject({ id: 'g1', status: 'finished', winnerPlayerId: 'p1' });
+  });
+
+  it('OK with an untouched old game queues nothing', async () => {
+    seed(301);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const navigate = vi.fn();
+    render(<X01Setup navigate={navigate} />);
+    await startNew();
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(loadCurrent()?.game.id).not.toBe('g1');
+    expect(navigate).toHaveBeenCalledWith({ name: 'x01-game' });
+  });
+
+  it('keeps the old game and warns when it cannot be queued', async () => {
+    seedOld();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.mocked(enqueue).mockReturnValueOnce(false);
+    const navigate = vi.fn();
+    render(<X01Setup navigate={navigate} />);
+    await startNew();
+    expect(screen.getByText('Could not save game on this device')).toBeTruthy();
+    expect(loadCurrent()?.game.id).toBe('g1');
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
 

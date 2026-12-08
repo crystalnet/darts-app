@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { AuthError } from '../../api/client';
-import { saveCurrent } from '../../storage/localGame';
+import { api, AuthError } from '../../api/client';
+import { loadCurrent, saveCurrent } from '../../storage/localGame';
+import { flush } from '../../storage/outbox';
+import { finishCurrent } from '../finishCurrent';
 import type { Player, X01Game } from '../../domain/types';
 import { cachedPlayers, loadPlayers } from '../playersCache';
 import type { Navigate } from '../nav';
@@ -18,6 +20,7 @@ export default function X01Setup({ navigate }: { navigate: Navigate }) {
   const [doubleOut, setDoubleOut] = useState(true);
   const [doubleIn, setDoubleIn] = useState(false);
   const [legsToWin, setLegsToWin] = useState(1);
+  const [saveFailed, setSaveFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -50,6 +53,15 @@ export default function X01Setup({ navigate }: { navigate: Navigate }) {
 
   const begin = () => {
     if (!canStart) return;
+    // an unsaved running game is queued first, never silently overwritten
+    const old = loadCurrent();
+    if (old) {
+      if (!window.confirm('A game is in progress. Save it and start a new one?')) return;
+      if (!finishCurrent(old)) {
+        setSaveFailed(true); // old game stays current
+        return;
+      }
+    }
     const game: X01Game = {
       id: crypto.randomUUID(),
       settings: { start: startValue, doubleOut, doubleIn, legsToWin },
@@ -58,6 +70,7 @@ export default function X01Setup({ navigate }: { navigate: Navigate }) {
       startedAt: new Date().toISOString(),
     };
     saveCurrent({ type: 'x01', game });
+    if (old) void flush(api.putGame).catch(() => undefined);
     navigate({ name: 'x01-game' });
   };
 
@@ -141,6 +154,7 @@ export default function X01Setup({ navigate }: { navigate: Navigate }) {
         )}
       </section>
 
+      {saveFailed && <p className="error">Could not save game on this device</p>}
       <button className="btn btn--primary x01setup__start" disabled={!canStart} onClick={begin}>
         Start game
       </button>

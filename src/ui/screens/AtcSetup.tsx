@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import '../styles/atc.css';
-import { AuthError } from '../../api/client';
+import { api, AuthError } from '../../api/client';
 import type { AtcGame, Player } from '../../domain/types';
-import { saveCurrent } from '../../storage/localGame';
+import { loadCurrent, saveCurrent } from '../../storage/localGame';
+import { flush } from '../../storage/outbox';
+import { finishCurrent } from '../finishCurrent';
 import type { Navigate } from '../nav';
 import { cachedPlayers, loadPlayers } from '../playersCache';
 
@@ -14,6 +16,7 @@ export default function AtcSetup({ navigate }: { navigate: Navigate }) {
   // selected player ids in tap order; null = untouched (then "me" is preselected)
   const [selected, setSelected] = useState<string[] | null>(null);
   const [bullFinish, setBullFinish] = useState(false);
+  const [warn, setWarn] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -40,6 +43,15 @@ export default function AtcSetup({ navigate }: { navigate: Navigate }) {
   };
 
   const start = () => {
+    // an unsaved running game is queued first, never silently overwritten
+    const old = loadCurrent();
+    if (old) {
+      if (!window.confirm('A game is in progress. Save it and start a new one?')) return;
+      if (!finishCurrent(old)) {
+        setWarn(true); // old game stays current
+        return;
+      }
+    }
     const game: AtcGame = {
       id: crypto.randomUUID(),
       settings: { bullFinish },
@@ -48,6 +60,7 @@ export default function AtcSetup({ navigate }: { navigate: Navigate }) {
       startedAt: new Date().toISOString(),
     };
     saveCurrent({ type: 'atc', game });
+    if (old) flush(api.putGame).catch(() => {});
     navigate({ name: 'atc-game' });
   };
 
@@ -87,6 +100,7 @@ export default function AtcSetup({ navigate }: { navigate: Navigate }) {
             <input type="checkbox" checked={bullFinish} onChange={(e) => setBullFinish(e.target.checked)} />
             Finish on bull (after 20)
           </label>
+          {warn && <p className="atc-game__warn">Could not save game on this device</p>}
           <button className="btn btn--primary atc-setup__start" disabled={sel.length === 0} onClick={start}>
             Start
           </button>

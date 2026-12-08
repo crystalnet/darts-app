@@ -94,6 +94,71 @@ describe('AtcSetup', () => {
   });
 });
 
+describe('AtcSetup with a game in progress', () => {
+  const ASK = 'A game is in progress. Save it and start a new one?';
+  const queued = () => vi.mocked(enqueue).mock.calls[0][0];
+  const startNew = async () => {
+    await screen.findByRole('button', { name: /Anna/, pressed: true });
+    click('Start');
+  };
+
+  it('cancel keeps the old game and stays on setup', async () => {
+    seed(addAtcDart(mk(['a']), true));
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const navigate = vi.fn();
+    render(<AtcSetup navigate={navigate} />);
+    await startNew();
+    expect(confirm).toHaveBeenCalledWith(ASK);
+    expect(loadCurrent()?.game.id).toBe('g1');
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('OK queues the running game as abandoned and starts the new one', async () => {
+    seed(addAtcDart(mk(['a', 'b']), true));
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const navigate = vi.fn();
+    render(<AtcSetup navigate={navigate} />);
+    await startNew();
+    // outbox is already drained by the flush, so inspect what was queued
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(queued()).toMatchObject({ id: 'g1', type: 'atc', status: 'abandoned', winnerPlayerId: null });
+    expect(loadCurrent()?.game.id).not.toBe('g1');
+    expect(navigate).toHaveBeenCalledWith({ name: 'atc-game' });
+    expect(api.putGame).toHaveBeenCalled();
+  });
+
+  it('OK queues a completed-but-unsaved game as finished', async () => {
+    seed(playOut(mk(['a'])));
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<AtcSetup navigate={vi.fn()} />);
+    await startNew();
+    expect(queued()).toMatchObject({ id: 'g1', status: 'finished', winnerPlayerId: 'a' });
+  });
+
+  it('OK with an untouched old game queues nothing', async () => {
+    seed(mk(['a']));
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const navigate = vi.fn();
+    render(<AtcSetup navigate={navigate} />);
+    await startNew();
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith({ name: 'atc-game' });
+  });
+
+  it('keeps the old game and warns when it cannot be queued', async () => {
+    seed(addAtcDart(mk(['a']), true));
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.mocked(enqueue).mockReturnValueOnce(false);
+    const navigate = vi.fn();
+    render(<AtcSetup navigate={navigate} />);
+    await startNew();
+    expect(screen.getByText('Could not save game on this device')).toBeTruthy();
+    expect(loadCurrent()?.game.id).toBe('g1');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
 describe('AtcGame', () => {
   it('advances target, passes turn after 3 darts, undo restores', () => {
     seed(mk(['a', 'b']));
