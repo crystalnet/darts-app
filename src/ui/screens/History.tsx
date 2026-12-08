@@ -66,6 +66,9 @@ export default function History({ navigate }: { navigate: Navigate }) {
                 </div>
                 <span>{g.playerIds.map(name).join(' vs ')}</span>
                 {g.winnerPlayerId && <span className="history__winner">Winner: {name(g.winnerPlayerId)}</span>}
+                {!g.winnerPlayerId && g.tiedPlayerIds && g.tiedPlayerIds.length > 0 && (
+                  <span className="history__winner">Tie: {g.tiedPlayerIds.map(name).join(', ')}</span>
+                )}
               </div>
               <button className="btn btn--danger" aria-label="Delete game" onClick={() => remove(g)}>Delete</button>
             </li>

@@ -120,6 +120,8 @@ export interface GameSummary {
   startedAt: string;
   winnerPlayerId: string | null;
   playerIds: string[];
+  /** Finished ATC games without a sole winner: the tied players (seating order). */
+  tiedPlayerIds?: string[];
 }
 
 // ---- Stats ----

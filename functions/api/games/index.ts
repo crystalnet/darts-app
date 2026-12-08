@@ -1,5 +1,6 @@
 import { json, type Env } from '../../lib/env'
 import type { GameSummary } from '../../../src/domain/types'
+import { atcTiedPlayers, type AtcPlayerTotals } from '../../lib/atcTie'
 
 interface Row {
   id: string
@@ -23,5 +24,33 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     .bind(limit)
     .all<Row>()
   const out: GameSummary[] = results.map((r) => ({ ...r, playerIds: r.playerIds ? r.playerIds.split(',') : [] }))
+  await addAtcTies(env, out)
   return json(out)
+}
+
+// A finished ATC game without a sole winner is a tie; derive the tied players from dart totals.
+async function addAtcTies(env: Env, games: GameSummary[]): Promise<void> {
+  const ties = games.filter((g) => g.type === 'atc' && g.status === 'finished' && !g.winnerPlayerId)
+  if (ties.length === 0) return
+  // One placeholder per game: the list is capped at 500 rows, D1 allows 100 bound params per statement.
+  const totals = new Map<string, AtcPlayerTotals[]>()
+  const bull = new Map<string, boolean>()
+  for (let i = 0; i < ties.length; i += 90) {
+    const ids = ties.slice(i, i + 90).map((g) => g.id)
+    const { results } = await env.DB.prepare(
+      `SELECT d.game_id AS gameId, g.settings_json AS settings, d.player_id AS playerId,
+              count(*) AS darts, sum(d.multiplier > 0) AS hits
+       FROM darts d JOIN games g ON g.id = d.game_id
+       WHERE d.game_id IN (${ids.map(() => '?').join(',')})
+       GROUP BY d.game_id, d.player_id`,
+    )
+      .bind(...ids)
+      .all<AtcPlayerTotals & { gameId: string; settings: string }>()
+    for (const r of results) {
+      if (!totals.has(r.gameId)) totals.set(r.gameId, [])
+      totals.get(r.gameId)!.push({ playerId: r.playerId, darts: r.darts, hits: r.hits })
+      bull.set(r.gameId, JSON.parse(r.settings)?.bullFinish === true)
+    }
+  }
+  for (const g of ties) g.tiedPlayerIds = atcTiedPlayers(g.playerIds, totals.get(g.id) ?? [], bull.get(g.id) ?? false)
 }

@@ -37,6 +37,14 @@ describe('History', () => {
     expect(screen.getByText('Winner: Konsti')).toBeTruthy()
   })
 
+  it('shows the tied players of an ATC tie', async () => {
+    vi.mocked(api.games).mockResolvedValue([
+      { id: 'g3', type: 'atc', status: 'finished', startedAt: '2026-01-03T10:00:00Z', winnerPlayerId: null, playerIds: ['p1', 'p2'], tiedPlayerIds: ['p1', 'p2'] },
+    ])
+    render(<History navigate={vi.fn()} />)
+    expect(await screen.findByText('Tie: Konsti, Anna')).toBeTruthy()
+  })
+
   it('deletes after confirm and removes the row', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     render(<History navigate={vi.fn()} />)
