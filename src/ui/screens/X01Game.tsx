@@ -103,7 +103,8 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
 
   const quit = () => {
     if (!window.confirm('Quit this game? It will be saved as abandoned.')) return;
-    if (!enqueue(x01ToPayload(game, 'abandoned', null))) {
+    // a game without any dart is not worth keeping
+    if (game.throws.length > 0 && !enqueue(x01ToPayload(game, 'abandoned', null))) {
       setSaveFailed(true); // stay here, game stays running
       return;
     }

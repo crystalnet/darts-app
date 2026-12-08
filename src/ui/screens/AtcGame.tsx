@@ -70,7 +70,8 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
 
   const quit = () => {
     if (!window.confirm('Quit this game? It will be saved as abandoned.')) return;
-    if (!enqueue(atcToPayload(game, 'abandoned'))) {
+    // a game without any dart is not worth keeping
+    if (game.throws.length > 0 && !enqueue(atcToPayload(game, 'abandoned'))) {
       setWarn(true);
       return;
     }

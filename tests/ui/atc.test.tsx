@@ -258,9 +258,21 @@ describe('AtcGame', () => {
     seed(mk(['a']));
     const navigate = vi.fn();
     render(<AtcGame navigate={navigate} />);
+    click('Miss');
     click('Quit');
     expect(screen.getByText('Could not save game on this device')).toBeTruthy();
     expect(loadCurrent()).not.toBeNull();
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('Quit without any dart thrown queues nothing', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    seed(mk(['a']));
+    const navigate = vi.fn();
+    render(<AtcGame navigate={navigate} />);
+    click('Quit');
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(loadCurrent()).toBeNull();
+    expect(navigate).toHaveBeenCalledWith({ name: 'home' });
   });
 });

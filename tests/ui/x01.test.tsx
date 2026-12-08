@@ -270,6 +270,7 @@ describe('X01Game', () => {
     vi.mocked(enqueue).mockReturnValueOnce(false);
     const navigate = vi.fn();
     render(<X01Game navigate={navigate} />);
+    key('20');
     key('Quit');
     expect(screen.getByText('Could not save game on this device')).toBeTruthy();
     expect(loadCurrent()).not.toBeNull();
@@ -292,8 +293,20 @@ describe('X01Game', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     const navigate = vi.fn();
     render(<X01Game navigate={navigate} />);
+    key('20');
     key('Quit');
     expect(pending()[0].status).toBe('abandoned');
+    expect(loadCurrent()).toBeNull();
+    expect(navigate).toHaveBeenCalledWith({ name: 'home' });
+  });
+
+  it('quit without any dart thrown queues nothing', () => {
+    seed(301);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const navigate = vi.fn();
+    render(<X01Game navigate={navigate} />);
+    key('Quit');
+    expect(enqueue).not.toHaveBeenCalled();
     expect(loadCurrent()).toBeNull();
     expect(navigate).toHaveBeenCalledWith({ name: 'home' });
   });
