@@ -172,5 +172,7 @@ export interface PlayerStats {
     games: AtcGameStats[];
     best: number | null;
     avgDartsPerTarget: Record<number, number>;
+    /** share of hits for the 1st, 2nd and 3rd dart of a turn; null if never thrown */
+    hitRateByDart: [number | null, number | null, number | null];
   };
 }

@@ -13,6 +13,7 @@ const ROWS = [...Array.from({ length: 20 }, (_, i) => 20 - i), 25]
 
 const fmt = (n: number | null | undefined) => (n == null ? '–' : n.toFixed(1))
 const int = (n: number | null | undefined) => (n == null ? '–' : String(n))
+const hitPct = (r: number | null) => (r == null ? '–' : `${Math.round(r * 100)}%`)
 /** Chart label in the device's local date (UTC slicing shifts late games a day). */
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: '2-digit', day: '2-digit' })
 
@@ -94,6 +95,12 @@ function AtcSection({ stats }: { stats: PlayerStats['atc'] }) {
           <div className="stats__tiles">
             <Tile label="Best (darts)" value={int(stats.best)} gold />
             <Tile label="Sessions" value={String(stats.games.length)} />
+          </div>
+          <p className="stats__note">Hit rate by dart of the turn</p>
+          <div className="stats__tiles stats__tiles--3">
+            {(['1st', '2nd', '3rd'] as const).map((n, i) => (
+              <Tile key={n} label={`${n} dart`} value={hitPct(stats.hitRateByDart[i])} />
+            ))}
           </div>
           {done.length > 0 && (
             <TrendChart

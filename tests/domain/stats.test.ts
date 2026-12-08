@@ -181,6 +181,14 @@ describe('atc', () => {
     expect(s.atc.avgDartsPerTarget[1]).toBe(2);
     expect(s.atc.avgDartsPerTarget[2]).toBe(1);
   });
+  it('hitRateByDart: hit share for 1st/2nd/3rd dart of a turn, across sessions', () => {
+    // 2 leading misses land on dart 1 and 2 of turn 1; the other 20 darts all hit
+    const s = playerStats([atc({}, 2)]);
+    expect(s.atc.hitRateByDart[0]).toBeCloseTo(7 / 8);
+    expect(s.atc.hitRateByDart[1]).toBeCloseTo(6 / 7);
+    expect(s.atc.hitRateByDart[2]).toBe(1);
+    expect(playerStats([]).atc.hitRateByDart).toEqual([null, null, null]);
+  });
   it('target never hit has no dartsPerTarget entry', () => {
     const g = atc(abandoned);
     g.darts = [row({ turn: 1, dartNo: 1, segment: 1, multiplier: 0, remainingBefore: null })];

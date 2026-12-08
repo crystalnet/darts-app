@@ -144,6 +144,18 @@ export function playerStats(games: GameDarts[]): PlayerStats {
   }
   const avgDartsPerTarget: Record<number, number> = {};
   for (const [t, list] of perTarget) avgDartsPerTarget[t] = mean(list);
+  // ATC dart: multiplier > 0 = hit on the current target
+  const thrown = [0, 0, 0];
+  const hitCount = [0, 0, 0];
+  for (const g of atcGames) {
+    for (const d of g.darts) {
+      thrown[d.dartNo - 1]++;
+      if (d.multiplier > 0) hitCount[d.dartNo - 1]++;
+    }
+  }
+  const rate = (i: number) => (thrown[i] ? hitCount[i] / thrown[i] : null);
+  const hitRateByDart: [number | null, number | null, number | null] = [rate(0), rate(1), rate(2)];
+
   const bests = atc
     .filter((_, i) => atcGames[i].status === 'finished')
     .map((a) => a.totalDarts)
@@ -151,6 +163,6 @@ export function playerStats(games: GameDarts[]): PlayerStats {
 
   return {
     x01: { games: accs.map((a) => a.stats), totals, segmentHits },
-    atc: { games: atc, best: bests.length ? Math.min(...bests) : null, avgDartsPerTarget },
+    atc: { games: atc, best: bests.length ? Math.min(...bests) : null, avgDartsPerTarget, hitRateByDart },
   };
 }
