@@ -1,6 +1,13 @@
 name = "darts-app"
-pages_build_output_dir = "dist"
+main = "functions/worker.ts"
 compatibility_date = "2026-12-01"
+
+# Static app from the Vite build; unknown paths fall back to index.html (SPA).
+# /api/* always goes to the Worker.
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
 
 [[d1_databases]]
 binding = "DB"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end smoke test of the Pages Functions API against local wrangler + local D1.
+# End-to-end smoke test of the Worker API against local wrangler + local D1.
 # Self-contained: starts the dev server, runs checks, stops it. Exits non-zero on any mismatch.
 set -u
 cd "$(dirname "$0")/.."
@@ -16,7 +16,7 @@ export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$TMP/xdg}" WRANGLER_SEND_METRICS=fals
 # Fresh local DB so reruns are deterministic.
 PERSIST="$TMP/state"
 npx wrangler d1 migrations apply darts --local --persist-to "$PERSIST" || exit 1
-npx wrangler pages dev dist --port "$PORT" --persist-to "$PERSIST" > "$TMP/server.log" 2>&1 &
+npx wrangler dev --port "$PORT" --persist-to "$PERSIST" > "$TMP/server.log" 2>&1 &
 SERVER=$!
 cleanup() { pkill -P "$SERVER" 2>/dev/null; kill "$SERVER" 2>/dev/null; rm -rf "$TMP"; }
 trap cleanup EXIT
