@@ -1,3 +1,62 @@
+import { useCallback, useEffect, useState } from 'react';
+import './styles.css';
+import { api } from '../api/client';
+import { flush } from '../storage/outbox';
+import type { Navigate, Screen } from './nav';
+import Login from './screens/Login';
+import Home from './screens/Home';
+import Players from './screens/Players';
+import X01Setup from './screens/X01Setup';
+import X01Game from './screens/X01Game';
+import AtcSetup from './screens/AtcSetup';
+import AtcGame from './screens/AtcGame';
+import Stats from './screens/Stats';
+import History from './screens/History';
+
 export function App() {
-  return <h1>Darts</h1>
+  const [screen, setScreen] = useState<Screen>({ name: 'home' });
+  // bumped after each flush so Home re-reads the pending badge
+  const [syncTick, setSyncTick] = useState(0);
+  const navigate: Navigate = setScreen;
+
+  const sync = useCallback(async () => {
+    const r = await flush(api.putGame);
+    if (r === 'auth') setScreen({ name: 'login' });
+    setSyncTick((t) => t + 1);
+  }, []);
+
+  useEffect(() => {
+    void sync();
+    const onOnline = () => void sync();
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [sync]);
+
+  switch (screen.name) {
+    case 'login':
+      return (
+        <Login
+          onLoggedIn={async () => {
+            await sync();
+            setScreen((s) => (s.name === 'login' ? { name: 'home' } : s));
+          }}
+        />
+      );
+    case 'home':
+      return <Home navigate={navigate} syncTick={syncTick} />;
+    case 'players':
+      return <Players navigate={navigate} />;
+    case 'x01-setup':
+      return <X01Setup navigate={navigate} />;
+    case 'x01-game':
+      return <X01Game navigate={navigate} />;
+    case 'atc-setup':
+      return <AtcSetup navigate={navigate} />;
+    case 'atc-game':
+      return <AtcGame navigate={navigate} />;
+    case 'stats':
+      return <Stats navigate={navigate} />;
+    case 'history':
+      return <History navigate={navigate} />;
+  }
 }
