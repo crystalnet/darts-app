@@ -110,6 +110,11 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
 
   return (
     <main className="screen atc-game">
+      {/* Quit lives in the top bar (as in X01), away from Hit/Miss to avoid mis-taps */}
+      <header className="topbar">
+        <button className="btn btn--ghost" onClick={quit}>Quit</button>
+        <h1>Around the Clock</h1>
+      </header>
       {warn && <p className="atc-game__warn">Could not save game on this device</p>}
       {multi && passTo === cur && <div className="atc-game__pass" role="status">Pass to {nameOf(cur)}</div>}
       <div className="atc-game__who">
@@ -142,7 +147,6 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
       </div>
       <div className="atc-game__footer">
         <button className="btn" disabled={game.throws.length === 0} onClick={() => apply(undoAtc(game))}>Undo</button>
-        <button className="btn btn--danger" onClick={quit}>Quit</button>
       </div>
     </main>
   );

@@ -41,7 +41,8 @@
 .atc-game__row-darts { color: var(--muted); font-size: 0.85rem; min-width: 5ch; text-align: right; }
 .atc-game__buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; }
 .atc-game__buttons .btn { min-height: 104px; font-size: 2rem; font-weight: 800; }
-.atc-game__footer { display: flex; justify-content: space-between; }
+.atc-game__footer { display: flex; }
+.atc-game__footer .btn { flex: 1; }
 .atc-game__result { text-align: center; display: grid; gap: 12px; }
 .atc-game__winner { font-size: 2.4rem; font-weight: 800; color: var(--gold); }
 .atc-game__warn { color: var(--danger); margin: 0; }
