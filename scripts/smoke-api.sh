@@ -46,6 +46,9 @@ C=(-H "Cookie: session=$TOKEN" -H 'content-type: application/json')
 
 check "create player" 201 "$(code "${C[@]}" -X POST -d '{"id":"p1","name":"Konsti","isMe":true}' "$BASE/api/players")"
 check "create player 2" 201 "$(code "${C[@]}" -X POST -d '{"id":"p2","name":"Anna","isMe":false}' "$BASE/api/players")"
+check "duplicate player id" 409 "$(code "${C[@]}" -X POST -d '{"id":"p2","name":"Dup"}' "$BASE/api/players")"
+check "non-boolean isMe" 400 "$(code "${C[@]}" -X POST -d '{"id":"p3","name":"X","isMe":"yes"}' "$BASE/api/players")"
+check "login empty password" 401 "$(code -X POST -H 'content-type: application/json' -d '{"password":""}' "$BASE/api/login")"
 check "patch isMe" 200 "$(code "${C[@]}" -X PATCH -d '{"isMe":true}' "$BASE/api/players/p2")"
 check "isMe moved" '[{"id":"p1","name":"Konsti","isMe":false},{"id":"p2","name":"Anna","isMe":true}]' \
   "$(curl -s "${C[@]}" "$BASE/api/players")"

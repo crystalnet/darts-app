@@ -4,7 +4,7 @@ import type { Player } from '../../../src/domain/types'
 export const onRequestPatch: PagesFunction<Env, 'id'> = async ({ request, env, params }) => {
   const id = String(params.id)
   const b = (await request.json().catch(() => null)) as Partial<Player> | null
-  if (!b || (b.name !== undefined && (typeof b.name !== 'string' || !b.name.trim()))) {
+  if (!b || (b.isMe !== undefined && typeof b.isMe !== 'boolean') || (b.name !== undefined && (typeof b.name !== 'string' || !b.name.trim()))) {
     return json({ error: 'invalid patch' }, 400)
   }
   const exists = await env.DB.prepare('SELECT 1 FROM players WHERE id = ?').bind(id).first()

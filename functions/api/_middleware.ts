@@ -10,6 +10,7 @@ function getCookie(header: string | null, name: string): string | null {
 }
 
 export const onRequest: PagesFunction<Env> = async ({ request, env, next }) => {
+  if (!env.SESSION_SECRET) return new Response('server misconfigured', { status: 500 }) // fail closed
   if (new URL(request.url).pathname === '/api/login') return next()
   const token = getCookie(request.headers.get('cookie'), 'session')
   if (!token || !(await verifySession(env.SESSION_SECRET, token, Date.now()))) {

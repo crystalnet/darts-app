@@ -14,6 +14,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!b || typeof b.id !== 'string' || !b.id || typeof b.name !== 'string' || !b.name.trim()) {
     return json({ error: 'invalid player' }, 400)
   }
+  if (b.isMe !== undefined && typeof b.isMe !== 'boolean') return json({ error: 'invalid isMe' }, 400)
   const isMe = b.isMe === true
   const name = b.name.trim()
   const stmts = [
@@ -23,8 +24,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   ]
   try {
     await env.DB.batch(stmts)
-  } catch {
-    return json({ error: 'player exists' }, 409)
+  } catch (e) {
+    // Only a duplicate id is a client error; anything else is a genuine 500.
+    if (/UNIQUE|PRIMARY KEY/i.test(String(e instanceof Error ? `${e.message} ${e.cause ?? ''}` : e))) {
+      return json({ error: 'player exists' }, 409)
+    }
+    return json({ error: 'internal error' }, 500)
   }
   return json({ id: b.id, name, isMe } satisfies Player, 201)
 }

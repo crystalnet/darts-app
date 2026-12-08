@@ -14,8 +14,14 @@ function parseDart(x: unknown, playerIds: string[]): DartRow | null {
   if (!isStr(playerId) || !playerIds.includes(playerId)) return null
   if (!((segment >= 0 && segment <= 20) || segment === 25)) return null
   if (multiplier < 0 || multiplier > 3) return null
+  // {0,0} is the only miss with segment 0; the bull has no triple.
+  if (segment === 0 && multiplier !== 0) return null
+  if (segment === 25 && multiplier === 3) return null
+  if (leg < 1 || turn < 1 || dartNo < 1 || dartNo > 3) return null
+  // score 0 is legal for double-in / ATC rows and busts; otherwise it is the face value.
+  if (score !== 0 && score !== segment * multiplier) return null
   if (typeof isBust !== 'boolean') return null
-  if (remainingBefore !== null && !isInt(remainingBefore)) return null
+  if (remainingBefore !== null && (!isInt(remainingBefore) || remainingBefore < 0)) return null
   return { leg, playerId, turn, dartNo, segment, multiplier, score, isBust, remainingBefore }
 }
 
@@ -29,7 +35,8 @@ export function parseGamePayload(x: unknown): GamePayload | null {
   if (!isObj(settings)) return null
   if (!Array.isArray(playerIds) || playerIds.length < 1 || playerIds.length > 6) return null
   if (!playerIds.every(isStr)) return null
-  if (winnerPlayerId !== null && !isStr(winnerPlayerId)) return null
+  if (new Set(playerIds).size !== playerIds.length) return null
+  if (winnerPlayerId !== null && (!isStr(winnerPlayerId) || !playerIds.includes(winnerPlayerId))) return null
   if (!Array.isArray(darts)) return null
   const rows: DartRow[] = []
   for (const d of darts) {

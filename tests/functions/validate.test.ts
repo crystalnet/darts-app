@@ -21,7 +21,7 @@ describe('parseGamePayload', () => {
   it('accepts valid x01 and atc payloads', () => {
     expect(parseGamePayload(x01())).not.toBeNull()
     expect(parseGamePayload(atc())).not.toBeNull()
-    expect(parseGamePayload(x01({ darts: [dart({ segment: 25, multiplier: 2 })] }))).not.toBeNull()
+    expect(parseGamePayload(x01({ darts: [dart({ segment: 25, multiplier: 2, score: 50 })] }))).not.toBeNull()
   })
   it.each([
     ['non-object', null],
@@ -38,7 +38,25 @@ describe('parseGamePayload', () => {
     ['dart player not in game', x01({ darts: [dart({ playerId: 'zz' })] })],
     ['bad winner type', x01({ winnerPlayerId: 5 })],
     ['missing settings', x01({ settings: undefined })],
+    ['duplicate playerIds', x01({ playerIds: ['p1', 'p1'] })],
+    ['winner not in playerIds', x01({ winnerPlayerId: 'zz' })],
+    ['segment 0 with multiplier 1', x01({ darts: [dart({ segment: 0, multiplier: 1, score: 0 })] })],
+    ['triple bull', x01({ darts: [dart({ segment: 25, multiplier: 3, score: 75 })] })],
+    ['dartNo 0', x01({ darts: [dart({ dartNo: 0 })] })],
+    ['dartNo 4', x01({ darts: [dart({ dartNo: 4 })] })],
+    ['leg 0', x01({ darts: [dart({ leg: 0 })] })],
+    ['turn 0', x01({ darts: [dart({ turn: 0 })] })],
+    ['score mismatch', x01({ darts: [dart({ score: 59 })] })],
+    ['negative remainingBefore', x01({ darts: [dart({ remainingBefore: -1 })] })],
   ])('rejects %s', (_n, p) => {
     expect(parseGamePayload(p)).toBeNull()
+  })
+  it('accepts miss, zero-score rows and ATC miss on bull', () => {
+    const rows = [
+      dart({ segment: 0, multiplier: 0, score: 0 }),
+      dart({ score: 0 }),
+      dart({ segment: 25, multiplier: 0, score: 0, remainingBefore: null }),
+    ]
+    expect(parseGamePayload(x01({ darts: rows }))).not.toBeNull()
   })
 })
