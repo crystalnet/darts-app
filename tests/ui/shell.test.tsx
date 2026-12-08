@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 vi.mock('../../src/api/client', () => {
   class AuthError extends Error {}
@@ -135,5 +135,22 @@ describe('Login errors', () => {
     fireEvent.click(r3.getByRole('button', { name: 'Log in' }));
     await waitFor(() => expect(api.login).toHaveBeenCalledTimes(3));
     expect(r3.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('App sync badge', () => {
+  it('re-syncs on returning home so the pending badge clears', async () => {
+    const { App } = await import('../../src/ui/App');
+    const { enqueue } = await import('../../src/storage/outbox');
+    vi.mocked(api.players).mockResolvedValue([]);
+    vi.mocked(api.putGame).mockResolvedValue(undefined);
+    render(<App />);
+    await act(async () => {}); // let the mount sync finish (it remounts Home)
+    fireEvent.click(screen.getByRole('button', { name: 'Players' }));
+    await screen.findByRole('button', { name: 'Back' });
+    enqueue({ id: 'g1' } as never); // e.g. a game saved while away from Home
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    await waitFor(() => expect(api.putGame).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByTestId('pending-badge')).toBeNull());
   });
 });

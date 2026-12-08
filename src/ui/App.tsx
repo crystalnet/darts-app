@@ -29,8 +29,13 @@ export function App() {
     setSyncTick((t) => t + 1);
   }, []);
 
+  // Sync on every arrival at Home (incl. start): screens that enqueue (game Save/Quit) then
+  // navigate home, and Home's badge must reflect the flush result, not the pre-flush outbox.
   useEffect(() => {
-    void sync();
+    if (screen.name === 'home') void sync();
+  }, [screen.name, sync]);
+
+  useEffect(() => {
     const onOnline = () => void sync();
     window.addEventListener('online', onOnline);
     return () => window.removeEventListener('online', onOnline);
