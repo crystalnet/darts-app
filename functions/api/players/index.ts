@@ -1,4 +1,5 @@
 import { json, type Env } from '../../lib/env'
+import { isNameConflict, isUniqueViolation, nameTaken } from '../../lib/playerNames'
 import type { Player } from '../../../src/domain/types'
 
 export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
@@ -15,21 +16,29 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return json({ error: 'invalid player' }, 400)
   }
   if (b.isMe !== undefined && typeof b.isMe !== 'boolean') return json({ error: 'invalid isMe' }, 400)
-  const isMe = b.isMe === true
   const name = b.name.trim()
-  const stmts = [
-    // Only one player may be "me": setting it clears it on everyone else.
-    ...(isMe ? [env.DB.prepare('UPDATE players SET is_me = 0')] : []),
-    env.DB.prepare('INSERT INTO players (id, name, is_me) VALUES (?, ?, ?)').bind(b.id, name, isMe ? 1 : 0),
-  ]
+  if (await nameTaken(env.DB, name)) return json({ error: 'name taken' }, 409)
+
+  const stmts = b.isMe
+    ? [
+        // Only one player may be "me": setting it clears it on everyone else.
+        env.DB.prepare('UPDATE players SET is_me = 0'),
+        env.DB.prepare('INSERT INTO players (id, name, is_me) VALUES (?, ?, 1)').bind(b.id, name),
+      ]
+    : [
+        // Not requested: the player still becomes "me" when nobody is (decided atomically in SQL).
+        env.DB.prepare(
+          'INSERT INTO players (id, name, is_me) VALUES (?, ?, NOT EXISTS (SELECT 1 FROM players WHERE is_me = 1))',
+        ).bind(b.id, name),
+      ]
   try {
     await env.DB.batch(stmts)
   } catch (e) {
-    // Only a duplicate id is a client error; anything else is a genuine 500.
-    if (/UNIQUE|PRIMARY KEY/i.test(String(e instanceof Error ? `${e.message} ${e.cause ?? ''}` : e))) {
-      return json({ error: 'player exists' }, 409)
-    }
+    // A racing insert of the same name or a duplicate id is a client error; anything else is a genuine 500.
+    if (isNameConflict(e)) return json({ error: 'name taken' }, 409)
+    if (isUniqueViolation(e)) return json({ error: 'player exists' }, 409)
     return json({ error: 'internal error' }, 500)
   }
-  return json({ id: b.id, name, isMe } satisfies Player, 201)
+  const r = await env.DB.prepare('SELECT is_me AS isMe FROM players WHERE id = ?').bind(b.id).first<{ isMe: number }>()
+  return json({ id: b.id, name, isMe: r?.isMe === 1 } satisfies Player, 201)
 }

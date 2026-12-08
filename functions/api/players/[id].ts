@@ -1,4 +1,5 @@
 import { json, type Env } from '../../lib/env'
+import { isNameConflict, nameTaken } from '../../lib/playerNames'
 import type { Player } from '../../../src/domain/types'
 
 export const onRequestPatch: PagesFunction<Env, 'id'> = async ({ request, env, params }) => {
@@ -9,17 +10,23 @@ export const onRequestPatch: PagesFunction<Env, 'id'> = async ({ request, env, p
   }
   const exists = await env.DB.prepare('SELECT 1 FROM players WHERE id = ?').bind(id).first()
   if (!exists) return json({ error: 'not found' }, 404)
+  const name = typeof b.name === 'string' ? b.name.trim() : undefined
+  if (name !== undefined && (await nameTaken(env.DB, name, id))) return json({ error: 'name taken' }, 409)
 
   const stmts: D1PreparedStatement[] = []
   // Only one player may be "me": setting it clears it on everyone else.
   if (b.isMe === true) stmts.push(env.DB.prepare('UPDATE players SET is_me = 0 WHERE id != ?').bind(id))
-  if (typeof b.name === 'string') {
-    stmts.push(env.DB.prepare('UPDATE players SET name = ? WHERE id = ?').bind(b.name.trim(), id))
-  }
+  if (name !== undefined) stmts.push(env.DB.prepare('UPDATE players SET name = ? WHERE id = ?').bind(name, id))
   if (typeof b.isMe === 'boolean') {
     stmts.push(env.DB.prepare('UPDATE players SET is_me = ? WHERE id = ?').bind(b.isMe ? 1 : 0, id))
   }
-  if (stmts.length) await env.DB.batch(stmts)
+  try {
+    if (stmts.length) await env.DB.batch(stmts)
+  } catch (e) {
+    // a concurrent write of the same name slipped past the pre-check
+    if (isNameConflict(e)) return json({ error: 'name taken' }, 409)
+    return json({ error: 'internal error' }, 500)
+  }
 
   const r = await env.DB.prepare('SELECT id, name, is_me AS isMe FROM players WHERE id = ?')
     .bind(id)
