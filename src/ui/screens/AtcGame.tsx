@@ -19,9 +19,10 @@ function initial(): AtcGameT | null {
 export default function AtcGame({ navigate }: { navigate: Navigate }) {
   const [game, setGame] = useState<AtcGameT | null>(initial);
   const [hitFlash, setHitFlash] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
+  const [warn, setWarn] = useState(false);
   const [passTo, setPassTo] = useState<string | null>(null);
-  const finalised = useRef(false);
+  const saving = useRef(false); // guards Save against double clicks / StrictMode
+  const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const names = useRef(new Map(cachedPlayers().map((p) => [p.id, p.name])));
   const nameOf = (id: string) => names.current.get(id) ?? 'Player';
 
@@ -32,14 +33,8 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
   const view = game ? deriveAtc(game) : null;
   const finished = view?.finished ?? false;
 
-  // Finished: enqueue exactly once (ref guards StrictMode double effects), clear, flush.
-  useEffect(() => {
-    if (!game || !finished || finalised.current) return;
-    finalised.current = true;
-    if (!enqueue(atcToPayload(game, 'finished'))) setSaveFailed(true);
-    clearCurrent();
-    flush(api.putGame).catch(() => {});
-  }, [game, finished]);
+  // clear the hit-flash timer on unmount
+  useEffect(() => () => clearTimeout(flashTimer.current), []);
 
   if (!game || !view) return null;
 
@@ -49,7 +44,8 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
     setGame(next);
     if (hit) {
       setHitFlash(true);
-      setTimeout(() => setHitFlash(false), 300);
+      clearTimeout(flashTimer.current);
+      flashTimer.current = setTimeout(() => setHitFlash(false), 300);
     }
     // turn passed to someone else (only after adding a dart, not on undo)
     const passed =
@@ -57,10 +53,27 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
     setPassTo(passed ? after.currentPlayerId : null);
   };
 
+  // Persist the final result only on explicit Save, so a mis-tapped last Hit can be undone.
+  // current is kept until enqueue succeeded; otherwise the game stays recoverable.
+  const save = () => {
+    if (saving.current) return;
+    saving.current = true;
+    if (!enqueue(atcToPayload(game, 'finished'))) {
+      saving.current = false;
+      setWarn(true);
+      return;
+    }
+    clearCurrent();
+    flush(api.putGame).catch(() => {});
+    navigate({ name: 'home' });
+  };
+
   const quit = () => {
     if (!window.confirm('Quit this game? It will be saved as abandoned.')) return;
-    finalised.current = true;
-    enqueue(atcToPayload(game, 'abandoned'));
+    if (!enqueue(atcToPayload(game, 'abandoned'))) {
+      setWarn(true);
+      return;
+    }
     clearCurrent();
     flush(api.putGame).catch(() => {});
     navigate({ name: 'home' });
@@ -82,8 +95,9 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
               </li>
             ))}
           </ul>
-          {saveFailed && <p className="atc-game__warn">Could not save game on this device</p>}
-          <button className="btn btn--primary" onClick={() => navigate({ name: 'home' })}>Home</button>
+          {warn && <p className="atc-game__warn">Could not save game on this device</p>}
+          <button className="btn" onClick={() => apply(undoAtc(game))}>Undo last dart</button>
+          <button className="btn btn--primary" onClick={save}>Save</button>
         </div>
       </main>
     );
@@ -95,6 +109,7 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
 
   return (
     <main className="screen atc-game">
+      {warn && <p className="atc-game__warn">Could not save game on this device</p>}
       {multi && passTo === cur && <div className="atc-game__pass" role="status">Pass to {nameOf(cur)}</div>}
       <div className="atc-game__who">
         <div className="atc-game__name">{nameOf(cur)}</div>
@@ -111,7 +126,7 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
       >
         {targetLabel(target)}
       </div>
-      <ul className="atc-game__progress">
+      <ul className={`atc-game__progress${game.playerIds.length > 2 ? ' atc-game__progress--compact' : ''}`}>
         {game.playerIds.map((id) => (
           <li key={id} className={`atc-game__row${id === cur ? ' is-current' : ''}`}>
             <span className="atc-game__row-name">{nameOf(id)}</span>

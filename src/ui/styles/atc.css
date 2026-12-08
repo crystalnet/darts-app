@@ -21,15 +21,18 @@
 .atc-game__dot { width: 16px; height: 16px; border-radius: 50%; background: var(--surface-2); }
 .atc-game__dot.is-on { background: var(--accent); }
 .atc-game__target {
-  text-align: center; font-size: 10rem; line-height: 1; font-weight: 800;
+  text-align: center; font-size: clamp(4rem, 17vh, 10rem); line-height: 1; font-weight: 800;
   font-variant-numeric: tabular-nums; padding: 8px 0; transition: color 0.2s;
 }
-.atc-game__target--bull { font-size: 6rem; }
+.atc-game__target--bull { font-size: clamp(3rem, 11vh, 6rem); }
 .atc-game__target.is-hit { color: var(--gold); }
 .atc-game__pass {
-  text-align: center; padding: 14px; border-radius: var(--radius);
+  position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 16px; right: 16px; z-index: 10;
+  pointer-events: none; text-align: center; padding: 14px; border-radius: var(--radius);
   background: var(--gold); color: #1a1300; font-size: 1.4rem; font-weight: 700;
+  animation: atc-pass 3s forwards;
 }
+@keyframes atc-pass { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 .atc-game__progress { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .atc-game__row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--surface); }
 .atc-game__row.is-current { outline: 2px solid var(--accent); }
@@ -37,8 +40,11 @@
 .atc-game__row-target { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
 .atc-game__row-darts { color: var(--muted); font-size: 0.85rem; min-width: 5ch; text-align: right; }
 .atc-game__buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; }
-.atc-game__buttons .btn { min-height: 120px; font-size: 2rem; font-weight: 800; }
+.atc-game__buttons .btn { min-height: 104px; font-size: 2rem; font-weight: 800; }
 .atc-game__footer { display: flex; justify-content: space-between; }
 .atc-game__result { text-align: center; display: grid; gap: 12px; }
 .atc-game__winner { font-size: 2.4rem; font-weight: 800; color: var(--gold); }
 .atc-game__warn { color: var(--danger); margin: 0; }
+
+.atc-game__progress--compact { gap: 3px; }
+.atc-game__progress--compact .atc-game__row { padding: 4px 10px; font-size: 0.9rem; }
