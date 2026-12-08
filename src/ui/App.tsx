@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import './styles.css';
 import { api } from '../api/client';
 import { flush } from '../storage/outbox';
+import { isLoggedIn } from '../storage/session';
 import type { Navigate, Screen } from './nav';
 import Login from './screens/Login';
 import Home from './screens/Home';
@@ -14,7 +15,7 @@ import Stats from './screens/Stats';
 import History from './screens/History';
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>({ name: 'home' });
+  const [screen, setScreen] = useState<Screen>(() => (isLoggedIn() ? { name: 'home' } : { name: 'login' }));
   // bumped after each flush; used as Home's key so it remounts and re-reads the pending badge
   const [syncTick, setSyncTick] = useState(0);
   const navigate: Navigate = setScreen;

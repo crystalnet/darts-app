@@ -1,11 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, ApiError, AuthError } from '../../src/api/client';
+import { isLoggedIn } from '../../src/storage/session';
 
 const mock = (status: number, body?: unknown) =>
   vi.stubGlobal('fetch', vi.fn(async () => new Response(body === undefined ? null : JSON.stringify(body), { status })));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('api client', () => {
+  it('login success sets the logged-in flag, any 401 clears it', async () => {
+    localStorage.clear();
+    mock(204);
+    await api.login('pw');
+    expect(isLoggedIn()).toBe(true);
+    mock(401);
+    await expect(api.players()).rejects.toBeInstanceOf(AuthError);
+    expect(isLoggedIn()).toBe(false);
+  });
   it('401 -> AuthError', async () => {
     mock(401);
     await expect(api.players()).rejects.toBeInstanceOf(AuthError);

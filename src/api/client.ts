@@ -1,4 +1,5 @@
 import type { GamePayload, GameSummary, Player, PlayerStats } from '../domain/types';
+import { setLoggedIn } from '../storage/session';
 
 export class AuthError extends Error {
   constructor(message = 'Unauthorized') {
@@ -21,7 +22,10 @@ async function request(method: string, path: string, body?: unknown): Promise<Re
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (res.status === 401) throw new AuthError();
+  if (res.status === 401) {
+    setLoggedIn(false);
+    throw new AuthError();
+  }
   if (!res.ok) throw new ApiError(res.status, `${method} ${path} failed: ${res.status}`);
   return res;
 }
@@ -32,6 +36,7 @@ const json = async <T>(method: string, path: string): Promise<T> =>
 export const api = {
   async login(pw: string): Promise<void> {
     await request('POST', '/api/login', { password: pw });
+    setLoggedIn(true);
   },
   players: () => json<Player[]>('GET', '/api/players'),
   async addPlayer(p: Player): Promise<void> {

@@ -5,6 +5,7 @@ export default function Login({ onLoggedIn }: { onLoggedIn: () => void | Promise
   const [pw, setPw] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -30,15 +31,25 @@ export default function Login({ onLoggedIn }: { onLoggedIn: () => void | Promise
     <main className="screen login">
       <h1 className="login__title">Darts</h1>
       <form className="login__form" onSubmit={submit}>
-        <input
-          className="input"
-          type="password"
-          aria-label="Password"
-          placeholder="Password"
-          autoComplete="current-password"
-          value={pw}
-          onChange={(e) => setPw(e.target.value)}
-        />
+        <div className="login__pw">
+          <input
+            className="input"
+            type={show ? 'text' : 'password'}
+            aria-label="Password"
+            placeholder="Password"
+            autoComplete="current-password"
+            value={pw}
+            onChange={(e) => setPw(e.target.value)}
+          />
+          <button
+            className="btn btn--ghost login__toggle"
+            type="button"
+            aria-label={show ? 'Hide password' : 'Show password'}
+            onClick={() => setShow((s) => !s)}
+          >
+            {show ? 'Hide' : 'Show'}
+          </button>
+        </div>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn btn--primary" type="submit" disabled={busy || !pw}>
           Log in

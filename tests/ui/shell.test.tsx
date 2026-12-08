@@ -28,6 +28,16 @@ beforeEach(() => {
 });
 
 describe('Login', () => {
+  it('can show and hide the password', () => {
+    render(<Login onLoggedIn={vi.fn()} />);
+    const input = screen.getByLabelText('Password') as HTMLInputElement;
+    expect(input.type).toBe('password');
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(input.type).toBe('text');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(input.type).toBe('password');
+  });
+
   it('submits the password to api.login', async () => {
     const onLoggedIn = vi.fn();
     render(<Login onLoggedIn={onLoggedIn} />);
@@ -142,6 +152,7 @@ describe('App sync badge', () => {
   it('re-syncs on returning home so the pending badge clears', async () => {
     const { App } = await import('../../src/ui/App');
     const { enqueue } = await import('../../src/storage/outbox');
+    localStorage.setItem('darts.loggedIn', '1');
     vi.mocked(api.players).mockResolvedValue([]);
     vi.mocked(api.putGame).mockResolvedValue(undefined);
     render(<App />);
@@ -152,5 +163,19 @@ describe('App sync badge', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     await waitFor(() => expect(api.putGame).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.queryByTestId('pending-badge')).toBeNull());
+  });
+});
+
+describe('App start screen', () => {
+  it('starts on Login without a known session, on Home with one', async () => {
+    const { App } = await import('../../src/ui/App');
+    const { unmount } = render(<App />);
+    expect(screen.getByLabelText('Password')).toBeTruthy();
+    expect(api.putGame).not.toHaveBeenCalled();
+    unmount();
+    localStorage.setItem('darts.loggedIn', '1');
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'X01' })).toBeTruthy();
+    await act(async () => {}); // let the mount sync settle
   });
 });

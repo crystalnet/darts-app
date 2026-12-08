@@ -87,6 +87,9 @@ h1 { margin: 0; font-size: 1.5rem; }
 .login { justify-content: center; }
 .login__title { font-size: 3rem; text-align: center; letter-spacing: 0.05em; }
 .login__form { display: flex; flex-direction: column; gap: 12px; }
+.login__pw { display: flex; gap: 8px; }
+.login__pw .input { flex: 1; min-width: 0; }
+.login__toggle { flex: none; }
 
 /* home */
 .home__title { font-size: 2.5rem; text-align: center; margin: 8px 0; }
