@@ -13,7 +13,8 @@ const ROWS = [...Array.from({ length: 20 }, (_, i) => 20 - i), 25]
 
 const fmt = (n: number | null | undefined) => (n == null ? '–' : n.toFixed(1))
 const int = (n: number | null | undefined) => (n == null ? '–' : String(n))
-const day = (iso: string) => iso.slice(5, 10)
+/** Chart label in the device's local date (UTC slicing shifts late games a day). */
+const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: '2-digit', day: '2-digit' })
 
 function Tile({ label, value, gold }: { label: string; value: string; gold?: boolean }) {
   return (

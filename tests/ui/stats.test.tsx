@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
 vi.mock('react-chartjs-2', () => ({
-  Line: () => <canvas data-testid="line" />,
+  Line: (p: { data: { labels: string[] } }) => <canvas data-testid="line" data-labels={p.data.labels.join(',')} />,
   Bar: () => <canvas data-testid="bar" />,
 }))
 vi.mock('../../src/api/client', () => {
@@ -53,6 +53,19 @@ describe('Stats', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Konsti' }))
     await screen.findByText('70.0')
     expect(api.stats).toHaveBeenCalledWith('p1')
+  })
+
+  it('labels chart days in local time, not UTC', async () => {
+    const iso = '2026-01-01T23:30:00Z' // already Jan 2 east of UTC
+    vi.mocked(api.stats).mockImplementation(async () => {
+      const p = payload(60)
+      p.x01.games[0].startedAt = iso
+      return p
+    })
+    render(<Stats navigate={vi.fn()} />)
+    await screen.findByText('60.0')
+    const local = new Date(iso).toLocaleDateString(undefined, { month: '2-digit', day: '2-digit' })
+    expect(screen.getAllByTestId('line')[0].getAttribute('data-labels')).toBe(local)
   })
 
   it('shows a connection note when offline', async () => {
