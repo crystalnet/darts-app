@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, AuthError } from '../../api/client';
 import type { Player } from '../../domain/types';
 import type { Navigate } from '../nav';
@@ -10,41 +10,58 @@ export default function Players({ navigate }: { navigate: Navigate }) {
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
   const [error, setError] = useState('');
 
+  const busy = useRef(false);
+
   useEffect(() => {
     let alive = true;
     loadPlayers()
-      .then((l) => alive && setPlayers((prev) => (prev.length ? prev : l))) // do not clobber a player added while loading
+      .then((l) => {
+        if (!alive) return;
+        // merge by id: server list plus anything added locally while loading
+        setPlayers((prev) => {
+          const ids = new Set(l.map((p) => p.id));
+          return [...l, ...prev.filter((p) => !ids.has(p.id))];
+        });
+      })
       .catch((e) => {
-        if (e instanceof AuthError) navigate({ name: 'login' });
+        if (alive && e instanceof AuthError) navigate({ name: 'login' });
       });
     return () => {
       alive = false;
     };
   }, [navigate]);
 
-  function commit(list: Player[]) {
-    setPlayers(list);
-    cachePlayers(list);
-  }
-
+  // single in-flight guard for all mutations; state updates are functional so none are lost
   async function run(fn: () => Promise<void>) {
+    if (busy.current) return;
+    busy.current = true;
     setError('');
     try {
       await fn();
     } catch (e) {
       if (e instanceof AuthError) navigate({ name: 'login' });
       else setError('Could not save. Check your connection.');
+    } finally {
+      busy.current = false;
     }
+  }
+
+  function update(fn: (prev: Player[]) => Player[]) {
+    setPlayers((prev) => {
+      const next = fn(prev);
+      cachePlayers(next);
+      return next;
+    });
   }
 
   function add(e: FormEvent) {
     e.preventDefault();
     const n = name.trim();
-    if (!n) return;
+    if (!n || busy.current) return;
     const p: Player = { id: crypto.randomUUID(), name: n, isMe: false };
     void run(async () => {
       await api.addPlayer(p);
-      commit([...players, p]);
+      update((prev) => [...prev, p]);
       setName('');
     });
   }
@@ -56,18 +73,16 @@ export default function Players({ navigate }: { navigate: Navigate }) {
     if (!n) return;
     void run(async () => {
       await api.updatePlayer(id, { name: n });
-      commit(players.map((p) => (p.id === id ? { ...p, name: n } : p)));
+      update((prev) => prev.map((p) => (p.id === id ? { ...p, name: n } : p)));
       setEditing(null);
     });
   }
 
   function markMe(id: string) {
     void run(async () => {
-      // exclusive: clear the previous "me" first, then set the new one
-      const prev = players.find((p) => p.isMe && p.id !== id);
-      if (prev) await api.updatePlayer(prev.id, { isMe: false });
+      // the server clears the previous "me" atomically
       await api.updatePlayer(id, { isMe: true });
-      commit(players.map((p) => ({ ...p, isMe: p.id === id })));
+      update((prev) => prev.map((p) => ({ ...p, isMe: p.id === id })));
     });
   }
 
@@ -80,6 +95,7 @@ export default function Players({ navigate }: { navigate: Navigate }) {
       <form className="players__add" onSubmit={add}>
         <input
           className="input"
+          aria-label="New player name"
           placeholder="New player name"
           value={name}
           onChange={(e) => setName(e.target.value)}

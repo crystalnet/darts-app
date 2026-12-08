@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { api } from '../../api/client';
+import { api, AuthError } from '../../api/client';
 
 export default function Login({ onLoggedIn }: { onLoggedIn: () => void | Promise<void> }) {
   const [pw, setPw] = useState('');
@@ -13,10 +13,16 @@ export default function Login({ onLoggedIn }: { onLoggedIn: () => void | Promise
     setError('');
     try {
       await api.login(pw);
-      await onLoggedIn();
     } catch (err) {
-      setError(err instanceof TypeError ? 'Offline. Try again when connected.' : 'Wrong password.');
+      setError(err instanceof AuthError ? 'Wrong password.' : 'Login failed, try again.');
       setBusy(false);
+      return;
+    }
+    // post-login work (sync) must never surface as a login error
+    try {
+      await onLoggedIn();
+    } catch {
+      // ignore
     }
   }
 
@@ -27,6 +33,7 @@ export default function Login({ onLoggedIn }: { onLoggedIn: () => void | Promise
         <input
           className="input"
           type="password"
+          aria-label="Password"
           placeholder="Password"
           autoComplete="current-password"
           value={pw}

@@ -15,13 +15,17 @@ import History from './screens/History';
 
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
-  // bumped after each flush so Home re-reads the pending badge
+  // bumped after each flush; used as Home's key so it remounts and re-reads the pending badge
   const [syncTick, setSyncTick] = useState(0);
   const navigate: Navigate = setScreen;
 
   const sync = useCallback(async () => {
-    const r = await flush(api.putGame);
-    if (r === 'auth') setScreen({ name: 'login' });
+    try {
+      const r = await flush(api.putGame);
+      if (r === 'auth') setScreen({ name: 'login' });
+    } catch {
+      // flush is not expected to throw; never leave an unhandled rejection
+    }
     setSyncTick((t) => t + 1);
   }, []);
 
@@ -43,7 +47,7 @@ export function App() {
         />
       );
     case 'home':
-      return <Home navigate={navigate} syncTick={syncTick} />;
+      return <Home key={syncTick} navigate={navigate} />;
     case 'players':
       return <Players navigate={navigate} />;
     case 'x01-setup':

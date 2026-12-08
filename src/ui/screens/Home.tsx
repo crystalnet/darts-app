@@ -2,7 +2,7 @@ import { loadCurrent } from '../../storage/localGame';
 import { pending } from '../../storage/outbox';
 import type { Navigate } from '../nav';
 
-export default function Home({ navigate }: { navigate: Navigate; syncTick?: number }) {
+export default function Home({ navigate }: { navigate: Navigate }) {
   const current = loadCurrent();
   const queued = pending().length;
 
