@@ -131,6 +131,8 @@ export interface GameDarts {
   winnerPlayerId: string | null;
   /** from the game's settings; false for ATC */
   doubleOut: boolean;
+  /** from the game's settings; false for X01 */
+  bullFinish: boolean;
   /** this player's darts only */
   darts: DartRow[];
 }
