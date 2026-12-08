@@ -17,6 +17,12 @@ describe('suggestCheckout', () => {
     expect(labels(suggestCheckout(100, 2, true))).toEqual(['T20', 'D20']);
     expect(labels(suggestCheckout(100, 3, true))).toEqual(['T20', 'D20']);
   });
+  it('prefers favourite doubles and plain setup darts', () => {
+    expect(labels(suggestCheckout(60, 2, true))).toEqual(['20', 'D20']);
+    expect(labels(suggestCheckout(52, 2, true))).toEqual(['12', 'D20']);
+    expect(labels(suggestCheckout(32, 3, true))).toEqual(['D16']);
+    expect(labels(suggestCheckout(5, 2, true))).toEqual(['1', 'D2']);
+  });
   it('returns null for impossible finishes', () => {
     expect(suggestCheckout(169, 3, true)).toBeNull();
     expect(suggestCheckout(159, 3, true)).toBeNull();

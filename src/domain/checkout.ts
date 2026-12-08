@@ -33,26 +33,30 @@ export function suggestCheckout(
   doubleOut: boolean,
 ): Dart[] | null {
   if (remaining < 1) return null;
-  const finishers = doubleOut ? DOUBLES : [...SETUP.filter((x) => x.multiplier !== 2), ...DOUBLES];
+  // SETUP already contains every dart in preference order, so it doubles as the
+  // finisher list when a double isn't required.
+  const finishers = doubleOut ? DOUBLES : SETUP;
 
-  // Find `setupCount` setup darts followed by one finisher summing to `left`.
-  const search = (left: number, setupCount: number): Dart[] | null => {
-    if (setupCount === 0) {
-      const f = finishers.find((x) => dartScore(x) === left);
-      return f ? [f] : null;
-    }
+  // `count` setup darts summing exactly to `left`.
+  const setup = (left: number, count: number): Dart[] | null => {
+    if (count === 0) return left === 0 ? [] : null;
+    if (left < 1) return null;
+    // Last setup dart: a plain single reads better than e.g. T4 for 12.
+    if (count === 1 && left <= 20) return [d(left, 1)];
     for (const s of SETUP) {
-      const rest = left - dartScore(s);
-      if (rest < 1) continue;
-      const tail = search(rest, setupCount - 1);
-      if (tail) return [s, ...tail];
+      const head = setup(left - dartScore(s), count - 1);
+      if (head) return [s, ...head];
     }
     return null;
   };
 
+  // Fewest darts first; within a count the finisher is the outer loop so the
+  // preferred double wins over a "nicer" setup dart.
   for (let n = 1; n <= dartsLeft; n++) {
-    const res = search(remaining, n - 1);
-    if (res) return res;
+    for (const f of finishers) {
+      const lead = setup(remaining - dartScore(f), n - 1);
+      if (lead) return [...lead, f];
+    }
   }
   return null;
 }
