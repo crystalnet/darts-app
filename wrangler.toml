@@ -12,5 +12,5 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "darts"
-database_id = "local-placeholder" # real id is set at deploy
+database_id = "d5b1cbc8-5da1-4336-973a-a38607a5999b"
 migrations_dir = "migrations"
