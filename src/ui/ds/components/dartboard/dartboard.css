@@ -1,15 +1,19 @@
-.dartboard { display: block; }
+.dartboard {
+  display: block;
+  overflow: visible; /* lets the glow spill past the board edge */
+  --db-dim: 0.16; /* opacity of non-target cells when something is highlighted */
+}
 .dartboard .db-backing { fill: black; }
 .dartboard .db-black { fill: black; }
 .dartboard .db-sisal { fill: var(--sisal); }
 .dartboard .db-red { fill: var(--board-red); }
 .dartboard .db-green { fill: var(--board-green); }
-.dartboard .db-wire { fill: none; stroke: var(--outline-var); stroke-width: 0.8; }
-.dartboard .db-num { fill: var(--on-surface); font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
-.dartboard.is-dim .db-cell { opacity: 0.45; }
-.dartboard.has-lit .db-cell:not(.is-lit) { opacity: 0.45; }
-.dartboard .db-cell.is-lit { opacity: 1; stroke: var(--primary); stroke-width: 1.5; }
-.dartboard .db-cell.is-lit.db-black,
-.dartboard .db-cell.is-lit.db-sisal { fill: var(--primary); }
-.dartboard .db-tag-bg { fill: var(--sc-high); stroke: var(--primary); stroke-width: 1.2; }
-.dartboard .db-tag { fill: var(--on-surface); font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+.dartboard .db-cell { stroke: var(--outline); stroke-width: 0.8; }
+.dartboard.is-dim .db-cell,
+.dartboard.has-lit .db-cell:not(.is-lit) { opacity: var(--db-dim); }
+.dartboard .db-num { fill: var(--on-surface); opacity: 0.5; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+/* glow layer: outlines of lit cells drawn above every cell so later siblings cannot clip it */
+.dartboard .db-glow { fill: none; stroke: var(--primary); stroke-width: 6; }
+.dartboard .db-glow-layer { pointer-events: none; }
+.dartboard .db-tag-bg { fill: var(--primary); stroke: var(--surface); }
+.dartboard .db-tag { fill: var(--on-primary); font-weight: 800; text-anchor: middle; dominant-baseline: central; }

@@ -1,8 +1,9 @@
-import { useId } from 'react';
+import { useId, type ReactElement } from 'react';
 import { BOARD_ORDER, RADII_MM, sectorPath, segmentAngle, segmentColours, segmentPoint } from './geometry';
+import type { Highlight } from './geometry';
 import './dartboard.css';
 
-export type Highlight = { n: number; ring: 'S' | 'D' | 'T' | 'all'; tag?: number };
+export type { Highlight };
 
 type Props = {
   size: number;
@@ -30,9 +31,9 @@ export default function Dartboard({ size, highlights = [], dim, glow, numbers = 
   const bullLit = (inner: boolean) =>
     highlights.some((h) => h.n === 25 && (h.ring === 'all' || h.ring === 'S' || (inner && h.ring === 'D')));
 
-  const cls = ['dartboard', dim && 'is-dim', glow && 'is-glow', highlights.length > 0 && 'has-lit', className]
-    .filter(Boolean)
-    .join(' ');
+  // half-width of the viewBox: room for numbers, or a tight fit around the double wire
+  const half = numbers ? 232 : 174;
+  const cls = ['dartboard', dim && 'is-dim', highlights.length > 0 && 'has-lit', className].filter(Boolean).join(' ');
   const label = highlights.length
     ? 'Target ' +
       highlights
@@ -40,8 +41,28 @@ export default function Dartboard({ size, highlights = [], dim, glow, numbers = 
         .join(', ')
     : 'Dartboard';
 
+  const glowPaths: ReactElement[] = [];
+  const cells = BOARD_ORDER.flatMap((n) => {
+    const a = segmentAngle(n);
+    const c = segmentColours(n);
+    return BANDS.map(([ring, r1, r2], i) => {
+      const isLit = lit(n, ring);
+      const d = sectorPath(r1, r2, a - 9, a + 9);
+      if (isLit && glow) glowPaths.push(<path key={`g-${n}-${i}`} className="db-glow" d={d} />);
+      return (
+        <path
+          key={`${n}-${i}`}
+          d={d}
+          className={`db-cell db-${ring === 'S' ? c.single : c.ring}${isLit ? ' is-lit' : ''}`}
+          aria-label={isLit ? `${ring}${n}` : undefined}
+        />
+      );
+    });
+  });
+
+  const tagR = half * 0.11;
   return (
-    <svg className={cls} width={size} height={size} viewBox="-200 -200 400 400" role="img" aria-label={label}>
+    <svg className={cls} width={size} height={size} viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`} role="img" aria-label={label}>
       <defs>
         <filter id={filterId} x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="4" result="b" />
@@ -51,24 +72,8 @@ export default function Dartboard({ size, highlights = [], dim, glow, numbers = 
           </feMerge>
         </filter>
       </defs>
-      <circle className="db-backing" r={numbers ? 200 : 176} />
-      {BOARD_ORDER.map((n) => {
-        const a = segmentAngle(n);
-        const c = segmentColours(n);
-        return BANDS.map(([ring, r1, r2], i) => {
-          const isLit = lit(n, ring);
-          const colour = ring === 'S' ? c.single : c.ring;
-          return (
-            <path
-              key={`${n}-${i}`}
-              d={sectorPath(r1, r2, a - 9, a + 9)}
-              className={`db-cell db-${colour}${isLit ? ' is-lit' : ''}`}
-              style={isLit && glow ? { filter: `url(#${filterId})` } : undefined}
-              aria-label={isLit ? `${ring}${n}` : undefined}
-            />
-          );
-        });
-      })}
+      <circle className="db-backing" r={half - 4} />
+      {cells}
       <circle
         className={`db-cell db-green${bullLit(false) ? ' is-lit' : ''}`}
         r={R.outerBull}
@@ -79,18 +84,21 @@ export default function Dartboard({ size, highlights = [], dim, glow, numbers = 
         r={R.bull}
         aria-label={bullLit(true) ? 'Bull' : undefined}
       />
-      {[R.outerBull, R.trebleIn, R.trebleOut, R.doubleIn, R.doubleOut].map((r) => (
-        <circle key={r} className="db-wire" r={r} />
-      ))}
       {numbers &&
         BOARD_ORDER.map((n) => {
-          const p = segmentPoint(n, 186);
+          const p = segmentPoint(n, 198);
           return (
-            <text key={n} className="db-num" x={p.x} y={p.y}>
+            <text key={n} className="db-num" x={p.x} y={p.y} fontSize={26}>
               {n}
             </text>
           );
         })}
+      {glow && (glowPaths.length > 0 || bullLit(false)) && (
+        <g className="db-glow-layer" filter={`url(#${filterId})`}>
+          {glowPaths}
+          {bullLit(false) && <circle className="db-glow" r={R.outerBull} />}
+        </g>
+      )}
       {highlights
         .filter((h) => h.tag !== undefined)
         .map((h) => {
@@ -104,8 +112,10 @@ export default function Dartboard({ size, highlights = [], dim, glow, numbers = 
           const p = h.n === 25 ? { x: 0, y: 0 } : segmentPoint(h.n, r);
           return (
             <g key={`tag-${h.tag}`} transform={`translate(${p.x} ${p.y})`}>
-              <circle className="db-tag-bg" r={9} />
-              <text className="db-tag">{h.tag}</text>
+              <circle className="db-tag-bg" r={tagR} strokeWidth={tagR * 0.15} />
+              <text className="db-tag" fontSize={tagR * 1.23}>
+                {h.tag}
+              </text>
             </g>
           );
         })}

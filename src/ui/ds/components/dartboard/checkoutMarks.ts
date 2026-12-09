@@ -1,5 +1,5 @@
 import type { Dart } from '../../../../domain/types';
-import type { Highlight } from './Dartboard';
+import type { Highlight } from './geometry';
 
 /** Maps a checkout route to numbered board highlights (tag 1, 2, ...). */
 export function checkoutHighlights(route: Dart[]): Highlight[] {
