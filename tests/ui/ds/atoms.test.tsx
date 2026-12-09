@@ -4,7 +4,7 @@ import { Button, DartDots, IconButton, Switch, TextInput } from '../../../src/ui
 
 it('Button renders its variant as a class', () => {
   render(<Button variant="danger-text">Quit</Button>)
-  expect(screen.getByRole('button', { name: 'Quit' }).className).toContain('btn--danger-text')
+  expect(screen.getByRole('button', { name: 'Quit' }).className).toContain('ds-btn--danger-text')
 })
 
 it('IconButton is findable by its label', () => {

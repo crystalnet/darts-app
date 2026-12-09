@@ -1,5 +1,5 @@
 /* Atoms. Tokens only. Sizes from docs/design/m3-reference.html. */
-.btn {
+.ds-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -12,51 +12,51 @@
   padding: 0 var(--sp-5);
   height: var(--tap);
 }
-.btn:disabled {
+.ds-btn:disabled {
   opacity: 0.4;
   cursor: default;
 }
-.btn:focus-visible,
+.ds-btn:focus-visible,
 .icon-btn:focus-visible,
 .switch:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 /* m is the default (56); l is kept as an alias so the prop type stays stable */
-.btn--l {
+.ds-btn--l {
   height: var(--tap);
 }
-.btn--xl {
+.ds-btn--xl {
   height: var(--tap-main);
   font-size: var(--fs-title);
 }
-.btn--block {
+.ds-btn--block {
   display: flex;
   width: 100%;
 }
-.btn--filled {
+.ds-btn--filled {
   background: var(--primary);
   color: var(--on-primary);
 }
-.btn--tonal {
+.ds-btn--tonal {
   background: var(--sec-c);
   color: var(--on-sec-c);
 }
-.btn--outlined {
+.ds-btn--outlined {
   background: transparent;
   color: var(--primary);
   border-color: var(--outline);
 }
-.btn--text {
+.ds-btn--text {
   background: transparent;
   color: var(--primary);
   padding: 0 var(--sp-3);
 }
-.btn--danger {
+.ds-btn--danger {
   background: var(--error);
   color: var(--on-error);
 }
-.btn--danger-text {
+.ds-btn--danger-text {
   background: transparent;
   color: var(--error);
   padding: 0 var(--sp-3);
@@ -107,7 +107,7 @@
   flex: none;
 }
 .switch[aria-checked='true'],
-.switch.is-on {
+.switch.switch--on {
   background: var(--primary);
   border-color: var(--primary);
 }
@@ -122,7 +122,7 @@
   transition: transform var(--dur-quick) var(--ease);
 }
 .switch[aria-checked='true'] .switch__thumb,
-.switch.is-on .switch__thumb {
+.switch.switch--on .switch__thumb {
   background: var(--on-primary);
   transform: translateX(20px);
 }

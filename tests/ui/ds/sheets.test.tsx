@@ -10,7 +10,7 @@ afterEach(cleanup)
 
 it('Button danger variant renders its class', () => {
   render(<Button variant="danger">Delete</Button>)
-  expect(screen.getByRole('button', { name: 'Delete' }).className).toContain('btn--danger')
+  expect(screen.getByRole('button', { name: 'Delete' }).className).toContain('ds-btn--danger')
 })
 
 it('a closed sheet renders nothing', () => {
@@ -78,8 +78,8 @@ it('ConfirmSheet confirm and Cancel/Escape call the right handlers', () => {
   )
   expect(screen.getByText('Saved as abandoned')).toBeTruthy()
   const confirm = screen.getByRole('button', { name: 'Quit game' })
-  expect(confirm.className).toContain('btn--danger')
-  expect(screen.getByRole('button', { name: 'Cancel' }).className).toContain('btn--text')
+  expect(confirm.className).toContain('ds-btn--danger')
+  expect(screen.getByRole('button', { name: 'Cancel' }).className).toContain('ds-btn--text')
   fireEvent.click(confirm)
   expect(onConfirm).toHaveBeenCalledTimes(1)
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
@@ -89,7 +89,7 @@ it('ConfirmSheet confirm and Cancel/Escape call the right handlers', () => {
 
 it('non-destructive ConfirmSheet uses the filled variant', () => {
   render(<ConfirmSheet open title="Go?" confirmLabel="Go" onConfirm={() => {}} onCancel={() => {}} />)
-  expect(screen.getByRole('button', { name: 'Go' }).className).toContain('btn--filled')
+  expect(screen.getByRole('button', { name: 'Go' }).className).toContain('ds-btn--filled')
 })
 
 it('EditSheet saves the typed value and shows an error', () => {
