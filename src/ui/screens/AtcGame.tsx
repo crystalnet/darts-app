@@ -3,13 +3,44 @@ import '../styles/atc.css';
 import { api } from '../../api/client';
 import { addAtcDart, deriveAtc, undoAtc } from '../../domain/atc';
 import { atcToPayload } from '../../domain/game';
-import type { AtcGame as AtcGameT } from '../../domain/types';
+import type { AtcGame as AtcGameT, AtcView } from '../../domain/types';
 import { clearCurrent, loadCurrent, saveCurrent } from '../../storage/localGame';
 import { enqueue, flush } from '../../storage/outbox';
 import type { Navigate } from '../nav';
 import { cachedPlayers } from '../playersCache';
 
 const targetLabel = (t: number | null) => (t === null ? '✓' : t === 25 ? 'Bull' : String(t));
+
+/** One row per player: current target, darts thrown, turns (sets of 3) started. */
+function ProgressTable({ game, view, nameOf, current }: {
+  game: AtcGameT;
+  view: AtcView;
+  nameOf: (id: string) => string;
+  current?: string;
+}) {
+  return (
+    <table className={`atc-game__table${game.playerIds.length > 2 ? ' atc-game__table--compact' : ''}`}>
+      <thead>
+        <tr>
+          <th scope="col">Player</th>
+          <th scope="col">Progress</th>
+          <th scope="col">Darts</th>
+          <th scope="col">Sets</th>
+        </tr>
+      </thead>
+      <tbody>
+        {game.playerIds.map((id) => (
+          <tr key={id} className={id === current ? 'is-current' : undefined}>
+            <td className="atc-game__cell-name">{nameOf(id)}</td>
+            <td className="atc-game__cell-target">{targetLabel(view.target[id])}</td>
+            <td>{view.dartsUsed[id]}</td>
+            <td>{view.turns[id]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
 
 function initial(): AtcGameT | null {
   const c = loadCurrent();
@@ -87,15 +118,7 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
         <div className="card atc-game__result">
           <div className="atc-game__winner">{tie ? 'Tie' : `${nameOf(view.winnerIds[0])} wins`}</div>
           {tie && <div>{view.winnerIds.map(nameOf).join(', ')}</div>}
-          <ul className="atc-game__progress">
-            {game.playerIds.map((id) => (
-              <li key={id} className="atc-game__row">
-                <span className="atc-game__row-name">{nameOf(id)}</span>
-                <span className="atc-game__row-target">{targetLabel(view.target[id])}</span>
-                <span className="atc-game__row-darts">{view.dartsUsed[id]} darts</span>
-              </li>
-            ))}
-          </ul>
+          <ProgressTable game={game} view={view} nameOf={nameOf} />
           {warn && <p className="atc-game__warn">Could not save game on this device</p>}
           <button className="btn" onClick={() => apply(undoAtc(game))}>Undo last dart</button>
           <button className="btn btn--primary" onClick={save}>Save</button>
@@ -110,10 +133,10 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
 
   return (
     <main className="screen atc-game">
-      {/* Quit lives in the top bar (as in X01), away from Hit/Miss to avoid mis-taps */}
+      {/* Quit sits top right, far away from Hit/Miss to avoid mis-taps */}
       <header className="topbar">
-        <button className="btn btn--ghost" onClick={quit}>Quit</button>
         <h1>Around the Clock</h1>
+        <button className="btn btn--danger atc-game__quit" onClick={quit}>Quit</button>
       </header>
       {warn && <p className="atc-game__warn">Could not save game on this device</p>}
       {multi && passTo === cur && <div className="atc-game__pass" role="status">Pass to {nameOf(cur)}</div>}
@@ -132,15 +155,7 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
       >
         {targetLabel(target)}
       </div>
-      <ul className={`atc-game__progress${game.playerIds.length > 2 ? ' atc-game__progress--compact' : ''}`}>
-        {game.playerIds.map((id) => (
-          <li key={id} className={`atc-game__row${id === cur ? ' is-current' : ''}`}>
-            <span className="atc-game__row-name">{nameOf(id)}</span>
-            <span className="atc-game__row-target">{targetLabel(view.target[id])}</span>
-            <span className="atc-game__row-darts">{view.dartsUsed[id]} darts</span>
-          </li>
-        ))}
-      </ul>
+      <ProgressTable game={game} view={view} nameOf={nameOf} current={cur} />
       <div className="atc-game__buttons">
         <button className="btn btn--primary" onClick={() => apply(addAtcDart(game, true), true)}>Hit</button>
         <button className="btn" onClick={() => apply(addAtcDart(game, false))}>Miss</button>

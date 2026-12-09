@@ -4,6 +4,7 @@ import type { Player, PlayerStats } from '../../domain/types'
 import TrendChart from '../components/TrendChart'
 import type { Navigate } from '../nav'
 import { cachedPlayers, loadPlayers } from '../playersCache'
+import PlayerSelect from '../components/PlayerSelect'
 import '../styles/stats.css'
 
 const ACCENT = '#1fa35c'
@@ -168,17 +169,7 @@ export default function Stats({ navigate }: { navigate: Navigate }) {
         <button className="btn btn--ghost" onClick={() => navigate({ name: 'home' })}>Back</button>
         <h1>Stats</h1>
       </header>
-      <div className="stats__picker">
-        {players.map((p) => (
-          <button
-            key={p.id}
-            className={`btn stats__chip${p.id === playerId ? ' is-on' : ''}`}
-            onClick={() => setPlayerId(p.id)}
-          >
-            {p.name}
-          </button>
-        ))}
-      </div>
+      <PlayerSelect players={players} value={playerId} onChange={setPlayerId} />
       {error && <p className="stats__note">{error}</p>}
       {!error && playerId && !stats && <p className="stats__note">Loading…</p>}
       {stats && (

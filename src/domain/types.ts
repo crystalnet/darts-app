@@ -77,6 +77,8 @@ export interface AtcView {
   /** current target per player, null once the player completed all targets */
   target: Record<string, number | null>;
   dartsUsed: Record<string, number>;
+  /** turns (sets of up to 3 darts) started per player */
+  turns: Record<string, number>;
   finished: boolean;
   winnerIds: string[];
 }

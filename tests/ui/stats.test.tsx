@@ -54,7 +54,12 @@ describe('Stats', () => {
     expect(screen.getByText('2nd dart').nextSibling?.textContent).toBe('25%')
     expect(screen.getByText('3rd dart').nextSibling?.textContent).toBe('–')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Konsti' }))
+    // dropdown: open, search, pick
+    fireEvent.click(screen.getByRole('button', { name: 'Player' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search player' }), { target: { value: 'kon' } })
+    expect(screen.getAllByRole('option')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('option', { name: 'Konsti' }))
+    expect(screen.queryByRole('listbox')).toBeNull()
     await screen.findByText('70.0')
     expect(api.stats).toHaveBeenCalledWith('p1')
   })

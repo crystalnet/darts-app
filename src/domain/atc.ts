@@ -72,6 +72,9 @@ function replay(g: AtcGame): State {
   }
   const target: Record<string, number | null> = {};
   for (const id of ids) target[id] = idx[id] >= targets.length ? null : targets[idx[id]];
+  // a turn counts once its first dart is thrown
+  const turns: Record<string, number> = {};
+  for (const id of ids) turns[id] = turnsDone[id] + (!finished && id === ids[cur] && dartNo > 1 ? 1 : 0);
 
   return {
     view: {
@@ -79,6 +82,7 @@ function replay(g: AtcGame): State {
       dartNo: dartNo as 1 | 2 | 3,
       target,
       dartsUsed: darts,
+      turns,
       finished,
       winnerIds,
     },
