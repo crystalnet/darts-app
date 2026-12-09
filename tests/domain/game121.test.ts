@@ -82,6 +82,43 @@ describe('121 engine', () => {
     expect(derive121(throwAll(game(['a', 'b'], 9), misses(18))).round).toBe(2);
   });
 
+  it('ends a turn when the limit is reached mid-turn after busts shortened earlier turns', () => {
+    const bust = [T20, T20]; // 61 left, then 1 left = bust (2-dart turn)
+    const v = derive121(
+      throwAll(game(['a', 'b', 'c'], 9), [
+        ...bust, ...bust, ...bust, // a, b, c: 2 darts each
+        ...misses(3), ...bust, ...bust, // a 5, b 4, c 4
+        ...misses(3), ...bust, ...bust, // a 8, b 6, c 6
+        MISS, // a's 9th dart
+      ]),
+    );
+    expect(v.round).toBe(1);
+    expect(v.dartsThisRound.a).toBe(9);
+    expect(v.currentPlayerId).toBe('b');
+    expect(v.dartNo).toBe(1);
+  });
+
+  it('target goes down by 1 after a failed round when above 121', () => {
+    const D1: Dart = { segment: 1, multiplier: 2 };
+    const g = throwAll(game(['a'], 9, 3, 10), [
+      T20, T19, D2, // 121 -> round 2, 122
+      T20, T20, D1, // 122 -> round 3, 123
+      ...misses(9), // fail
+    ]);
+    const v = derive121(g);
+    expect(v.round).toBe(4);
+    expect(v.target).toBe(122);
+    expect(v.highestCheckout.a).toBe(122);
+  });
+
+  it('multiplayer with dartLimit null keeps alternating turns and never ends a round', () => {
+    const v = derive121(throwAll(game(['a', 'b'], null), misses(30)));
+    expect(v.round).toBe(1);
+    expect(v.finished).toBe(false);
+    expect(v.dartsThisRound).toEqual({ a: 15, b: 15 });
+    expect(v.currentPlayerId).toBe('a');
+  });
+
   it('solo ends after soloRounds', () => {
     const v = derive121(throwAll(game(['a'], 9, 3, 2), misses(18)));
     expect(v.finished).toBe(true);

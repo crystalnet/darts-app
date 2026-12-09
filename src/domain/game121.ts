@@ -109,7 +109,8 @@ function apply(g: G121Game, c: Cursor, t: G121Throw): void {
       return;
     }
     startRound(g, c, c.round + 1, checkedOut ? c.target + 1 : Math.max(121, c.target - 1));
-  } else if (t.isBust || t.dartNo === 3) {
+  } else if (t.isBust || t.dartNo === 3 || c.dartsThisRound[id] >= limitOf(g)) {
+    // a bust shortens a turn, so the limit can be reached mid-turn: end it then too
     c.playerIdx = nextPlayerIdx(g, c);
     beginTurn(g, c);
   } else {
