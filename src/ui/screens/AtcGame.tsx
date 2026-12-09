@@ -11,7 +11,7 @@ import { cachedPlayers } from '../playersCache';
 
 const targetLabel = (t: number | null) => (t === null ? '✓' : t === 25 ? 'Bull' : String(t));
 
-/** One row per player: current target, darts thrown, turns (sets of 3) started. */
+/** One row per player: current target, darts thrown, turns (up to 3 darts each) started. */
 function ProgressTable({ game, view, nameOf, current }: {
   game: AtcGameT;
   view: AtcView;
@@ -25,7 +25,7 @@ function ProgressTable({ game, view, nameOf, current }: {
           <th scope="col">Player</th>
           <th scope="col">Progress</th>
           <th scope="col">Darts</th>
-          <th scope="col">Sets</th>
+          <th scope="col">Turns</th>
         </tr>
       </thead>
       <tbody>

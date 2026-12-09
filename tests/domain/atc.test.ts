@@ -146,7 +146,7 @@ describe('atc engine', () => {
   });
 });
 
-describe('ATC turns (sets) per player', () => {
+describe('ATC turns per player', () => {
   it('counts a turn once its first dart is thrown', () => {
     let g = game(['a', 'b']);
     expect(deriveAtc(g).turns).toEqual({ a: 0, b: 0 });
