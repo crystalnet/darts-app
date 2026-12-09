@@ -11,7 +11,7 @@ let seq = 0;
 function game(darts: DartRow[], o: Partial<GameDarts> = {}): GameDarts {
   return {
     gameId: `g${seq++}`, type: 'x01', status: 'finished', startedAt: '2026-01-01T00:00:00Z',
-    winnerPlayerId: P, doubleOut: true, bullFinish: false, darts, ...o,
+    winnerPlayerId: P, doubleOut: true, bullFinish: false, settings: {}, darts, ...o,
   };
 }
 const abandoned = { status: 'abandoned' } as const;

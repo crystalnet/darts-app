@@ -84,7 +84,7 @@ export interface AtcView {
 }
 
 // ---- Wire format (API + outbox) ----
-export type GameType = 'x01' | 'atc';
+export type GameType = 'x01' | 'atc' | '121' | 'shanghai' | 'halveit';
 export type GameStatus = 'finished' | 'abandoned';
 export interface DartRow {
   leg: number;
@@ -102,12 +102,14 @@ export interface GamePayload {
   id: string;
   type: GameType;
   status: GameStatus;
-  settings: X01Settings | AtcSettings;
+  settings: X01Settings | AtcSettings | Record<string, unknown>;
   playerIds: string[];
   startedAt: string;
   finishedAt: string;
-  /** null on ATC tie or abandoned game */
+  /** null on a tie or abandoned game */
   winnerPlayerId: string | null;
+  /** Finished game without a sole winner: the tied players. Subset of playerIds. */
+  tiedPlayerIds?: string[];
   darts: DartRow[];
 }
 export interface Player {
@@ -122,7 +124,7 @@ export interface GameSummary {
   startedAt: string;
   winnerPlayerId: string | null;
   playerIds: string[];
-  /** Finished ATC games without a sole winner: the tied players (seating order). */
+  /** Finished games without a sole winner: the tied players (stored; derived for old ATC rows). */
   tiedPlayerIds?: string[];
 }
 
@@ -137,6 +139,8 @@ export interface GameDarts {
   doubleOut: boolean;
   /** from the game's settings; false for X01 */
   bullFinish: boolean;
+  /** the game's parsed settings ({} if malformed) */
+  settings: Record<string, unknown>;
   /** this player's darts only */
   darts: DartRow[];
 }

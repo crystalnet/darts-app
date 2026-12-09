@@ -40,9 +40,10 @@ export const onRequestGet: PagesFunction<Env, 'playerId'> = async ({ env, params
   for (const r of results) {
     let g = games.get(r.gameId)
     if (!g) {
-      let settings: { doubleOut?: boolean; bullFinish?: boolean } = {}
+      let settings: Record<string, unknown> = {}
       try {
-        settings = JSON.parse(r.settingsJson)
+        const parsed = JSON.parse(r.settingsJson)
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) settings = parsed
       } catch {
         // malformed settings: fall back to defaults
       }
@@ -54,6 +55,7 @@ export const onRequestGet: PagesFunction<Env, 'playerId'> = async ({ env, params
         winnerPlayerId: r.winnerPlayerId,
         doubleOut: r.type === 'x01' && settings.doubleOut === true,
         bullFinish: r.type === 'atc' && settings.bullFinish === true,
+        settings,
         darts: [],
       }
       games.set(r.gameId, g)

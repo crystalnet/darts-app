@@ -1,4 +1,6 @@
-import type { DartRow, GamePayload } from '../../src/domain/types'
+import type { DartRow, GamePayload, GameType } from '../../src/domain/types'
+
+const GAME_TYPES: GameType[] = ['x01', 'atc', '121', 'shanghai', 'halveit']
 
 type Obj = Record<string, unknown>
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x)
@@ -30,13 +32,18 @@ export function parseGamePayload(x: unknown): GamePayload | null {
   if (!isObj(x)) return null
   const { id, type, status, settings, playerIds, startedAt, finishedAt, winnerPlayerId, darts } = x
   if (!isStr(id) || !isStr(startedAt) || !isStr(finishedAt)) return null
-  if (type !== 'x01' && type !== 'atc') return null
+  if (!GAME_TYPES.includes(type as GameType)) return null
   if (status !== 'finished' && status !== 'abandoned') return null
   if (!isObj(settings)) return null
   if (!Array.isArray(playerIds) || playerIds.length < 1 || playerIds.length > 6) return null
   if (!playerIds.every(isStr)) return null
   if (new Set(playerIds).size !== playerIds.length) return null
   if (winnerPlayerId !== null && (!isStr(winnerPlayerId) || !playerIds.includes(winnerPlayerId))) return null
+  const tied = x.tiedPlayerIds
+  if (tied !== undefined) {
+    if (!Array.isArray(tied) || !tied.every((t) => isStr(t) && playerIds.includes(t))) return null
+    if (new Set(tied).size !== tied.length) return null
+  }
   if (!Array.isArray(darts)) return null
   const rows: DartRow[] = []
   for (const d of darts) {
@@ -46,13 +53,14 @@ export function parseGamePayload(x: unknown): GamePayload | null {
   }
   return {
     id,
-    type,
+    type: type as GameType,
     status,
     settings: settings as unknown as GamePayload['settings'],
     playerIds,
     startedAt,
     finishedAt,
     winnerPlayerId,
+    ...(tied !== undefined ? { tiedPlayerIds: tied as string[] } : {}),
     darts: rows,
   }
 }

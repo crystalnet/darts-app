@@ -23,6 +23,19 @@ describe('parseGamePayload', () => {
     expect(parseGamePayload(atc())).not.toBeNull()
     expect(parseGamePayload(x01({ darts: [dart({ segment: 25, multiplier: 2, score: 50 })] }))).not.toBeNull()
   })
+  it('accepts each new game type and old payloads without tiedPlayerIds', () => {
+    for (const type of ['121', 'shanghai', 'halveit']) {
+      expect(parseGamePayload(x01({ type, settings: {} }))).not.toBeNull()
+    }
+    expect(parseGamePayload(x01())?.tiedPlayerIds).toBeUndefined()
+    expect(parseGamePayload(x01({ type: 'cricket' }))).toBeNull()
+  })
+  it('validates tiedPlayerIds as a subset of playerIds', () => {
+    expect(parseGamePayload(x01({ winnerPlayerId: null, tiedPlayerIds: ['p1', 'p2'] }))?.tiedPlayerIds).toEqual(['p1', 'p2'])
+    expect(parseGamePayload(x01({ tiedPlayerIds: ['p1', 'zz'] }))).toBeNull()
+    expect(parseGamePayload(x01({ tiedPlayerIds: 'p1' }))).toBeNull()
+    expect(parseGamePayload(x01({ tiedPlayerIds: ['p1', 'p1'] }))).toBeNull()
+  })
   it.each([
     ['non-object', null],
     ['missing id', x01({ id: undefined })],
