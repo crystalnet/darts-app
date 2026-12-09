@@ -20,8 +20,18 @@ export const GAMES: GameMeta[] = [
   { key: 'halveit', name: 'Halve-It', image: 'img/games/halveit.webp', setup: 'home', game: 'home', available: false },
 ];
 
+export function findGame(key: GameKey): GameMeta {
+  const meta = GAMES.find((g) => g.key === key);
+  if (!meta) throw new Error(`Unknown game: ${key}`);
+  return meta;
+}
+
 export function gameName(type: GameKey): string {
-  return GAMES.find((g) => g.key === type)!.name;
+  return findGame(type).name;
+}
+
+export function gameImageUrl(meta: GameMeta): string {
+  return import.meta.env.BASE_URL + meta.image;
 }
 
 export interface PhotoCredit { game: GameKey; title: string; author: string | null; licence: string; url: string }

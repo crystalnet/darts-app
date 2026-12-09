@@ -1,18 +1,18 @@
 /* Molecules. Tokens only. Every tappable element >= var(--tap). */
-.topbar {
+.ds-topbar {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   min-height: var(--tap);
 }
-.topbar__side {
+.ds-topbar__side {
   min-width: var(--tap);
   display: flex;
 }
-.topbar__side--end {
+.ds-topbar__side--end {
   justify-content: flex-end;
 }
-.topbar__title {
+.ds-topbar__title {
   flex: 1;
   margin: 0;
   font-size: var(--fs-title);
