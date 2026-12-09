@@ -27,7 +27,13 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     .all<Row>()
   const out: GameSummary[] = results.map(({ tiedJson, ...r }) => {
     const g: GameSummary = { ...r, playerIds: r.playerIds ? r.playerIds.split(',') : [] }
-    if (tiedJson) g.tiedPlayerIds = JSON.parse(tiedJson)
+    if (tiedJson) {
+      try {
+        g.tiedPlayerIds = JSON.parse(tiedJson)
+      } catch {
+        // malformed stored ties: treat as not stored
+      }
+    }
     return g
   })
   await addAtcTies(env, out)
