@@ -8,7 +8,7 @@ body {
   font-size: var(--fs-body);
 }
 
-/* Horizontal insets only: the full-height frames (.screen, .game) own the vertical ones so they total exactly 100dvh. */
+/* Horizontal insets only: the full-height frames (.app-screen, .game) own the vertical ones so they total exactly 100dvh. */
 body {
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
