@@ -8,12 +8,13 @@ import {
   Tooltip,
 } from 'chart.js'
 import { Bar, Line } from 'react-chartjs-2'
+import './data.css'
 
 // Register only what the two chart kinds need.
 ChartJS.register(BarElement, CategoryScale, LinearScale, LineElement, PointElement, Tooltip)
 
-const MUTED = '#9aa0a6'
-const GRID = '#252932'
+/** Chart.js draws on canvas, so read the token values from the CSS variables at runtime. */
+const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
 interface Props {
   kind: 'line' | 'bar'
@@ -24,7 +25,10 @@ interface Props {
   label: string
 }
 
-export default function TrendChart({ kind, labels, data, color = '#1fa35c', label }: Props) {
+export function Chart({ kind, labels, data, color, label }: Props) {
+  const MUTED = token('--on-var')
+  const GRID = token('--outline-var')
+  const series = color ?? token('--primary')
   const options = {
     responsive: true,
     maintainAspectRatio: false,
@@ -41,11 +45,11 @@ export default function TrendChart({ kind, labels, data, color = '#1fa35c', labe
           options={options}
           data={{
             labels,
-            datasets: [{ label, data, borderColor: color as string, backgroundColor: color as string, tension: 0.25, pointRadius: 3 }],
+            datasets: [{ label, data, borderColor: series as string, backgroundColor: series as string, tension: 0.25, pointRadius: 3 }],
           }}
         />
       ) : (
-        <Bar options={options} data={{ labels, datasets: [{ label, data, backgroundColor: color }] }} />
+        <Bar options={options} data={{ labels, datasets: [{ label, data, backgroundColor: series }] }} />
       )}
     </div>
   )

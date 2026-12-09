@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, AuthError } from '../../api/client'
 import type { Player, PlayerStats } from '../../domain/types'
-import TrendChart from '../components/TrendChart'
+import { Chart } from '../ds/components/Chart'
 import type { Navigate } from '../nav'
 import { cachedPlayers, loadPlayers } from '../playersCache'
 import PlayerSelect from '../components/PlayerSelect'
@@ -67,7 +67,7 @@ function X01Section({ stats }: { stats: PlayerStats['x01'] }) {
             <Tile label="180" value={int(t.c180)} gold />
             <Tile label="Darts / leg" value={fmt(t.avgDartsPerLeg)} />
           </div>
-          <TrendChart
+          <Chart
             kind="line"
             label="3-dart average per game"
             labels={stats.games.map((g) => day(g.startedAt))}
@@ -104,7 +104,7 @@ function AtcSection({ stats }: { stats: PlayerStats['atc'] }) {
             ))}
           </div>
           {done.length > 0 && (
-            <TrendChart
+            <Chart
               kind="line"
               label="Total darts per completed session"
               labels={done.map((g) => day(g.startedAt))}
@@ -112,7 +112,7 @@ function AtcSection({ stats }: { stats: PlayerStats['atc'] }) {
             />
           )}
           {targets.length > 0 && (
-            <TrendChart
+            <Chart
               kind="bar"
               label="Avg darts per target"
               labels={targets.map((t) => (t === 25 ? 'Bull' : String(t)))}

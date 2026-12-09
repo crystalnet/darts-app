@@ -20,6 +20,7 @@
   --c-board-green: #1f8a4c;
   --c-board-red: #d23a2f;
   --c-sisal: #e6d3a8;
+  --c-white: #ffffff;
 
   /* Layer 2: colour roles */
   --surface: var(--c-surface);
@@ -41,6 +42,7 @@
   --board-green: var(--c-board-green);
   --board-red: var(--c-board-red);
   --sisal: var(--c-sisal);
+  --on-hitmiss: var(--c-white);
 
   /* Game-state roles */
   --hit: var(--board-green);

@@ -9,8 +9,8 @@ import { clearCurrent, loadCurrent, saveCurrent } from '../../storage/localGame'
 import { enqueue, flush } from '../../storage/outbox';
 import { cachedPlayers } from '../playersCache';
 import type { Navigate } from '../nav';
-import Keypad from '../components/Keypad';
-import Scoreboard from '../components/Scoreboard';
+import { DartInput } from '../ds/components/DartInput';
+import { Scoreboard } from '../ds/components/Scoreboard';
 import '../styles/x01.css';
 
 /** Per-player stats of this game; darts in a bust turn score 0. */
@@ -161,7 +161,9 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
         {saveFailed && <p className="error">Could not save game on this device</p>}
         {hint && <p className="x01game__hint">Checkout: {hint.map(dartLabel).join(' ')}</p>}
       </div>
-      <Keypad onDart={onDart} onUndo={onUndo} canUndo={game.throws.length > 0} />
+      <DartInput onDart={onDart} />
+      {/* temporary Undo until GameLayout (A13) owns it */}
+      <button className="btn" disabled={game.throws.length === 0} onClick={onUndo}>Undo</button>
     </main>
   );
 }
