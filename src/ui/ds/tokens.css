@@ -1,0 +1,93 @@
+/* Design tokens. Layer 1: raw values (--c-*). Layer 2: semantic roles. Components use roles only. */
+:root {
+  /* Layer 1: raw colour, Material 3 dark scheme seeded from board green */
+  --c-surface: #0f1511;
+  --c-sc: #1b211d;
+  --c-sc-high: #252b27;
+  --c-sc-highest: #303632;
+  --c-on-surface: #dee4dd;
+  --c-on-var: #c0c9c0;
+  --c-outline: #8a938a;
+  --c-outline-var: #404941;
+  --c-primary: #7fdb9c;
+  --c-on-primary: #00391a;
+  --c-pc: #10512c;
+  --c-on-pc: #9cf6b6;
+  --c-sec-c: #344b3b;
+  --c-on-sec-c: #cfe9d4;
+  --c-error: #ffb4ab;
+  --c-board-green: #1f8a4c;
+  --c-board-red: #d23a2f;
+  --c-sisal: #e6d3a8;
+
+  /* Layer 2: colour roles */
+  --surface: var(--c-surface);
+  --sc: var(--c-sc);
+  --sc-high: var(--c-sc-high);
+  --sc-highest: var(--c-sc-highest);
+  --on-surface: var(--c-on-surface);
+  --on-var: var(--c-on-var);
+  --outline: var(--c-outline);
+  --outline-var: var(--c-outline-var);
+  --primary: var(--c-primary);
+  --on-primary: var(--c-on-primary);
+  --pc: var(--c-pc);
+  --on-pc: var(--c-on-pc);
+  --sec-c: var(--c-sec-c);
+  --on-sec-c: var(--c-on-sec-c);
+  --error: var(--c-error);
+  --board-green: var(--c-board-green);
+  --board-red: var(--c-board-red);
+  --sisal: var(--c-sisal);
+
+  /* Game-state roles */
+  --hit: var(--board-green);
+  --miss: var(--board-red);
+  --bust: var(--error);
+  --current: var(--pc);
+
+  /* Type: Roboto for text, Roboto Flex 800 + tabular figures for big numbers */
+  --font-text: 'Roboto', system-ui, sans-serif;
+  --font-num: 'Roboto Flex Variable', 'Roboto Flex', 'Roboto', system-ui, sans-serif;
+  --fs-caption: 12px;
+  --fs-small: 14px;
+  --fs-body: 16px;
+  --fs-title: 20px;
+  --fs-heading: 32px;
+  --fs-display: 56px;
+  --fs-huge: 96px;
+
+  /* Spacing */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 40px;
+
+  /* Tap sizes */
+  --tap: 56px;
+  --tap-main: 72px;
+  --tap-key: 60px;
+  --tap-hitmiss: 104px;
+
+  /* Corners: small (badges), medium (cards, buttons), large (sheets), full (pills, FAB) */
+  --r-s: 8px;
+  --r-m: 16px;
+  --r-l: 28px;
+  --r-full: 999px;
+
+  /* Motion */
+  --dur-quick: 100ms;
+  --dur-medium: 250ms;
+  --dur-emph: 500ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Z-index scale */
+  --z-nav: 10;
+  --z-sheet: 20;
+  --z-toast: 30;
+
+  /* Layout */
+  --content-max: 560px;
+}

@@ -1,0 +1,22 @@
+/* Global base: page colours, font, safe areas, reduced motion. Tokens come from tokens.css. */
+html,
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-text);
+  font-size: var(--fs-body);
+}
+
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-quick: 0ms;
+    --dur-medium: 0ms;
+    --dur-emph: 0ms;
+  }
+}

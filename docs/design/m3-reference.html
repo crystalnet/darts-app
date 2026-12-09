@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Material 3 × Board: duotone game images, 4 players</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:opsz,wght@8..144,400;8..144,600;8..144,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9ebe9; color: #1b1f1d; font: 15px/1.45 system-ui, sans-serif; }
+  .page { max-width: 1300px; margin: 0 auto; padding: 24px; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .lead { margin: 0 0 18px; color: #555; max-width: 90ch; }
+  .phones { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+  .cap { text-align: center; font-size: 12px; color: #666; margin-top: 8px; max-width: 290px; }
+  .frame { width: 290px; height: 620px; border-radius: 36px; padding: 7px; background: #161616; box-shadow: 0 14px 34px rgba(0,0,0,.28); }
+  .clip { width: 100%; height: 100%; border-radius: 30px; overflow: hidden; position: relative; }
+  .credits { margin-top: 26px; font-size: 12px; color: #666; max-width: 110ch; }
+
+  .m3 {
+    --surface: #0f1511; --sc: #1b211d; --sc-high: #252b27; --sc-highest: #303632;
+    --on-surface: #dee4dd; --on-var: #c0c9c0; --outline: #8a938a; --outline-var: #404941;
+    --primary: #7fdb9c; --on-primary: #00391a; --pc: #10512c; --on-pc: #9cf6b6;
+    --sec-c: #344b3b; --on-sec-c: #cfe9d4; --error: #ffb4ab;
+    --board-green: #1f8a4c; --board-red: #d23a2f; --sisal: #e6d3a8;
+    height: 100%; display: flex; flex-direction: column; background: var(--surface); color: var(--on-surface);
+    font-family: Roboto, sans-serif; font-size: 14px; position: relative;
+  }
+  .m3 .ms { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; white-space: nowrap; display: inline-block; }
+  .m3 .ms.f { font-variation-settings: 'FILL' 1; }
+  .m3 .body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 0 16px 16px; min-height: 0; overflow-y: auto; scrollbar-width: none; position: relative; }
+  .m3 .tab { display: flex; align-items: center; gap: 4px; height: 64px; padding: 0 4px; flex: none; position: relative; }
+  .m3 .tab h4 { flex: 1; margin: 0 0 0 4px; font-size: 20px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m3 .ib { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--on-var); flex: none; }
+  .m3 .tb { height: 40px; padding: 0 12px; border-radius: 20px; display: grid; place-items: center; font-weight: 500; color: var(--error); flex: none; margin-right: 8px; }
+  .m3 .btn { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 500; }
+  .m3 .tonal { background: var(--sec-c); color: var(--on-sec-c); }
+  .m3 .undo { height: 48px; flex: none; }
+  .m3 .label { color: var(--on-var); font-size: 12px; font-weight: 500; }
+
+  /* home */
+  .m3 .hero { position: absolute; right: -120px; top: -130px; opacity: .5; }
+  .m3 .hero-fade { position: absolute; inset: 0 0 auto 0; height: 230px; background: linear-gradient(180deg, rgba(15,21,17,.15), #0f1511 95%); }
+  .m3 .brand { font-family: 'Roboto Flex'; font-weight: 800; font-size: 32px; margin: 18px 0 4px; }
+  .m3 .resume { background: var(--pc); color: var(--on-pc); border-radius: 16px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 12px; flex: none; }
+  .m3 .resume > div:first-child { flex: 1; font-weight: 500; font-size: 16px; }
+  .m3 .resume small { display: block; font-weight: 400; font-size: 13px; opacity: .85; }
+  .m3 .fab { width: 48px; height: 48px; border-radius: 14px; background: var(--primary); color: var(--on-primary); display: grid; place-items: center; }
+  .m3 .games { display: grid; gap: 8px; }
+  .m3 .game { position: relative; height: 76px; flex: none; border-radius: 16px; overflow: hidden; background: var(--sc); display: flex; align-items: center; padding: 0 16px; }
+  .m3 .game img { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 45%); mask-image: linear-gradient(90deg, transparent 0, #000 45%); position: absolute; right: 0; top: 0; width: 86%; height: 100%; object-fit: cover; }
+  .m3 .game::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--sc) 14%, rgba(27,33,29,.88) 32%, rgba(27,33,29,.55) 52%, rgba(27,33,29,.2) 74%, rgba(27,33,29,0) 92%); }
+  .m3 .game b { position: relative; z-index: 1; max-width: 52%; line-height: 1.1; text-shadow: 0 1px 10px rgba(0,0,0,.7); font-family: 'Roboto Flex'; font-weight: 700; font-size: 20px; }
+  .m3 .game img.k-atc { width: 288px; height: 619px; left: calc(76% - 107px); top: calc(50% - 297px); right: auto; }
+  .m3 .game img.k-shanghai { width: 307px; height: 230px; left: calc(64% - 151px); top: calc(48% - 132px); right: auto; }
+  .m3 .duo-g { filter: url(#duo-green); } .m3 .duo-r { filter: url(#duo-red); }
+  .m3 .nav { flex: none; height: 76px; background: var(--sc); display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; }
+  .m3 .nav div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--on-var); font-weight: 500; }
+  .m3 .nav .pill { width: 60px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+  .m3 .nav .on { color: var(--on-surface); } .m3 .nav .on .pill { background: var(--sec-c); color: var(--on-sec-c); }
+
+  /* x01, 3+ players: current player big, the rest in a strip in turn order */
+  .m3 .cur { background: var(--sc); border: 2px solid var(--primary); border-radius: 20px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; }
+  .m3 .cur .who { flex: 1; }
+  .m3 .cur .name { font-size: 15px; font-weight: 500; }
+  .m3 .cur .rem { font-family: 'Roboto Flex'; font-weight: 800; font-size: 56px; line-height: .95; font-variant-numeric: tabular-nums; }
+  .m3 .chips { display: flex; gap: 6px; margin-top: 6px; } .m3 .chip { min-width: 34px; text-align: center; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--outline-var); font-size: 12px; color: var(--on-var); }
+  .m3 .chip.f { border-color: var(--sec-c); background: var(--sec-c); color: var(--on-sec-c); }
+  .m3 .co { text-align: center; }
+  .m3 .co b { display: block; font-family: 'Roboto Flex'; font-weight: 800; font-size: 15px; color: var(--primary); margin-top: 2px; }
+  .m3 .others { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .m3 .oth { background: var(--sc); border-radius: 14px; padding: 6px 10px; }
+  .m3 .oth span { display: block; color: var(--on-var); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m3 .oth b { font-family: 'Roboto Flex'; font-weight: 700; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .m3 .oth.next span::after { content: ' · next'; color: var(--primary); }
+
+  .m3 .mods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .m3 .mod { height: 38px; border-radius: 999px; border: 1px solid var(--outline-var); display: grid; place-items: center; font-weight: 500; color: var(--on-var); }
+  .m3 .mod.on { background: var(--sec-c); border-color: var(--sec-c); color: var(--on-sec-c); }
+  .m3 .keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .m3 .key { height: 38px; border-radius: 14px; background: var(--sc-high); display: grid; place-items: center; font-size: 17px; font-weight: 500; }
+  .m3 .keys2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .m3 .keys2 .key { font-size: 14px; }
+</style>
+</head>
+<body>
+<!-- Duotone filters: greyscale, then map dark→board black and light→board green (or red) tint -->
+<svg width="0" height="0" style="position:absolute">
+  <filter id="duo-green" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.05 0.50"/>
+      <feFuncG type="table" tableValues="0.07 0.86"/>
+      <feFuncB type="table" tableValues="0.06 0.60"/>
+    </feComponentTransfer>
+  </filter>
+  <filter id="duo-red" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.07 1.00"/>
+      <feFuncG type="table" tableValues="0.05 0.62"/>
+      <feFuncB type="table" tableValues="0.05 0.56"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
+
+<div class="page">
+  <h1>Duotone game images · X01 with 4 players</h1>
+  <p class="lead">Free photos, greyscaled and tinted in board colours so they read as one set. Left: everything green. Second: alternating green and red like the board's segments. Right: X01 with 4 players, while scoring (no aim hint) and at a checkout (aim board appears).</p>
+
+  <div class="phones">
+    <div><div class="frame"><div class="clip"><div class="m3" data-home="g g g g g" data-x01="x01a"></div></div></div><div class="cap">Home · all green · X01 photo 01</div></div>
+    <div><div class="frame"><div class="clip"><div class="m3" data-home="r g r g r" data-x01="x01b"></div></div></div><div class="cap">Home · alternating red / green · X01 photo 07</div></div>
+
+    <!-- X01 4 players, scoring -->
+    <div><div class="frame"><div class="clip"><div class="m3">
+      <div class="tab"><div class="ib"><span class="ms">arrow_back</span></div><h4>501 · Leg 1</h4><div class="tb">Quit</div></div>
+      <div class="body" style="gap:10px">
+        <div class="cur"><div class="who"><div class="name">Konsti</div><div class="rem">381</div><div class="chips"><span class="chip f">S20</span><span class="chip">–</span><span class="chip">–</span></div></div></div>
+        <div class="others"><div class="oth next"><span>Ben</span><b>401</b></div><div class="oth"><span>Lena</span><b>342</b></div><div class="oth"><span>Tom</span><b>455</b></div></div>
+        <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px">
+          <div class="mods"><div class="mod on">Single</div><div class="mod">Double</div><div class="mod">Triple</div></div>
+          <div class="keys" data-keys></div>
+          <div class="keys2"><div class="key">25</div><div class="key">Bull</div><div class="key" style="color:#ffb4a8">Miss</div></div>
+          <div class="btn tonal undo" style="margin-top:8px"><span class="ms">undo</span>Undo</div>
+        </div>
+      </div>
+    </div></div></div><div class="cap">X01, 4 players, scoring: current player big, others in turn order, no aim hint</div></div>
+
+    <!-- X01 4 players, checkout -->
+    <div><div class="frame"><div class="clip"><div class="m3">
+      <div class="tab"><div class="ib"><span class="ms">arrow_back</span></div><h4>501 · Leg 1</h4><div class="tb">Quit</div></div>
+      <div class="body" style="gap:10px">
+        <div class="cur"><div class="who"><div class="name">Konsti</div><div class="rem">81</div><div class="chips"><span class="chip">–</span><span class="chip">–</span><span class="chip">–</span></div></div>
+          <div class="co"><div data-board="checkout"></div><b>T19 · D12</b></div></div>
+        <div class="others"><div class="oth next"><span>Ben</span><b>140</b></div><div class="oth"><span>Lena</span><b>96</b></div><div class="oth"><span>Tom</span><b>255</b></div></div>
+        <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px">
+          <div class="mods"><div class="mod">Single</div><div class="mod">Double</div><div class="mod on">Triple</div></div>
+          <div class="keys" data-keys></div>
+          <div class="keys2"><div class="key">25</div><div class="key">Bull</div><div class="key" style="color:#ffb4a8">Miss</div></div>
+          <div class="btn tonal undo" style="margin-top:8px"><span class="ms">undo</span>Undo</div>
+        </div>
+      </div>
+    </div></div></div><div class="cap">X01, 4 players, checkout: the aim board appears inside the current player's card</div></div>
+  </div>
+
+  <p class="credits">Photos via Wikimedia Commons, tinted. X01: “Harry Payne Darts Player 01 / 07”, CC0. CC BY: “Clock Tower – Palace of Westminster” by Diliff (3.0); “Bike path and running path in Shanghai” by Felix Běhavý (4.0); “Pudong Skyline” by David Stanley (2.0). Orange: public domain.</p>
+</div>
+
+<script>
+const IMG = {
+ "x01a": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Harry_Payne_Darts_Player_01.jpg/960px-Harry_Payne_Darts_Player_01.jpg",
+  "pos": "50% 40%"
+ },
+ "x01b": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Harry_Payne_Darts_Player_07.jpg/960px-Harry_Payne_Darts_Player_07.jpg",
+  "pos": "50% 50%"
+ },
+ "atc": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Clock_Tower_-_Palace_of_Westminster%2C_London_-_September_2006-2.jpg/960px-Clock_Tower_-_Palace_of_Westminster%2C_London_-_September_2006-2.jpg",
+  "pos": "50% 22%"
+ },
+ "121": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Bike_path_and_running_path_in_Shanghai%2C_China.jpg/960px-Bike_path_and_running_path_in_Shanghai%2C_China.jpg",
+  "pos": "50% 60%"
+ },
+ "shanghai": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Pudong_Skyline_%2839771020425%29.jpg/960px-Pudong_Skyline_%2839771020425%29.jpg",
+  "pos": "15% 70%"
+ },
+ "halve": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Cara_cara_orange_cut_in_half.JPG/960px-Cara_cara_orange_cut_in_half.JPG",
+  "pos": "50% 50%"
+ }
+};
+const GAMES = [['x01', 'X01'], ['atc', 'Around the Clock'], ['121', '121'], ['shanghai', 'Shanghai'], ['halve', 'Halve-It']];
+
+/* Dartboard to real proportions (mm) */
+const ORDER = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const C = { black: '#1c1c1c', sisal: '#e6d3a8', red: '#d23a2f', green: '#1f8a4c', wire: '#a9aca8', glow: '#7fdb9c' };
+const RINGS = { Si: [15.9, 99], T: [99, 107], So: [107, 162], D: [162, 170] };
+const pt = (r, a) => { const t = a * Math.PI / 180; return [r * Math.sin(t), -r * Math.cos(t)]; };
+const f = v => v.toFixed(2);
+function seg(r1, r2, a0, a1, fill, extra = '') {
+  const [x1, y1] = pt(r1, a0), [x2, y2] = pt(r2, a0), [x3, y3] = pt(r2, a1), [x4, y4] = pt(r1, a1);
+  return `<path d="M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}A${r2} ${r2} 0 0 1 ${f(x3)} ${f(y3)}L${f(x4)} ${f(y4)}A${r1} ${r1} 0 0 0 ${f(x1)} ${f(y1)}Z" fill="${fill}" stroke="${C.wire}" stroke-width=".8" ${extra}/>`;
+}
+function board({ size, hl = null, dim = .16, numbers = true, numOp = .5 }) {
+  const lit = (n, part) => !hl || hl.some(h => h.n === n && (h.ring === 'all' || h.ring === part));
+  let s = `<svg viewBox="-232 -232 464 464" width="${size}" height="${size}" style="display:block;overflow:visible"><circle r="228" fill="#0b0b0b"/>`;
+  const glows = [];
+  ORDER.forEach((n, i) => {
+    const a0 = i * 18 - 9, a1 = a0 + 18, even = i % 2 === 0;
+    const fill = { Si: even ? C.black : C.sisal, So: even ? C.black : C.sisal, T: even ? C.red : C.green, D: even ? C.red : C.green };
+    for (const part of ['Si', 'T', 'So', 'D']) {
+      const on = lit(n, part);
+      s += `<g opacity="${on ? 1 : dim}">${seg(...RINGS[part], a0, a1, fill[part])}</g>`;
+      if (hl && on) glows.push(seg(...RINGS[part], a0, a1, 'none', `stroke="${C.glow}" stroke-width="6"`));
+    }
+    if (numbers) { const [x, y] = pt(198, i * 18); s += `<text x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" font-family="Roboto Flex" font-weight="700" font-size="26" fill="#d8dcd8" opacity="${numOp}">${n}</text>`; }
+  });
+  s += `<g opacity="${hl ? dim : 1}"><circle r="15.9" fill="${C.green}"/><circle r="6.35" fill="${C.red}"/></g>`;
+  if (glows.length) s += `<g style="filter:drop-shadow(0 0 8px ${C.glow})">${glows.join('')}</g>`;
+  for (const h of hl || []) if (h.tag) {
+    const [x, y] = pt(h.ring === 'T' ? 103 : 166, ORDER.indexOf(h.n) * 18);
+    s += `<circle cx="${f(x)}" cy="${f(y)}" r="26" fill="${C.glow}" stroke="#0f1511" stroke-width="4"/><text x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" font-family="Roboto Flex" font-weight="800" font-size="32" fill="#00391a">${h.tag}</text>`;
+  }
+  return s + '</svg>';
+}
+
+document.querySelectorAll('[data-home]').forEach(el => {
+  const tones = el.dataset.home.split(' ');
+  el.innerHTML = `
+    <div class="hero">${board({ size: 380 })}</div><div class="hero-fade"></div>
+    <div class="tab"><h4></h4><div class="ib"><span class="ms">settings</span></div></div>
+    <div class="body">
+      <div class="brand">Darts</div>
+      <div class="resume"><div>Resume game<small>501 · Konsti vs Ben</small></div><div class="fab"><span class="ms f">play_arrow</span></div></div>
+      <div class="games">${GAMES.map(([k, t], i) => `<div class="game"><img class="duo-${tones[i]} k-${k}" src="${IMG[k === 'x01' ? el.dataset.x01 : k].src}" style="object-position:${IMG[k === 'x01' ? el.dataset.x01 : k].pos}" alt=""><b>${t}</b></div>`).join('')}</div>
+    </div>
+    <div class="nav"><div class="on"><span class="pill"><span class="ms f">target</span></span>Play</div><div><span class="pill"><span class="ms">bar_chart</span></span>Stats</div><div><span class="pill"><span class="ms">history</span></span>History</div></div>`;
+});
+document.querySelectorAll('[data-keys]').forEach(el => el.innerHTML = Array.from({ length: 20 }, (_, i) => `<div class="key">${i + 1}</div>`).join(''));
+document.querySelectorAll('[data-board="checkout"]').forEach(el => el.innerHTML = board({ size: 92, numbers: false, hl: [{ n: 19, ring: 'T', tag: 1 }, { n: 12, ring: 'D', tag: 2 }] }));
+</script>
+</body>
+</html>
