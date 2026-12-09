@@ -4,10 +4,12 @@ import close from '@material-symbols/svg-400/rounded/close.svg?raw'
 import edit from '@material-symbols/svg-400/rounded/edit.svg?raw'
 import history from '@material-symbols/svg-400/rounded/history.svg?raw'
 import play_arrow from '@material-symbols/svg-400/rounded/play_arrow.svg?raw'
+import search from '@material-symbols/svg-400/rounded/search.svg?raw'
 import sports_score from '@material-symbols/svg-400/rounded/sports_score.svg?raw'
 import sync from '@material-symbols/svg-400/rounded/sync.svg?raw'
 import undo from '@material-symbols/svg-400/rounded/undo.svg?raw'
 import visibility from '@material-symbols/svg-400/rounded/visibility.svg?raw'
+import visibility_off from '@material-symbols/svg-400/rounded/visibility_off.svg?raw'
 
 // Add an import + entry here when a screen needs another icon.
 const ICONS = {
@@ -17,10 +19,12 @@ const ICONS = {
   edit,
   history,
   play_arrow,
+  search,
   sports_score,
   sync,
   undo,
   visibility,
+  visibility_off,
 }
 
 export type IconName = keyof typeof ICONS

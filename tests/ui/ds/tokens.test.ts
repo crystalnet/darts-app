@@ -40,6 +40,15 @@ describe('design tokens', () => {
     expect(missing).toEqual([])
   })
 
+  it('legacy files do not redefine any tokens.css variable', () => {
+    // styles.css loads after tokens.css, so a clash would shadow the new value at runtime.
+    const tokenDefs = defs(tokens)
+    const clashes = Object.entries(files)
+      .filter(([p]) => isLegacy(p))
+      .flatMap(([p, src]) => [...defs(src)].filter((v) => tokenDefs.has(v)).map((v) => `${p}: ${v}`))
+    expect(clashes).toEqual([])
+  })
+
   it('has no hex colours outside tokens.css', () => {
     const offenders = Object.entries(files)
       .filter(([p, src]) => p !== TOKENS && !isLegacy(p) && /#[0-9a-f]{3,8}\b/i.test(src))
