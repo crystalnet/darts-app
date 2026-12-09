@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { GAMES, type GameKey } from '../../games'
+import { findGame, gameImageUrl, type GameKey } from '../../games'
 import { Button } from '../atoms'
 import { TopBar } from '../molecules'
 import { AppScreen } from './AppScreen'
@@ -16,7 +16,7 @@ type Props = {
 
 /** Setup screen: TopBar with back, game photo, sections, one full-width Start at the bottom. */
 export function SetupLayout({ title, gameKey, onBack, children, startLabel = 'Start', onStart, startDisabled }: Props) {
-  const meta = GAMES.find((g) => g.key === gameKey)!
+  const meta = findGame(gameKey)
   return (
     <AppScreen
       top={<TopBar title={title} onBack={onBack} />}
@@ -26,7 +26,7 @@ export function SetupLayout({ title, gameKey, onBack, children, startLabel = 'St
         </Button>
       }
     >
-      <img className="setup__hero" src={import.meta.env.BASE_URL + meta.image} alt="" />
+      <img className="setup__hero" src={gameImageUrl(meta)} alt="" />
       <div className="setup__sections">{children}</div>
     </AppScreen>
   )

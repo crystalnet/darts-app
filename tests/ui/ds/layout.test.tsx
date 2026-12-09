@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { GAMES } from '../../../src/ui/games'
+import { AppScreen } from '../../../src/ui/ds/templates/AppScreen'
+import { GAMES, gameImageUrl } from '../../../src/ui/games'
 import { BottomNav } from '../../../src/ui/ds/components/BottomNav'
 import { GameCard } from '../../../src/ui/ds/components/GameCard'
 import { ResumeCard } from '../../../src/ui/ds/components/ResumeCard'
@@ -73,4 +75,80 @@ it('SetupLayout has back, one h1, and a full-width Start that can be disabled', 
   const start = screen.getByRole('button', { name: 'Start' }) as HTMLButtonElement
   expect(start.disabled).toBe(true)
   expect(start.className).toContain('btn--block')
+})
+
+it('Cancelling the Quit sheet does not call onQuit', () => {
+  const onQuit = vi.fn()
+  render(layout({ onQuit }))
+  fireEvent.click(screen.getByRole('button', { name: 'Quit' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  expect(onQuit).not.toHaveBeenCalled()
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+it('GameLayout fires onUndo and onBack and renders the status slot', () => {
+  const onUndo = vi.fn()
+  const onBack = vi.fn()
+  render(layout({ onUndo, onBack, status: <p>status</p> }))
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+  expect(onUndo).toHaveBeenCalledOnce()
+  expect(onBack).toHaveBeenCalledOnce()
+  expect(screen.getByText('status')).toBeTruthy()
+})
+
+it('SetupLayout fires onBack and onStart; disabled Start does not fire', () => {
+  const onStart = vi.fn()
+  const onBack = vi.fn()
+  const { rerender } = render(
+    <SetupLayout title="X01" gameKey="x01" onBack={onBack} onStart={onStart} startLabel="Go">
+      <p>s</p>
+    </SetupLayout>,
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Go' }))
+  expect(onBack).toHaveBeenCalledOnce()
+  expect(onStart).toHaveBeenCalledOnce()
+  rerender(
+    <SetupLayout title="X01" gameKey="x01" onBack={onBack} onStart={onStart} startLabel="Go" startDisabled>
+      <p>s</p>
+    </SetupLayout>,
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Go' }))
+  expect(onStart).toHaveBeenCalledOnce()
+})
+
+it('ResumeCard shows the game name; GameCard image uses the BASE_URL path', () => {
+  const { container } = render(
+    <>
+      <ResumeCard gameKey="atc" players={['A']} onResume={() => {}} />
+      <GameCard meta={GAMES[0]} />
+    </>,
+  )
+  expect(screen.getByText('Around the Clock')).toBeTruthy()
+  expect(container.querySelector('.gcard img')!.getAttribute('src')).toBe(import.meta.env.BASE_URL + GAMES[0].image)
+  expect(gameImageUrl(GAMES[0])).toBe(import.meta.env.BASE_URL + GAMES[0].image)
+})
+
+it('AppScreen renders top, bottomAction and nav slots', () => {
+  render(
+    <AppScreen top={<p>top</p>} bottomAction={<p>action</p>} nav={<p>nav</p>}>
+      <p>body</p>
+    </AppScreen>,
+  )
+  for (const t of ['top', 'body', 'action', 'nav']) expect(screen.getByText(t)).toBeTruthy()
+})
+
+// jsdom does no layout, so the safe-area contract is pinned at the CSS source level.
+it('safe-area: body pads horizontally only; frames own the vertical insets', () => {
+  const base = readFileSync('src/ui/ds/base.css', 'utf8')
+  const body = /\nbody\s*{([^}]*)}/.exec(base)![1]
+  expect(body).not.toMatch(/safe-area-inset-(top|bottom)/)
+  const css = readFileSync('src/ui/ds/components/layouts.css', 'utf8')
+  for (const frame of ['screen', 'game']) {
+    const rule = new RegExp(`\\.${frame} {([^}]*)}`).exec(css)![1]
+    expect(rule).toMatch(/box-sizing: border-box/)
+    expect(rule).toMatch(/padding-top: env\(safe-area-inset-top\)/)
+    expect(rule).toMatch(/padding-bottom: env\(safe-area-inset-bottom\)/)
+  }
 })
