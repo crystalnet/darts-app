@@ -19,7 +19,7 @@ const layout = (over = {}) => (
 it('GameLayout has Back, Quit (danger-text) and Undo; Undo comes after the input', () => {
   render(layout())
   expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Quit' }).className).toContain('btn--danger-text')
+  expect(screen.getByRole('button', { name: 'Quit' }).className).toContain('ds-btn--danger-text')
   const undo = screen.getByRole('button', { name: 'Undo' })
   expect(screen.getByText('pad').compareDocumentPosition(undo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
@@ -74,7 +74,7 @@ it('SetupLayout has back, one h1, and a full-width Start that can be disabled', 
   expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy()
   const start = screen.getByRole('button', { name: 'Start' }) as HTMLButtonElement
   expect(start.disabled).toBe(true)
-  expect(start.className).toContain('btn--block')
+  expect(start.className).toContain('ds-btn--block')
 })
 
 it('Cancelling the Quit sheet does not call onQuit', () => {
@@ -145,7 +145,7 @@ it('safe-area: body pads horizontally only; frames own the vertical insets', () 
   const body = /\nbody\s*{([^}]*)}/.exec(base)![1]
   expect(body).not.toMatch(/safe-area-inset-(top|bottom)/)
   const css = readFileSync('src/ui/ds/components/layouts.css', 'utf8')
-  for (const frame of ['screen', 'game']) {
+  for (const frame of ['app-screen', 'game']) {
     const rule = new RegExp(`\\.${frame} {([^}]*)}`).exec(css)![1]
     expect(rule).toMatch(/box-sizing: border-box/)
     expect(rule).toMatch(/padding-top: env\(safe-area-inset-top\)/)

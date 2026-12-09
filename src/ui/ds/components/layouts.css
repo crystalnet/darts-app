@@ -103,7 +103,7 @@
 }
 
 /* AppScreen: scrolling content, fixed bottom action above nav */
-.screen {
+.app-screen {
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -113,24 +113,24 @@
   background: var(--surface);
   color: var(--on-surface);
 }
-.screen__top,
-.screen__body,
-.screen__bottom {
+.app-screen__top,
+.app-screen__body,
+.app-screen__bottom {
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
   padding-inline: var(--sp-4);
   box-sizing: border-box;
 }
-.screen__body {
+.app-screen__body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
-.screen__bottom {
+.app-screen__bottom {
   padding-block: var(--sp-3);
 }
-.screen__nav {
+.app-screen__nav {
   position: relative;
   z-index: var(--z-nav);
 }

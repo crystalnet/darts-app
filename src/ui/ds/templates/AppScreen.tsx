@@ -6,11 +6,11 @@ type Props = { top?: ReactNode; children: ReactNode; bottomAction?: ReactNode; n
 /** Page frame: content scrolls, bottomAction sits fixed above nav, content centred at --content-max. */
 export function AppScreen({ top, children, bottomAction, nav }: Props) {
   return (
-    <div className="screen">
-      {top && <div className="screen__top">{top}</div>}
-      <main className="screen__body">{children}</main>
-      {bottomAction && <div className="screen__bottom">{bottomAction}</div>}
-      {nav && <div className="screen__nav">{nav}</div>}
+    <div className="app-screen">
+      {top && <div className="app-screen__top">{top}</div>}
+      <main className="app-screen__body">{children}</main>
+      {bottomAction && <div className="app-screen__bottom">{bottomAction}</div>}
+      {nav && <div className="app-screen__nav">{nav}</div>}
     </div>
   )
 }

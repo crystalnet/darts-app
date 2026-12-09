@@ -11,7 +11,7 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 export function Button({ variant, size = 'm', icon, block, className, children, type = 'button', ...rest }: Props) {
-  const cls = ['btn', `btn--${variant}`, `btn--${size}`, block && 'btn--block', className].filter(Boolean).join(' ')
+  const cls = ['ds-btn', `ds-btn--${variant}`, `ds-btn--${size}`, block && 'ds-btn--block', className].filter(Boolean).join(' ')
   return (
     <button type={type} className={cls} {...rest}>
       {icon && <Icon name={icon} />}
