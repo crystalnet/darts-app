@@ -1,0 +1,42 @@
+import type { Screen } from './nav';
+
+export type GameKey = 'x01' | 'atc' | '121' | 'shanghai' | 'halveit';
+
+export interface GameMeta {
+  key: GameKey;
+  name: string;
+  image: string;
+  setup: Screen['name'];
+  game: Screen['name'];
+  available: boolean;
+}
+
+// Home order. 121, Shanghai and Halve-It point at 'home' until Part B adds their screens.
+export const GAMES: GameMeta[] = [
+  { key: 'x01', name: 'X01', image: 'img/games/x01.webp', setup: 'x01-setup', game: 'x01-game', available: true },
+  { key: 'atc', name: 'Around the Clock', image: 'img/games/atc.webp', setup: 'atc-setup', game: 'atc-game', available: true },
+  { key: '121', name: '121', image: 'img/games/121.webp', setup: 'home', game: 'home', available: false },
+  { key: 'shanghai', name: 'Shanghai', image: 'img/games/shanghai.webp', setup: 'home', game: 'home', available: false },
+  { key: 'halveit', name: 'Halve-It', image: 'img/games/halveit.webp', setup: 'home', game: 'home', available: false },
+];
+
+export function gameName(type: GameKey): string {
+  return GAMES.find((g) => g.key === type)!.name;
+}
+
+export interface PhotoCredit { game: GameKey; title: string; author: string | null; licence: string; url: string }
+
+const file = (f: string) => `https://commons.wikimedia.org/wiki/File:${f}`;
+
+export const PHOTO_CREDITS: PhotoCredit[] = [
+  { game: 'x01', title: 'Harry Payne Darts Player 01', author: null, licence: 'CC0',
+    url: file('Harry_Payne_Darts_Player_01.jpg') },
+  { game: 'atc', title: 'Clock Tower - Palace of Westminster, London - September 2006-2', author: 'Diliff', licence: 'CC BY 3.0',
+    url: file('Clock_Tower_-_Palace_of_Westminster,_London_-_September_2006-2.jpg') },
+  { game: '121', title: 'Bike path and running path in Shanghai, China', author: 'Felix Běhavý', licence: 'CC BY 4.0',
+    url: file('Bike_path_and_running_path_in_Shanghai,_China.jpg') },
+  { game: 'shanghai', title: 'Pudong Skyline (39771020425)', author: 'David Stanley', licence: 'CC BY 2.0',
+    url: file('Pudong_Skyline_(39771020425).jpg') },
+  { game: 'halveit', title: 'Cara cara orange cut in half', author: null, licence: 'Public domain',
+    url: file('Cara_cara_orange_cut_in_half.JPG') },
+];
