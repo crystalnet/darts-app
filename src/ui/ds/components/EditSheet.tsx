@@ -11,6 +11,8 @@ type Props = {
   error?: string
 }
 
+const FALLBACK = "Couldn't save. Try again."
+
 /** The only place in the app with a Save button. */
 export function EditSheet({ open, title, initial, onSave, onCancel, error }: Props) {
   // The form is mounted only while open, so the field restarts from `initial` on each open.
@@ -24,10 +26,15 @@ export function EditSheet({ open, title, initial, onSave, onCancel, error }: Pro
 function EditForm({ initial, onSave, onCancel, error, label }: Omit<Props, 'open' | 'title'> & { label: string }) {
   const [value, setValue] = useState(initial)
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
   const save = async () => {
     setBusy(true)
+    setFailed(false)
     try {
       await onSave(value)
+    } catch {
+      // Keep the sheet open; show the parent's error if set, else a fallback.
+      setFailed(true)
     } finally {
       setBusy(false)
     }
@@ -39,7 +46,7 @@ function EditForm({ initial, onSave, onCancel, error, label }: Omit<Props, 'open
         void save()
       }}
     >
-      <TextInput kind="text" label={label} value={value} onChange={setValue} error={error} />
+      <TextInput kind="text" label={label} value={value} onChange={setValue} error={error ?? (failed ? FALLBACK : undefined)} />
       <div className="sheet__actions">
         <Button variant="text" onClick={onCancel}>
           Cancel
