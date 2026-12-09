@@ -3,8 +3,10 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 
 vi.mock('../../src/api/client', () => {
   class AuthError extends Error {}
+  class ApiError extends Error {}
   return {
     AuthError,
+    ApiError,
     api: {
       login: vi.fn().mockResolvedValue(undefined),
       players: vi.fn(),
@@ -18,8 +20,6 @@ vi.mock('../../src/api/client', () => {
 import { api, AuthError } from '../../src/api/client';
 import Login from '../../src/ui/screens/Login';
 import Home from '../../src/ui/screens/Home';
-import type { Player } from '../../src/domain/types';
-import Players from '../../src/ui/screens/Players';
 
 beforeEach(() => {
   cleanup();
@@ -59,68 +59,10 @@ describe('Home', () => {
     fireEvent.click(screen.getByText(/Resume game/));
     expect(navigate).toHaveBeenCalledWith({ name: 'atc-game' });
   });
-});
 
-describe('Players', () => {
-  it('adds a player and marks me', async () => {
-    vi.mocked(api.players).mockResolvedValue([]);
-    render(<Players navigate={vi.fn()} />);
-    fireEvent.change(screen.getByLabelText('New player name'), { target: { value: 'Konsti' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
-    await screen.findByText('Konsti');
-    expect(api.addPlayer).toHaveBeenCalledWith(expect.objectContaining({ name: 'Konsti', isMe: false }));
-    fireEvent.click(screen.getByRole('button', { name: 'Mark me' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Me' })).toBeTruthy());
-    expect(api.updatePlayer).toHaveBeenCalledWith(expect.any(String), { isMe: true });
-  });
-
-  it('rejects a whitespace-only name (Enter submit)', () => {
-    vi.mocked(api.players).mockResolvedValue([]);
-    render(<Players navigate={vi.fn()} />);
-    const input = screen.getByLabelText('New player name');
-    fireEvent.change(input, { target: { value: '   ' } });
-    fireEvent.submit(input.closest('form')!);
-    expect(api.addPlayer).not.toHaveBeenCalled();
-  });
-
-  it('merges server list with players added while loading', async () => {
-    let resolve!: (v: Player[]) => void;
-    vi.mocked(api.players).mockReturnValue(new Promise((r) => (resolve = r)));
-    render(<Players navigate={vi.fn()} />);
-    fireEvent.change(screen.getByLabelText('New player name'), { target: { value: 'Local' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
-    await screen.findByText('Local');
-    resolve([{ id: 's1', name: 'Server', isMe: false }]);
-    await screen.findByText('Server');
-    expect(screen.getByText('Local')).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem('darts.players')!).length).toBe(1); // cache: only written by add
-  });
-
-  it('marks me exclusively with a single PATCH', async () => {
-    vi.mocked(api.players).mockResolvedValue([
-      { id: 'a', name: 'Ann', isMe: true },
-      { id: 'b', name: 'Bob', isMe: false },
-    ]);
-    render(<Players navigate={vi.fn()} />);
-    await screen.findByText('Bob');
-    fireEvent.click(screen.getByRole('button', { name: 'Mark me' }));
-    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Me' })).toHaveLength(1));
-    expect(screen.getByRole('button', { name: 'Mark me' })).toBeTruthy(); // Ann is no longer me
-    expect(api.updatePlayer).toHaveBeenCalledTimes(1);
-    expect(api.updatePlayer).toHaveBeenCalledWith('b', { isMe: true });
-  });
-
-  it('double submit creates only one player', async () => {
-    vi.mocked(api.players).mockResolvedValue([]);
-    render(<Players navigate={vi.fn()} />);
-    const input = screen.getByLabelText('New player name');
-    fireEvent.change(input, { target: { value: 'Dup' } });
-    const form = input.closest('form')!;
-    fireEvent.submit(form);
-    fireEvent.submit(form);
-    await screen.findByText('Dup');
-    expect(api.addPlayer).toHaveBeenCalledTimes(1);
-    expect(screen.getAllByText('Dup')).toHaveLength(1);
+  it('has no Players button (players are managed in the game setups)', () => {
+    render(<Home navigate={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Players' })).toBeNull();
   });
 });
 
@@ -157,7 +99,7 @@ describe('App sync badge', () => {
     vi.mocked(api.putGame).mockResolvedValue(undefined);
     render(<App />);
     await act(async () => {}); // let the mount sync finish (it remounts Home)
-    fireEvent.click(screen.getByRole('button', { name: 'Players' }));
+    fireEvent.click(screen.getByRole('button', { name: 'X01' }));
     await screen.findByRole('button', { name: 'Back' });
     enqueue({ id: 'g1' } as never); // e.g. a game saved while away from Home
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));

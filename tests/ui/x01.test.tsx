@@ -4,8 +4,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 
 vi.mock('../../src/api/client', () => {
   class AuthError extends Error {}
+  class ApiError extends Error {}
   return {
     AuthError,
+    ApiError,
     api: { players: vi.fn(), putGame: vi.fn().mockResolvedValue(undefined) },
   };
 });
@@ -55,9 +57,9 @@ describe('X01Setup', () => {
     const navigate = vi.fn();
     render(<X01Setup navigate={navigate} />);
     // "me" is preselected first
-    await waitFor(() => expect(screen.getByRole('button', { name: /Konsti/ }).getAttribute('aria-pressed')).toBe('true'));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Konsti' }).getAttribute('aria-pressed')).toBe('true'));
     key('301');
-    fireEvent.click(screen.getByRole('button', { name: /Anna/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Anna' }));
     fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
     const cur = loadCurrent();
     expect(cur?.type).toBe('x01');
@@ -69,7 +71,7 @@ describe('X01Setup', () => {
 
   it('validates the custom start score', async () => {
     render(<X01Setup navigate={vi.fn()} />);
-    await waitFor(() => expect(screen.getByRole('button', { name: /Konsti/ }).getAttribute('aria-pressed')).toBe('true'));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Konsti' }).getAttribute('aria-pressed')).toBe('true'));
     key('Custom');
     const start = screen.getByRole('button', { name: 'Start game' }) as HTMLButtonElement;
     fireEvent.change(screen.getByLabelText('Custom start score'), { target: { value: '1' } });
@@ -78,14 +80,6 @@ describe('X01Setup', () => {
     expect(start.disabled).toBe(false);
   });
 
-  it('points to the Players screen when there are none', async () => {
-    localStorage.clear();
-    vi.mocked(api.players).mockResolvedValue([]);
-    const navigate = vi.fn();
-    render(<X01Setup navigate={navigate} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Go to Players' }));
-    expect(navigate).toHaveBeenCalledWith({ name: 'players' });
-  });
 });
 
 describe('X01Setup with a game in progress', () => {
@@ -97,7 +91,7 @@ describe('X01Setup with a game in progress', () => {
     saveCurrent({ type: 'x01', game: addX01Dart(g, finish ? { segment: 20, multiplier: 2 } : { segment: 20, multiplier: 1 }) });
   };
   const startNew = async () => {
-    await waitFor(() => expect(screen.getByRole('button', { name: /Konsti/ }).getAttribute('aria-pressed')).toBe('true'));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Konsti' }).getAttribute('aria-pressed')).toBe('true'));
     key('Start game');
   };
 

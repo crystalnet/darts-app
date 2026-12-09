@@ -44,9 +44,19 @@ grep -i '^set-cookie:' "$TMP/h" | grep -q 'HttpOnly; Secure; SameSite=Strict; Ma
   && echo "ok   cookie flags" || { echo "FAIL cookie flags"; FAIL=1; }
 C=(-H "Cookie: session=$TOKEN" -H 'content-type: application/json')
 
-check "create player" 201 "$(code "${C[@]}" -X POST -d '{"id":"p1","name":"Konsti","isMe":true}' "$BASE/api/players")"
+# No isMe sent: the first player becomes "me" server-side; the name is stored trimmed.
+check "first player becomes me" '{"id":"p1","name":"Konsti","isMe":true}' \
+  "$(curl -s "${C[@]}" -X POST -d '{"id":"p1","name":"  Konsti "}' "$BASE/api/players")"
 check "create player 2" 201 "$(code "${C[@]}" -X POST -d '{"id":"p2","name":"Anna","isMe":false}' "$BASE/api/players")"
 check "duplicate player id" 409 "$(code "${C[@]}" -X POST -d '{"id":"p2","name":"Dup"}' "$BASE/api/players")"
+check "duplicate name (case-insensitive)" '{"error":"name taken"}' \
+  "$(curl -s "${C[@]}" -X POST -d '{"id":"p3","name":" kONSTI "}' "$BASE/api/players")"
+check "duplicate name status" 409 "$(code "${C[@]}" -X POST -d '{"id":"p3","name":"anna"}' "$BASE/api/players")"
+check "rename to taken name" 409 "$(code "${C[@]}" -X PATCH -d '{"name":"KONSTI"}' "$BASE/api/players/p2")"
+check "rename to taken name (spaces)" 409 "$(code "${C[@]}" -X PATCH -d '{"name":" anna "}' "$BASE/api/players/p1")"
+# The unique index itself (migration 0002) rejects a raw insert that bypasses the API pre-check.
+npx wrangler d1 execute darts --local --persist-to "$PERSIST" --command "INSERT INTO players (id, name) VALUES ('p9', ' ANNA ')" > "$TMP/idx.log" 2>&1
+check "unique name index" yes "$(grep -q 'UNIQUE constraint failed' "$TMP/idx.log" && echo yes || echo no)"
 check "non-boolean isMe" 400 "$(code "${C[@]}" -X POST -d '{"id":"p3","name":"X","isMe":"yes"}' "$BASE/api/players")"
 check "login empty password" 401 "$(code -X POST -H 'content-type: application/json' -d '{"password":""}' "$BASE/api/login")"
 check "patch isMe" 200 "$(code "${C[@]}" -X PATCH -d '{"isMe":true}' "$BASE/api/players/p2")"
