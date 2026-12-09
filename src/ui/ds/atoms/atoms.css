@@ -1,0 +1,190 @@
+/* Atoms. Tokens only. Sizes from docs/design/m3-reference.html. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-full);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0 var(--sp-5);
+  height: 48px;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.btn--l {
+  height: var(--tap);
+}
+.btn--xl {
+  height: var(--tap-main);
+  font-size: var(--fs-title);
+}
+.btn--block {
+  display: flex;
+  width: 100%;
+}
+.btn--filled {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn--tonal {
+  background: var(--sec-c);
+  color: var(--on-sec-c);
+}
+.btn--outlined {
+  background: transparent;
+  color: var(--primary);
+  border-color: var(--outline);
+}
+.btn--text {
+  background: transparent;
+  color: var(--primary);
+  padding: 0 var(--sp-3);
+}
+.btn--danger-text {
+  background: transparent;
+  color: var(--error);
+  padding: 0 var(--sp-3);
+}
+
+.icon-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-full);
+  border: 0;
+  background: transparent;
+  color: var(--on-var);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px var(--sp-2);
+  border-radius: var(--r-s);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  border: 1px solid var(--outline-var);
+  color: var(--on-var);
+}
+.badge--primary {
+  background: var(--sec-c);
+  border-color: var(--sec-c);
+  color: var(--on-sec-c);
+}
+.badge--best {
+  background: var(--pc);
+  border-color: var(--pc);
+  color: var(--on-pc);
+}
+
+.switch {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border-radius: var(--r-full);
+  padding: 0;
+  cursor: pointer;
+  background: var(--sc-highest);
+  border: 2px solid var(--outline);
+  flex: none;
+}
+.switch[aria-checked='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.switch__thumb {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-full);
+  background: var(--outline);
+  transition: transform var(--dur-quick) var(--ease);
+}
+.switch[aria-checked='true'] .switch__thumb {
+  background: var(--on-primary);
+  transform: translateX(20px);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.field__label {
+  color: var(--on-var);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+}
+.field__box {
+  display: flex;
+  align-items: center;
+  height: var(--tap);
+  padding: 0 var(--sp-2) 0 var(--sp-4);
+  background: var(--sc-high);
+  border: 1px solid var(--outline-var);
+  border-radius: var(--r-m);
+}
+.field__box:focus-within {
+  border-color: var(--primary);
+}
+.field__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--on-surface);
+  font: inherit;
+}
+.field--error .field__box {
+  border-color: var(--error);
+}
+.field__error {
+  color: var(--error);
+  font-size: var(--fs-caption);
+}
+
+.section-heading {
+  margin: 0;
+  color: var(--on-var);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+}
+
+.big-number {
+  font-family: var(--font-num);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.big-number--display {
+  font-size: var(--fs-display);
+}
+.big-number--huge {
+  font-size: var(--fs-huge);
+}
+
+.dart-dots {
+  display: inline-flex;
+  gap: var(--sp-1);
+}
+.dart-dots__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--outline-var);
+}
+.dart-dots__dot.is-thrown {
+  background: var(--primary);
+  border-color: var(--primary);
+}
