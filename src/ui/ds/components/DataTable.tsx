@@ -34,7 +34,7 @@ export function DataTable<R>({ columns, rows, rowKey, highlightRow, compact, cap
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={rowKey(r)} className={highlightRow?.(r) ? 'is-current' : undefined}>
+            <tr key={rowKey(r)} className={highlightRow?.(r) ? 'is-current datatable__row--current' : undefined}>
               {columns.map((c) => (
                 <td key={c.key} className={`datatable__cell datatable__cell--${c.align ?? 'start'}`}>
                   {c.render ? c.render(r) : String((r as Record<string, unknown>)[c.key] ?? '')}

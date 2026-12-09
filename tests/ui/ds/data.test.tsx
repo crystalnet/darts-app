@@ -31,6 +31,17 @@ describe('DartInput', () => {
     ])
   })
 
+  it('Double then 25 is {25,2}; Single 25 is {25,1}; the modifier resets after', () => {
+    const onDart = vi.fn()
+    render(<DartInput onDart={onDart} />)
+    click('Double')
+    click('25')
+    expect(onDart).toHaveBeenLastCalledWith({ segment: 25, multiplier: 2 })
+    expect(screen.getByRole('button', { name: 'Single' }).getAttribute('aria-pressed')).toBe('true')
+    click('25')
+    expect(onDart).toHaveBeenLastCalledWith({ segment: 25, multiplier: 1 })
+  })
+
   it('Triple disables 25 and Bull', () => {
     render(<DartInput onDart={vi.fn()} />)
     click('Triple')

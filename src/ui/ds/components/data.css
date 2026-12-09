@@ -8,7 +8,7 @@
 .datatable th.datatable__cell { color: var(--on-var); font-size: var(--fs-small); font-weight: 500; }
 .datatable__cell--start { text-align: start; }
 .datatable__cell--end { text-align: end; }
-.datatable tr.is-current { background: var(--current); color: var(--on-pc); }
+.datatable tr.datatable__row--current { background: var(--current); color: var(--on-pc); }
 
 /* Scoreboard */
 .scoreboard { display: grid; gap: var(--sp-2); }
@@ -19,7 +19,7 @@
   padding: var(--sp-3); background: var(--sc); border: 2px solid transparent; border-radius: var(--r-m);
 }
 .scoreboard--grid .scoreboard__player { padding: var(--sp-2) var(--sp-1); }
-.scoreboard__player.is-current { background: var(--current); border-color: var(--primary); }
+.scoreboard__player[aria-current='true'] { background: var(--current); border-color: var(--primary); }
 .scoreboard__player.is-bust { border-color: var(--bust); animation: scoreboard-flash var(--dur-emph) 2; }
 .scoreboard__name { color: var(--on-var); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scoreboard__remaining { font-family: var(--font-num); font-size: var(--fs-huge); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--on-surface); }
@@ -48,6 +48,7 @@
 /* HitMissPad */
 .hitmiss { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
 .hitmiss__btn {
+  /* 32px label is large text (>= 24px), so white on --hit meets WCAG AA at 3:1 (4.38:1 actual) */
   min-height: var(--tap-hitmiss); border: 0; border-radius: var(--r-m); color: var(--on-hitmiss);
   font: inherit; font-size: var(--fs-heading); font-weight: 500; cursor: pointer;
 }

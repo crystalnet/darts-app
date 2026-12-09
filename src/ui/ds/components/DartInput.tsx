@@ -31,8 +31,8 @@ export function DartInput({ onDart, disabled, compact }: Props) {
       <ModPills value={mod} onChange={setMod} disabled={disabled} />
       <div className="dartinput__grid">{NUMBERS.map((n) => key(String(n), { segment: n, multiplier: mod }))}</div>
       <div className="dartinput__row">
-        {/* the bull has no treble */}
-        {key('25', { segment: 25, multiplier: 1 }, mod === 3)}
+        {/* the bull has no treble; Double + 25 is the bull, like the old keypad */}
+        {key('25', { segment: 25, multiplier: mod === 2 ? 2 : 1 }, mod === 3)}
         {key('Bull', { segment: 25, multiplier: 2 }, mod === 3)}
         {key('Miss', { segment: 0, multiplier: 0 })}
       </div>

@@ -13,14 +13,18 @@ import './data.css'
 // Register only what the two chart kinds need.
 ChartJS.register(BarElement, CategoryScale, LinearScale, LineElement, PointElement, Tooltip)
 
-/** Chart.js draws on canvas, so read the token values from the CSS variables at runtime. */
+/**
+ * Chart.js draws on canvas, so read the token values from the CSS variables at runtime.
+ * In jsdom the variables are undefined and this returns '': expected in tests.
+ * Read once per render; re-reading on theme change is out of scope (dark only).
+ */
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
 interface Props {
   kind: 'line' | 'bar'
   labels: string[]
   data: number[]
-  /** Series colour (line) or per-bar colours (bar). */
+  /** Token name(s), e.g. '--bust': one for a line, one per bar for a bar chart. Default '--primary'. */
   color?: string | string[]
   label: string
 }
@@ -28,7 +32,7 @@ interface Props {
 export function Chart({ kind, labels, data, color, label }: Props) {
   const MUTED = token('--on-var')
   const GRID = token('--outline-var')
-  const series = color ?? token('--primary')
+  const series = Array.isArray(color) ? color.map(token) : token(color ?? '--primary')
   const options = {
     responsive: true,
     maintainAspectRatio: false,
