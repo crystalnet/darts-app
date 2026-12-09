@@ -1,0 +1,52 @@
+/* Sheets. Tokens only. */
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+.sheet {
+  width: 100%;
+  max-width: var(--content-max);
+  box-sizing: border-box;
+  padding: var(--sp-5);
+  background: var(--sc-high);
+  color: var(--on-surface);
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  animation: sheet-in var(--dur-medium) var(--ease);
+}
+.sheet:focus {
+  outline: none;
+}
+.sheet__title {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-title);
+  font-weight: 500;
+}
+.sheet__body {
+  margin: 0 0 var(--sp-5);
+  color: var(--on-var);
+  font-size: var(--fs-body);
+}
+.sheet__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}
