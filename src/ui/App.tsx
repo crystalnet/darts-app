@@ -6,7 +6,6 @@ import { isLoggedIn } from '../storage/session';
 import type { Navigate, Screen } from './nav';
 import Login from './screens/Login';
 import Home from './screens/Home';
-import Players from './screens/Players';
 import X01Setup from './screens/X01Setup';
 import X01Game from './screens/X01Game';
 import AtcSetup from './screens/AtcSetup';
@@ -54,8 +53,6 @@ export function App() {
       );
     case 'home':
       return <Home key={syncTick} navigate={navigate} />;
-    case 'players':
-      return <Players navigate={navigate} />;
     case 'x01-setup':
       return <X01Setup navigate={navigate} />;
     case 'x01-game':

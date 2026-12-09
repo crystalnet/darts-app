@@ -32,7 +32,6 @@ export default function Home({ navigate }: { navigate: Navigate }) {
         </button>
         <button className="btn" onClick={() => navigate({ name: 'stats' })}>Stats</button>
         <button className="btn" onClick={() => navigate({ name: 'history' })}>History</button>
-        <button className="btn" onClick={() => navigate({ name: 'players' })}>Players</button>
       </div>
     </main>
   );

@@ -1,7 +1,6 @@
 export type Screen =
   | { name: 'login' }
   | { name: 'home' }
-  | { name: 'players' }
   | { name: 'x01-setup' }
   | { name: 'x01-game' }
   | { name: 'atc-setup' }

@@ -108,7 +108,38 @@ h1 { margin: 0; font-size: 1.5rem; }
 .home__grid .btn { min-height: 96px; font-size: 1.1rem; }
 .home__grid .btn--primary { grid-column: 1 / -1; }
 
-/* players */
-.players__add { display: flex; gap: 8px; }
-.players__add .input { flex: 1; }
-.players__me.is-on { background: var(--accent); }
+/* player picker (X01 + ATC setup) */
+.picker { display: flex; flex-direction: column; gap: 12px; }
+.picker__h { margin: 0; font-size: 0.95rem; color: var(--muted); font-weight: 600; }
+.picker__note { margin: 0; color: var(--muted); }
+.picker__row { display: flex; gap: 8px; }
+.picker__player { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0 12px; text-align: left; }
+.picker__player.is-on { background: var(--accent); }
+.picker__order {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3); font-size: 0.9rem;
+}
+.picker__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.05rem; }
+.picker__badge { color: var(--gold); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.picker__edit { flex: none; width: var(--tap); padding: 0; font-size: 1.25rem; color: var(--muted); }
+.picker__editor { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: var(--radius); background: var(--surface-2); }
+.picker__editor-actions { display: flex; gap: 8px; }
+.picker__editor-actions .btn { padding: 0 14px; }
+.picker__me { flex: 1; background: var(--surface); }
+.picker__me.is-on { background: var(--accent); }
+
+/* setup screens: Start stays reachable at the bottom while the page scrolls */
+.setup-footer {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  /* cancel the screen's bottom padding so the footer sits flush with the viewport edge */
+  margin-bottom: calc(-16px - env(safe-area-inset-bottom));
+  padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg);
+}
+.setup-footer > .btn { width: 100%; }

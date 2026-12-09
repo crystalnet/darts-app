@@ -4,7 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 
 vi.mock('../../src/api/client', () => {
   class AuthError extends Error {}
-  return { AuthError, api: { players: vi.fn(), putGame: vi.fn().mockResolvedValue(undefined) } };
+  class ApiError extends Error {}
+  return { AuthError, ApiError, api: { players: vi.fn(), putGame: vi.fn().mockResolvedValue(undefined) } };
 });
 // real outbox, wrapped in a spy so we can count / fail enqueue
 vi.mock('../../src/storage/outbox', async (orig) => {
@@ -56,7 +57,7 @@ describe('AtcSetup', () => {
     const navigate = vi.fn();
     render(<AtcSetup navigate={navigate} />);
     await waitFor(() => expect(api.players).toHaveBeenCalled());
-    fireEvent.click(await screen.findByRole('button', { name: /Ben/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ben' }));
     click('Start');
     expect(navigate).toHaveBeenCalledWith({ name: 'atc-game' });
     const c = loadCurrent();
@@ -76,16 +77,6 @@ describe('AtcSetup', () => {
     expect(target()).toBe('Bull');
   });
 
-  it('shows an empty state with a link to Players', async () => {
-    localStorage.clear();
-    vi.mocked(api.players).mockResolvedValue([]);
-    const navigate = vi.fn();
-    render(<AtcSetup navigate={navigate} />);
-    await screen.findByText(/No players yet/);
-    click('Players');
-    expect(navigate).toHaveBeenCalledWith({ name: 'players' });
-  });
-
   it('navigates to login on AuthError', async () => {
     vi.mocked(api.players).mockRejectedValue(new AuthError());
     const navigate = vi.fn();
@@ -98,7 +89,7 @@ describe('AtcSetup with a game in progress', () => {
   const ASK = 'A game is in progress. Save it and start a new one?';
   const queued = () => vi.mocked(enqueue).mock.calls[0][0];
   const startNew = async () => {
-    await screen.findByRole('button', { name: /Anna/, pressed: true });
+    await screen.findByRole('button', { name: 'Anna', pressed: true });
     click('Start');
   };
 
