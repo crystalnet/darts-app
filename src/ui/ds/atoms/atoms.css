@@ -52,6 +52,10 @@
   color: var(--primary);
   padding: 0 var(--sp-3);
 }
+.btn--danger {
+  background: var(--error);
+  color: var(--on-error);
+}
 .btn--danger-text {
   background: transparent;
   color: var(--error);

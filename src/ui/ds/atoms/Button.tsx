@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react'
 import { Icon, type IconName } from './Icon'
 
-export type ButtonVariant = 'filled' | 'tonal' | 'outlined' | 'text' | 'danger-text'
+export type ButtonVariant = 'filled' | 'tonal' | 'outlined' | 'text' | 'danger-text' | 'danger'
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant: ButtonVariant
