@@ -12,6 +12,7 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'type' | '
 export function TextInput({ kind, label, value, onChange, error, id, ...rest }: Props) {
   const auto = useId()
   const inputId = id ?? auto
+  const errorId = `${inputId}-error`
   const [shown, setShown] = useState(false)
   const type = kind === 'password' && shown ? 'text' : kind
   return (
@@ -25,9 +26,10 @@ export function TextInput({ kind, label, value, onChange, error, id, ...rest }: 
           className="field__input"
           type={type}
           value={value}
-          aria-invalid={error ? true : undefined}
           onChange={(e) => onChange(e.target.value)}
           {...rest}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
         />
         {kind === 'password' && (
           <IconButton
@@ -38,7 +40,7 @@ export function TextInput({ kind, label, value, onChange, error, id, ...rest }: 
         )}
       </div>
       {error && (
-        <div className="field__error" role="alert">
+        <div id={errorId} className="field__error" role="alert">
           {error}
         </div>
       )}

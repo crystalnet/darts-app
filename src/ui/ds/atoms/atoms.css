@@ -10,12 +10,19 @@
   font-weight: 500;
   cursor: pointer;
   padding: 0 var(--sp-5);
-  height: 48px;
+  height: var(--tap);
 }
 .btn:disabled {
   opacity: 0.4;
   cursor: default;
 }
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.switch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+/* m is the default (56); l is kept as an alias so the prop type stays stable */
 .btn--l {
   height: var(--tap);
 }
@@ -52,8 +59,8 @@
 }
 
 .icon-btn {
-  width: 48px;
-  height: 48px;
+  width: var(--tap);
+  height: var(--tap);
   border-radius: var(--r-full);
   border: 0;
   background: transparent;

@@ -21,6 +21,15 @@ it('password TextInput toggles type', () => {
   expect(screen.getByRole('button', { name: 'Hide password' })).toBeTruthy()
 })
 
+it('TextInput error is announced and linked to the input', () => {
+  render(<TextInput kind="text" label="Name" value="" onChange={() => {}} error="Name taken" />)
+  const input = screen.getByLabelText('Name')
+  const alert = screen.getByRole('alert')
+  expect(alert.textContent).toBe('Name taken')
+  expect(input.getAttribute('aria-invalid')).toBe('true')
+  expect(input.getAttribute('aria-describedby')).toBe(alert.id)
+})
+
 it('Switch calls onChange(true) and has aria-checked', () => {
   const onChange = vi.fn()
   render(<Switch checked={false} onChange={onChange} label="Sound" />)
