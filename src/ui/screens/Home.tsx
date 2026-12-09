@@ -1,38 +1,51 @@
+import { useState } from 'react';
 import { loadCurrent } from '../../storage/localGame';
 import { pending } from '../../storage/outbox';
 import type { Navigate } from '../nav';
+import { GAMES, type GameKey } from '../games';
+import { cachedPlayers } from '../playersCache';
+import { AppScreen } from '../ds/templates/AppScreen';
+import { GameCard } from '../ds/components/GameCard';
+import { ResumeCard } from '../ds/components/ResumeCard';
+import { BottomNav } from '../ds/components/BottomNav';
+import Dartboard from '../ds/components/dartboard/Dartboard';
+import { Banner } from '../ds/molecules';
+import { Button, SectionHeading } from '../ds/atoms';
+import AboutSheet from './AboutSheet';
 
 export default function Home({ navigate }: { navigate: Navigate }) {
+  const [aboutOpen, setAboutOpen] = useState(false);
   const current = loadCurrent();
   const queued = pending().length;
+  // Stored games may hold a type the registry doesn't know: no Resume card then.
+  const resumable = current ? GAMES.find((g) => g.key === (current.type as GameKey)) : undefined;
+  const names = new Map(cachedPlayers().map((p) => [p.id, p.name]));
 
   return (
-    <main className="screen home">
-      <h1 className="home__title">Darts</h1>
+    <AppScreen
+      backdrop={<Dartboard size={520} numbers={false} />}
+      nav={<BottomNav active="home" navigate={navigate} />}
+    >
+      <SectionHeading>Darts</SectionHeading>
       {queued > 0 && (
-        <p className="home__badge" data-testid="pending-badge">
-          {queued} pending sync
-        </p>
+        <div data-testid="pending-badge">
+          <Banner tone="info">{queued} pending sync</Banner>
+        </div>
       )}
-      {current && (
-        <button
-          className="btn btn--gold home__resume"
-          onClick={() => navigate({ name: current.type === 'x01' ? 'x01-game' : 'atc-game' })}
-        >
-          Resume game
-          <small>{current.type === 'x01' ? 'X01' : 'Around the Clock'}</small>
-        </button>
+      {current && resumable && (
+        <ResumeCard
+          gameKey={resumable.key}
+          players={(current.game.playerIds ?? []).map((id) => names.get(id) ?? 'Player')}
+          onResume={() => navigate({ name: resumable.game })}
+        />
       )}
-      <div className="home__grid">
-        <button className="btn btn--primary" onClick={() => navigate({ name: 'atc-setup' })}>
-          Around the Clock
-        </button>
-        <button className="btn btn--primary" onClick={() => navigate({ name: 'x01-setup' })}>
-          X01
-        </button>
-        <button className="btn" onClick={() => navigate({ name: 'stats' })}>Stats</button>
-        <button className="btn" onClick={() => navigate({ name: 'history' })}>History</button>
-      </div>
-    </main>
+      {GAMES.map((g) => (
+        <GameCard key={g.key} meta={g} onClick={g.available ? () => navigate({ name: g.setup }) : undefined} />
+      ))}
+      <Button variant="text" onClick={() => setAboutOpen(true)}>
+        About
+      </Button>
+      <AboutSheet open={aboutOpen} onClose={() => setAboutOpen(false)} />
+    </AppScreen>
   );
 }
