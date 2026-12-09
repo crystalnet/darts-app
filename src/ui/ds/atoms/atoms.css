@@ -106,7 +106,8 @@
   border: 2px solid var(--outline);
   flex: none;
 }
-.switch[aria-checked='true'] {
+.switch[aria-checked='true'],
+.switch.is-on {
   background: var(--primary);
   border-color: var(--primary);
 }
@@ -120,7 +121,8 @@
   background: var(--outline);
   transition: transform var(--dur-quick) var(--ease);
 }
-.switch[aria-checked='true'] .switch__thumb {
+.switch[aria-checked='true'] .switch__thumb,
+.switch.is-on .switch__thumb {
   background: var(--on-primary);
   transform: translateX(20px);
 }
