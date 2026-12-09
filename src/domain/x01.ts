@@ -37,15 +37,27 @@ function beginTurn(g: X01Game, c: Cursor): void {
   c.turnStartedIn = c.isIn[id];
 }
 
+/** Score and bust outcome of throwing `d` with `remaining` points left (already doubled in). */
+export function applyX01Dart(
+  remaining: number,
+  d: Dart,
+  doubleOut: boolean,
+): { score: number; isBust: boolean } {
+  const score = dartScore(d);
+  const after = remaining - score;
+  const isBust = after < 0 || (doubleOut && (after === 1 || (after === 0 && !isDouble(d))));
+  return { score, isBust };
+}
+
 /** Score and bust outcome of throwing `d` at the current cursor position. */
 function evaluate(g: X01Game, c: Cursor, d: Dart) {
   const id = g.playerIds[c.playerIdx];
   const before = c.remaining[id];
   const nowIn = c.isIn[id] || isDouble(d);
-  const score = nowIn ? dartScore(d) : 0;
-  const after = before - score;
-  const isBust =
-    after < 0 || (g.settings.doubleOut && (after === 1 || (after === 0 && !isDouble(d))));
+  // a dart before doubling in scores nothing and cannot bust
+  const { score, isBust } = nowIn
+    ? applyX01Dart(before, d, g.settings.doubleOut)
+    : { score: 0, isBust: false };
   return { id, before, score, isBust };
 }
 
