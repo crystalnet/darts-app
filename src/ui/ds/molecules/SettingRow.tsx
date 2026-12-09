@@ -1,14 +1,11 @@
-import { Switch } from '../atoms'
+import { SwitchVisual } from '../atoms/Switch'
 
-/** The whole row is the tap target; the Switch is its visual. */
+/** The whole row is ONE switch control (label + visual); Space/Enter work natively. */
 export function SettingRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (c: boolean) => void }) {
   return (
-    <div className="setting-row" onClick={() => onChange(!checked)}>
+    <button type="button" role="switch" aria-checked={checked} className="setting-row" onClick={() => onChange(!checked)}>
       <span className="setting-row__label">{label}</span>
-      {/* stop propagation so a Switch click doesn't toggle twice via the row */}
-      <span onClick={(e) => e.stopPropagation()}>
-        <Switch checked={checked} onChange={onChange} label={label} />
-      </span>
-    </div>
+      <SwitchVisual checked={checked} />
+    </button>
   )
 }

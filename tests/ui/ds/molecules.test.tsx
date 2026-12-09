@@ -1,6 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
-import { Banner, ModPills, Segmented, TopBar } from '../../../src/ui/ds/molecules'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Banner, DartChip, EmptyNote, Field, ListRow, ModPills, PlayerRow, Segmented, SettingRow, StatTile, TopBar } from '../../../src/ui/ds/molecules'
+
+afterEach(cleanup)
 
 describe('molecules', () => {
   it('TopBar calls onBack; no back button without it', () => {
@@ -38,5 +40,105 @@ describe('molecules', () => {
     expect(screen.getByRole('alert')).toBeTruthy()
     rerender(<Banner tone="info">Hi</Banner>)
     expect(screen.getByRole('status')).toBeTruthy()
+  })
+
+  it('Banner other tones are status', () => {
+    for (const tone of ['pass', 'checkout'] as const) {
+      const { unmount } = render(<Banner tone={tone}>x</Banner>)
+      expect(screen.getByRole('status').className).toContain(`banner--${tone}`)
+      unmount()
+    }
+  })
+
+  it('Segmented: roving tabindex and arrow keys move + select', () => {
+    const onChange = vi.fn()
+    render(
+      <Segmented label="Start" value={301} onChange={onChange} options={[{ value: 301, label: '301' }, { value: 501, label: '501' }]} />,
+    )
+    expect(screen.getByRole('radio', { name: '301' }).getAttribute('tabindex')).toBe('0')
+    expect(screen.getByRole('radio', { name: '501' }).getAttribute('tabindex')).toBe('-1')
+    fireEvent.keyDown(screen.getByRole('radio', { name: '301' }), { key: 'ArrowRight' })
+    expect(onChange).toHaveBeenCalledWith(501)
+    fireEvent.keyDown(screen.getByRole('radio', { name: '301' }), { key: 'ArrowLeft' })
+    expect(onChange).toHaveBeenLastCalledWith(501) // wraps
+  })
+
+  it('SettingRow is one native switch button; click toggles once', () => {
+    const onChange = vi.fn()
+    render(<SettingRow label="Double out" checked={false} onChange={onChange} />)
+    expect(screen.getAllByRole('switch')).toHaveLength(1)
+    const sw = screen.getByRole('switch', { name: 'Double out' })
+    expect(sw.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(sw)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(true)
+    // A native <button> gets Space/Enter activation from the browser (jsdom doesn't synthesise it).
+    expect(sw.tagName).toBe('BUTTON')
+    expect(sw.getAttribute('type')).toBe('button')
+    expect(sw.querySelector('button')).toBeNull()
+  })
+
+  it('PlayerRow shows order, name, Me and edit', () => {
+    const onEdit = vi.fn()
+    const onClick = vi.fn()
+    render(<PlayerRow order={2} name="Anna" isMe selected onEdit={onEdit} onClick={onClick} />)
+    expect(screen.getByText('2')).toBeTruthy()
+    expect(screen.getByText('Me')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Anna' }))
+    expect(onEdit).toHaveBeenCalled()
+    const main = screen.getByRole('button', { name: /^2/ })
+    expect(main.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(main)
+    expect(onClick).toHaveBeenCalled()
+  })
+
+  it('PlayerRow without handlers has no buttons', () => {
+    render(<PlayerRow name="Bob" />)
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
+  })
+
+  it('StatTile shows label, value and Best', () => {
+    const { rerender } = render(<StatTile label="Average" value="45.2" best />)
+    expect(screen.getByText('Average')).toBeTruthy()
+    expect(screen.getByText('45.2')).toBeTruthy()
+    expect(screen.getByText('Best')).toBeTruthy()
+    rerender(<StatTile label="Average" value="45.2" />)
+    expect(screen.queryByText('Best')).toBeNull()
+  })
+
+  it('DartChip uses dartLabel', () => {
+    const { rerender } = render(<DartChip dart={{ segment: 20, multiplier: 3 }} />)
+    expect(screen.getByText('T20')).toBeTruthy()
+    rerender(<DartChip dart={{ segment: 0, multiplier: 0 }} />)
+    expect(screen.getByText('Miss')).toBeTruthy()
+  })
+
+  it('ListRow is a button only with onClick', () => {
+    const onClick = vi.fn()
+    const { rerender } = render(<ListRow title="Game" meta="today" trailing="501" />)
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getByText('today')).toBeTruthy()
+    expect(screen.getByText('501')).toBeTruthy()
+    rerender(<ListRow title="Game" onClick={onClick} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Game' }))
+    expect(onClick).toHaveBeenCalled()
+  })
+
+  it('Field labels its control group and shows errors', () => {
+    render(
+      <Field label="Mode" error="Required">
+        <button type="button">x</button>
+      </Field>,
+    )
+    expect(screen.getByRole('group', { name: 'Mode' })).toBeTruthy()
+    expect(screen.getByRole('alert').textContent).toBe('Required')
+  })
+
+  it('EmptyNote renders; loading is a busy status', () => {
+    const { rerender } = render(<EmptyNote>Nothing yet</EmptyNote>)
+    expect(screen.getByText('Nothing yet')).toBeTruthy()
+    expect(screen.queryByRole('status')).toBeNull()
+    rerender(<EmptyNote loading>Loading</EmptyNote>)
+    expect(screen.getByRole('status').getAttribute('aria-busy')).toBe('true')
   })
 })
