@@ -1,0 +1,214 @@
+/* Molecules. Tokens only. Every tappable element >= var(--tap). */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+}
+.topbar__side {
+  min-width: var(--tap);
+  display: flex;
+}
+.topbar__side--end {
+  justify-content: flex-end;
+}
+.topbar__title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 500;
+  color: var(--on-surface);
+}
+
+.mfield__label {
+  font-size: var(--fs-small);
+  color: var(--on-var);
+  margin-bottom: var(--sp-2);
+}
+.mfield__error {
+  font-size: var(--fs-small);
+  color: var(--error);
+  margin-top: var(--sp-1);
+}
+
+.segmented {
+  display: flex;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  background: var(--sc);
+  border: 1px solid var(--outline-var);
+  border-radius: var(--r-full);
+}
+.segmented__opt,
+.modpills__pill {
+  flex: 1;
+  min-height: var(--tap);
+  border: 1px solid transparent;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.segmented__opt.is-selected,
+.modpills__pill.is-selected {
+  background: var(--sec-c);
+  color: var(--on-sec-c);
+}
+.segmented__opt:focus-visible,
+.modpills__pill:focus-visible,
+.player-row__main:focus-visible,
+.list-row:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.modpills {
+  display: flex;
+  gap: var(--sp-2);
+}
+.modpills__pill {
+  border-color: var(--outline);
+}
+.modpills__pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: var(--tap);
+  cursor: pointer;
+}
+.setting-row__label {
+  font-size: var(--fs-body);
+  color: var(--on-surface);
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: var(--sc);
+  border-radius: var(--r-m);
+}
+.player-row.is-selected {
+  background: var(--sec-c);
+  color: var(--on-sec-c);
+}
+.player-row__main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--tap);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+div.player-row__main {
+  cursor: default;
+}
+.player-row__order {
+  min-width: var(--sp-5);
+  color: var(--on-var);
+  font-family: var(--font-num);
+}
+.player-row__name {
+  font-size: var(--fs-body);
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--sc);
+  border-radius: var(--r-m);
+}
+.stat-tile__label {
+  font-size: var(--fs-small);
+  color: var(--on-var);
+}
+
+.dart-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-full);
+  background: var(--sc-high);
+  color: var(--on-surface);
+  font-family: var(--font-num);
+  font-size: var(--fs-small);
+}
+
+.banner {
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-m);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  background: var(--sc-high);
+  color: var(--on-surface);
+}
+.banner--bust {
+  background: var(--bust);
+  color: var(--on-surface);
+}
+.banner--pass {
+  background: var(--sec-c);
+  color: var(--on-sec-c);
+}
+.banner--checkout {
+  background: var(--pc);
+  color: var(--on-pc);
+}
+
+.empty-note {
+  margin: var(--sp-5) 0;
+  text-align: center;
+  color: var(--on-var);
+  font-size: var(--fs-body);
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--sp-2) var(--sp-4);
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--sc);
+  color: var(--on-surface);
+  font: inherit;
+  text-align: left;
+}
+button.list-row {
+  cursor: pointer;
+}
+.list-row__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.list-row__title {
+  font-size: var(--fs-body);
+}
+.list-row__meta {
+  font-size: var(--fs-small);
+  color: var(--on-var);
+}
+.list-row__trailing {
+  color: var(--on-var);
+  font-family: var(--font-num);
+}
