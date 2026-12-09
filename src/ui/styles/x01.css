@@ -11,7 +11,7 @@
 .scoreboard__player {
   min-width: 0; display: flex; flex-direction: column; align-items: center;
   gap: 2px; padding: 10px; border-radius: var(--radius);
-  background: var(--surface); border: 2px solid transparent;
+  background: var(--legacy-surface); border: 2px solid transparent;
 }
 .scoreboard--grid .scoreboard__player { padding: 6px 4px; }
 .scoreboard__player.is-current { border-color: var(--accent); }
@@ -40,7 +40,7 @@
 .keypad__mod.is-on { background: var(--accent); }
 .keypad__grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .keypad__key { min-height: 60px; padding: 0; font-size: 1.3rem; }
-.keypad__undo { background: var(--surface); color: var(--danger); }
+.keypad__undo { background: var(--legacy-surface); color: var(--danger); }
 
 .x01result { justify-content: center; }
 .x01result__title { text-align: center; color: var(--gold); font-size: 2.2rem; }

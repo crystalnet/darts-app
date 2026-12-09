@@ -3,12 +3,12 @@
 .stats__section { margin: 8px 0 0; font-size: 1.1rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .stats__tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .stats__tiles--3 { grid-template-columns: repeat(3, 1fr); }
-.stats__tile { background: var(--surface); border-radius: var(--radius); padding: 12px 16px; display: flex; flex-direction: column; }
+.stats__tile { background: var(--legacy-surface); border-radius: var(--radius); padding: 12px 16px; display: flex; flex-direction: column; }
 .stats__tile span { color: var(--muted); font-size: 0.85rem; }
 .stats__tile strong { font-size: 2rem; }
 .stats__tile--gold strong { color: var(--gold); }
-.chart { position: relative; height: 200px; background: var(--surface); border-radius: var(--radius); padding: 12px; }
-.stats__table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); }
+.chart { position: relative; height: 200px; background: var(--legacy-surface); border-radius: var(--radius); padding: 12px; }
+.stats__table { width: 100%; border-collapse: collapse; background: var(--legacy-surface); border-radius: var(--radius); }
 .stats__table th, .stats__table td { padding: 6px 8px; text-align: right; }
 .stats__table th:first-child, .stats__table td:first-child { text-align: left; }
 .stats__table th { color: var(--muted); font-weight: 600; }
