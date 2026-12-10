@@ -9,9 +9,10 @@ import X01Setup from './screens/X01Setup';
 import X01Game from './screens/X01Game';
 import AtcSetup from './screens/AtcSetup';
 import AtcGame from './screens/AtcGame';
-import ComingSoon from './screens/ComingSoon';
 import HalveItSetup from './screens/HalveItSetup';
 import HalveItGame from './screens/HalveItGame';
+import G121Setup from './screens/G121Setup';
+import G121Game from './screens/G121Game';
 import ShanghaiSetup from './screens/ShanghaiSetup';
 import ShanghaiGame from './screens/ShanghaiGame';
 import Stats from './screens/Stats';
@@ -67,8 +68,9 @@ export function App() {
       return <AtcGame navigate={navigate} />;
     // placeholders until B7 adds the real screens
     case '121-setup':
+      return <G121Setup navigate={navigate} />;
     case '121-game':
-      return <ComingSoon gameKey="121" navigate={navigate} />;
+      return <G121Game navigate={navigate} />;
     case 'shanghai-setup':
       return <ShanghaiSetup navigate={navigate} />;
     case 'shanghai-game':

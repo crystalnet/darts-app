@@ -1,5 +1,6 @@
 import { x01ToPayload } from './game';
 import { deriveAtc } from './atc';
+import { derive121, type G121Game } from './game121';
 import { playerStats } from './stats';
 import { deriveX01 } from './x01';
 import { deriveShanghai, type ShanghaiGame } from './shanghai';
@@ -81,6 +82,55 @@ function detailFor(
       .filter((t) => t.leg === view.leg)
       .map((t) => ({ turn: t.turn, darts: t.ts.map((x) => x.dart), total: t.total, left: t.left, bust: t.bust })),
   };
+}
+
+export interface G121PlayerDetail {
+  playerId: string;
+  /** target of the running round */
+  target: number;
+  /** score left in the running round */
+  remaining: number;
+  roundsWon: number;
+  dartsThisRound: number;
+  /** highest target checked out; null before the first checkout */
+  highestCheckout: number | null;
+  /** finished rounds in which the player threw darts */
+  rounds: { round: number; target: number; darts: number; won: boolean }[];
+}
+
+export function g121PlayerDetail(g: G121Game, playerId: string): G121PlayerDetail {
+  return g121PlayerDetails(g)[playerId];
+}
+
+/** Details of every player; the game is replayed once. */
+export function g121PlayerDetails(g: G121Game): Record<string, G121PlayerDetail> {
+  const view = derive121(g);
+  return Object.fromEntries(
+    g.playerIds.map((id) => {
+      const byRound = new Map<number, { round: number; target: number; darts: number; won: boolean }>();
+      for (const t of g.throws) {
+        if (t.playerId !== id || (t.round === view.round && !view.finished)) continue; // running round: not listed
+        const r = byRound.get(t.round) ?? { round: t.round, target: 0, darts: 0, won: false };
+        r.darts++;
+        if (!t.isBust && t.remainingBefore - t.score === 0) r.won = true;
+        byRound.set(t.round, r);
+      }
+      // the target of a round is what every player starts it with: the first throw's remainingBefore of that round
+      for (const r of byRound.values()) r.target = g.throws.find((t) => t.round === r.round)!.remainingBefore;
+      return [
+        id,
+        {
+          playerId: id,
+          target: view.target,
+          remaining: view.remaining[id],
+          roundsWon: view.roundsWon[id],
+          dartsThisRound: view.dartsThisRound[id],
+          highestCheckout: view.highestCheckout[id],
+          rounds: [...byRound.values()],
+        },
+      ];
+    }),
+  );
 }
 
 export interface AtcPlayerDetail {
