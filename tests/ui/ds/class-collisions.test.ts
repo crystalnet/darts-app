@@ -20,6 +20,8 @@ it('no class selector in ds CSS is also defined in non-ds CSS under src/ui (scre
   const all = walk('src/ui')
   const ds = all.filter((f) => f.startsWith('src/ui/ds/'))
   const legacy = all.filter((f) => !f.startsWith('src/ui/ds/'))
+  // guard against passing vacuously if the screen stylesheets move
+  expect(legacy.length).toBeGreaterThan(0)
   const legacyClasses = new Set(legacy.flatMap((f) => [...classesOf(f)]))
   const clashes = ds.flatMap((f) => [...classesOf(f)].filter((c) => legacyClasses.has(c)).map((c) => `.${c} is a ds class (${f}) but a screen stylesheet also defines it; rename the screen class`))
   expect(clashes).toEqual([])

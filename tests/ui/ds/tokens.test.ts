@@ -18,6 +18,12 @@ const TOKENS = 'ds/tokens.css'
 const tokens = files[TOKENS]
 const defs = (src: string) => new Set([...src.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))
 
+// base.css may zero --dur-* inside a prefers-reduced-motion block; anything else it redefines is a clash.
+const withoutReducedMotionDurations = (src: string) =>
+  src.replace(/@media\s*\(prefers-reduced-motion[^)]*\)\s*\{[\s\S]*?\n\}/g, (block) =>
+    block.replace(/--dur-[\w-]+\s*:[^;]*;/g, ''),
+  )
+
 describe('design tokens', () => {
   it('defines every var() it uses', () => {
     const tokenDefs = defs(tokens)
@@ -35,7 +41,8 @@ describe('design tokens', () => {
     // Screen CSS loads after tokens.css; a redefinition would shadow the token at runtime.
     const tokenDefs = defs(tokens)
     const clashes = Object.entries(files)
-      .filter(([p]) => p !== TOKENS && p !== 'ds/base.css') // base.css overrides --dur-* for reduced motion on purpose
+      .filter(([p]) => p !== TOKENS)
+      .map(([p, src]) => [p, p === 'ds/base.css' ? withoutReducedMotionDurations(src) : src] as const)
       .flatMap(([p, src]) => [...defs(src)].filter((v) => tokenDefs.has(v)).map((v) => `${p}: ${v}`))
     expect(clashes).toEqual([])
   })
@@ -74,5 +81,22 @@ describe('no hex colours in TypeScript sources', () => {
       .filter((p) => /#[0-9a-f]{3,8}\b/i.test(readFileSync(p, 'utf8')))
       .map((p) => relative(ROOT, p).replaceAll('\\', '/'))
     expect(offenders).toEqual([])
+  })
+})
+
+describe('layout CSS pins (jsdom cannot compute layout)', () => {
+  it('base.css sets color-scheme: dark so native scrollbars match the theme', () => {
+    expect(files['ds/base.css']).toMatch(/color-scheme:\s*dark/)
+  })
+  it('stat tiles can shrink: minmax(0, 1fr) columns, min-width 0, ellipsis on the number', () => {
+    expect(files['screens/stats.css']).toMatch(/\.stats__tiles\s*\{[^}]*minmax\(0,\s*1fr\)/)
+    expect(files['ds/molecules/molecules.css']).toMatch(/\.stat-tile\s*\{[^}]*min-width:\s*0/)
+    expect(files['ds/molecules/molecules.css']).toMatch(/\.stat-tile \.big-number\s*\{[^}]*text-overflow:\s*ellipsis/)
+  })
+  it('checkout aim board sizes by the space left, with no container-query step thresholds', () => {
+    const aim = files['ds/components/checkout-aim.css']
+    expect(aim).not.toMatch(/@container/)
+    expect(aim).toMatch(/\.aim\s*\{[^}]*flex:\s*1 1 0/)
+    expect(aim).toMatch(/\.aim \.dartboard\s*\{[^}]*height:\s*100%/)
   })
 })

@@ -124,6 +124,7 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
             <DataTable
               columns={[nameCol, turnsCol, dartsCol, { key: 'result', label: 'Result', align: 'end' }]}
               rows={rows(view, true)}
+              highlightRow={(r) => view.winnerIds.includes(r.id)}
               rowKey={(r) => r.id}
             />
           }

@@ -12,6 +12,8 @@ describe('molecules', () => {
     expect(onBack).toHaveBeenCalled()
     rerender(<TopBar title="Setup" />)
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
+    // no empty side column: the title is the first child, so it starts at the normal left padding
+    expect(document.querySelector('.ds-topbar')!.firstElementChild!.tagName).toBe('H1')
   })
 
   it('Segmented selects by tonal fill, no checkmark', () => {

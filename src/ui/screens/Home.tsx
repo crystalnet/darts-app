@@ -9,8 +9,8 @@ import { GameCard } from '../ds/components/GameCard';
 import { ResumeCard } from '../ds/components/ResumeCard';
 import { BottomNav } from '../ds/components/BottomNav';
 import Dartboard from '../ds/components/dartboard/Dartboard';
-import { Banner } from '../ds/molecules';
-import { Button, SectionHeading } from '../ds/atoms';
+import { Banner, TopBar } from '../ds/molecules';
+import { Button } from '../ds/atoms';
 import AboutSheet from './AboutSheet';
 
 export default function Home({ navigate }: { navigate: Navigate }) {
@@ -23,10 +23,10 @@ export default function Home({ navigate }: { navigate: Navigate }) {
 
   return (
     <AppScreen
+      top={<TopBar title="Darts" />}
       backdrop={<Dartboard size={520} numbers={false} />}
       nav={<BottomNav active="home" navigate={navigate} />}
     >
-      <SectionHeading>Darts</SectionHeading>
       {queued > 0 && (
         <div data-testid="pending-badge">
           <Banner tone="info">{queued} pending sync</Banner>

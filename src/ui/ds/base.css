@@ -29,3 +29,6 @@ body {
     --dur-emph: 0ms;
   }
 }
+
+/* Native chrome (scrollbars, form controls) follows the dark theme. */
+:root { color-scheme: dark; }

@@ -22,11 +22,12 @@ it('renders nothing visible for an empty route', () => {
   expect(container.querySelector('.aim__route')?.textContent).toBe('')
 })
 
-it('shrinks by room: board first, then rows, then keys (container queries, not player count)', () => {
+it('shrinks by room: board takes the leftover height, rows and keys compact on container queries', () => {
   const maxH = (src: string, container: string) =>
     [...src.matchAll(new RegExp(`@container ${container} \\(max-height: (\\d+)px\\)`, 'g'))].map((m) => Number(m[1]))
-  const boardStart = Math.max(...maxH(css('checkout-aim.css'), 'game-main'))
-  const rowsStart = Math.max(...maxH(css('scoreboard.css'), 'game-main'))
-  expect(boardStart).toBeGreaterThan(rowsStart) // board shrinks before rows compact
-  expect(maxH(css('data.css'), 'game').length).toBeGreaterThan(0) // keys compact on short frames
+  // the board has no step thresholds: it flexes into the space below the scoreboard, so it always shrinks first
+  expect(css('checkout-aim.css')).not.toMatch(/@container/)
+  expect(css('checkout-aim.css')).toMatch(/\.aim\s*\{[^}]*flex:\s*1 1 0/)
+  expect(maxH(css('scoreboard.css'), 'game-main').length).toBeGreaterThan(0)
+  expect(maxH(css('data.css'), 'game').length).toBeGreaterThan(0)
 })
