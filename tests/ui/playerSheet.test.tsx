@@ -139,15 +139,25 @@ describe('X01 player detail sheet', () => {
 });
 
 describe('X01 header and status row', () => {
-  it('shows DI/DO next to the title and renders no status row without a message', () => {
+  it('shows the rules summary in the title (no DI/DO chips) and renders no status row without a message', () => {
     const g = seedX01(301, ['p1', 'p2']);
     saveCurrent({ type: 'x01', game: { ...g, settings: { ...g.settings, doubleIn: true } } });
     const { container } = render(<X01Game navigate={vi.fn()} />);
     const bar = container.querySelector('.game__bar')!;
-    expect(bar.textContent).toContain('301 · Leg 1');
-    expect(within(bar as HTMLElement).getByText('DI')).toBeTruthy();
-    expect(within(bar as HTMLElement).getByText('DO')).toBeTruthy();
+    expect(bar.querySelector('h1')!.textContent).toBe('301 · Double in · Double out · Leg 1');
+    expect(within(bar as HTMLElement).queryByText('DI')).toBeNull();
     expect(container.querySelector('.game__status')).toBeNull();
+  });
+
+  it('How to play opens a sheet generated from the settings and blocks input while open', () => {
+    seedX01(301, ['p1', 'p2']);
+    render(<X01Game navigate={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'How to play' }));
+    const d = screen.getByRole('dialog', { name: 'How to play' });
+    expect(d.textContent).toContain('Start at 301.');
+    fireEvent.click(screen.getByRole('button', { name: '20' }));
+    fireEvent.click(within(d).getByRole('button', { name: 'Close' }));
+    expect(screen.getByTestId('remaining-p1').textContent).toBe('301');
   });
 
   it('shows the status row for a bust message', () => {
@@ -168,13 +178,14 @@ describe('ATC player detail sheet', () => {
     // p1: miss miss hit(1) | p2: 3 misses | p1 now on 2
     saveCurrent({ type: 'atc', game: run(mk(['p1', 'p2']), false, false, true, false, false, false) });
     render(<AtcGame navigate={vi.fn()} />);
-    key('Konsti 2'); // strip item: name + current target
+    key('Konsti'); // table row button
     const dialog = screen.getByRole('dialog', { name: 'Konsti' });
     const d = within(dialog);
     const fact = (label: string) => d.getByText(label).nextSibling?.textContent;
     expect(fact('Target')).toBe('2');
     expect(fact('Hit rate')).toBe('33%');
     expect(fact('Darts')).toBe('3');
+    expect(fact('Turns')).toBe('1');
     const rows = dialog.querySelectorAll('li');
     expect(rows[0].textContent).toMatch(/1.*3.*Hit/);
     key('Close');
@@ -182,23 +193,40 @@ describe('ATC player detail sheet', () => {
     expect(screen.getByTestId('atc-target').textContent).toBe('2'); // p1 is up again, unchanged
   });
 
+  it('shows the rules summary in the title; How to play blocks input while open', () => {
+    saveCurrent({ type: 'atc', game: mk(['p1']) });
+    const { container } = render(<AtcGame navigate={vi.fn()} />);
+    expect(container.querySelector('.game__bar h1')!.textContent).toBe('Around the Clock · 1 to 20');
+    key('How to play');
+    const d = screen.getByRole('dialog', { name: 'How to play' });
+    expect(d.textContent).toContain('Hit the numbers 1 to 20 in order.');
+    key('Hit');
+    within(d).getByRole('button', { name: 'Close' }).click();
+    expect(screen.getByTestId('atc-target').textContent).toBe('1');
+  });
+
   it('no input while the sheet is open', () => {
     saveCurrent({ type: 'atc', game: mk(['p1']) });
     render(<AtcGame navigate={vi.fn()} />);
-    key('Konsti 1');
+    key('Konsti');
     key('Hit');
     key('Close');
     expect(screen.getByTestId('atc-target').textContent).toBe('1');
   });
 
-  it('in-game shows a tappable player strip (current filled, next badge) and no table', () => {
-    saveCurrent({ type: 'atc', game: mk(['p1', 'p2']) });
+  it('in-game shows a tappable table Player, Target, Turns, Darts with the current row filled', () => {
+    saveCurrent({ type: 'atc', game: run(mk(['p1', 'p2']), false) });
     const { container } = render(<AtcGame navigate={vi.fn()} />);
-    expect(container.querySelector('table')).toBeNull();
-    const strip = container.querySelector('.pstrip')!;
-    expect(strip.querySelectorAll('button')).toHaveLength(2);
-    expect(screen.getByRole('button', { name: 'Konsti 1' }).getAttribute('aria-current')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Anna 1' }).textContent).toContain('next');
+    expect(container.querySelector('.pstrip')).toBeNull();
+    expect([...container.querySelectorAll('th')].map((h) => h.textContent)).toEqual(['Player', 'Target', 'Turns', 'Darts']);
+    const rows = container.querySelectorAll('tbody tr');
+    expect(rows).toHaveLength(2);
+    expect(rows[0].classList.contains('is-current')).toBe(true);
+    expect(rows[1].classList.contains('is-current')).toBe(false);
+    expect([...rows[0].querySelectorAll('td')].map((c) => c.textContent)).toEqual(['Konsti', '1', '1', '1']);
+    expect(container.querySelector('.datatable--compact')).toBeNull();
+    fireEvent.click(rows[1]);
+    expect(screen.getByRole('dialog', { name: 'Anna' })).toBeTruthy();
   });
 
   it('result row opens the sheet for the finished game', () => {

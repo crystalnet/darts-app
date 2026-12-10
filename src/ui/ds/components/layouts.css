@@ -165,6 +165,8 @@
   /* named so the keys (outside main) can compact on short screens */
   container: game / size;
 }
+/* the rules summary in the title stays on one line and is cut with an ellipsis instead of wrapping into the input */
+.game__bar .ds-topbar__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game__bar,
 .game__status,
 .game__main,

@@ -7,14 +7,14 @@ export function TopBar({
   onBack,
   action,
   large,
-  titleExtra,
+  onInfo,
 }: {
   title: string
   onBack?: () => void
   action?: ReactNode
   large?: boolean
-  /** small parts next to the title, e.g. the DI/DO badges in a game */
-  titleExtra?: ReactNode
+  /** shows an info button right of the title (How to play) */
+  onInfo?: () => void
 }) {
   return (
     <header className={`ds-topbar${large ? ' ds-topbar--large' : ''}`}>
@@ -24,14 +24,8 @@ export function TopBar({
           <IconButton icon="arrow_back" label="Back" onClick={onBack} />
         </div>
       )}
-      {titleExtra ? (
-        <div className="ds-topbar__titlewrap">
-          <h1 className="ds-topbar__title">{title}</h1>
-          {titleExtra}
-        </div>
-      ) : (
-        <h1 className="ds-topbar__title">{title}</h1>
-      )}
+      <h1 className="ds-topbar__title">{title}</h1>
+      {onInfo && <IconButton icon="info" label="How to play" onClick={onInfo} />}
       {action && <div className="ds-topbar__side ds-topbar__side--end">{action}</div>}
     </header>
   )

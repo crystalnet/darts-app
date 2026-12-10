@@ -205,20 +205,20 @@ describe('X01Game', () => {
     seed(301, ['p1', 'p2', 'p3', 'p4']);
     const { container } = render(<X01Game navigate={vi.fn()} />);
     expect(container.querySelectorAll('.is-current-card')).toHaveLength(1);
-    const strip = [...container.querySelectorAll('.scoreboard__strip > *')];
+    const strip = [...container.querySelectorAll('.pstrip > *')];
     expect(strip.map((e) => e.getAttribute('data-player'))).toEqual(['p2', 'p3', 'p4']);
-    expect(strip[0].textContent).toContain('next');
-    expect(strip[1].textContent).not.toContain('next');
+    expect(strip[0].textContent).toContain('Next');
+    expect(strip[1].textContent).not.toContain('Next');
     key('20'); key('20'); key('20');
-    const after = [...container.querySelectorAll('.scoreboard__strip > *')];
+    const after = [...container.querySelectorAll('.pstrip > *')];
     expect(after.map((e) => e.getAttribute('data-player'))).toEqual(['p3', 'p4', 'p1']);
-    expect(after[0].textContent).toContain('next');
+    expect(after[0].textContent).toContain('Next');
   });
 
   it('2 players: two cards, no strip', () => {
     seed(301, ['p1', 'p2']);
     const { container } = render(<X01Game navigate={vi.fn()} />);
-    expect(container.querySelector('.scoreboard__strip')).toBeNull();
+    expect(container.querySelector('.pstrip')).toBeNull();
     expect(container.querySelectorAll('.scoreboard__card')).toHaveLength(2);
     expect(container.querySelectorAll('.is-current-card')).toHaveLength(1);
   });
@@ -393,7 +393,7 @@ describe('X01Game', () => {
     const cur = loadCurrent();
     if (cur?.type === 'x01') saveCurrent({ type: 'x01', game: { ...cur.game, settings: { ...cur.game.settings, doubleIn: true } } });
     render(<X01Game navigate={vi.fn()} />);
-    expect(screen.getByText('DI')).toBeTruthy();
+    expect(document.querySelector('.game__bar h1')!.textContent).toContain('Double in');
     expect(screen.getByText('Needs double in')).toBeTruthy();
     key('Double'); key('20'); key('Triple'); key('20'); key('Miss');
     expect(screen.queryByText('Konsti: 100')).toBeNull();

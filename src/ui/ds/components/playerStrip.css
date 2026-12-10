@@ -1,12 +1,31 @@
-/* PlayerStrip. Tokens only. Every item is at least a tap high. */
+/* PlayerStrip: one row, equal widths. Tokens only. Every item is at least a tap high.
+   Name, value, sub and badge slots are the same on every item, so lines align across the row. */
 .pstrip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-1); }
 .pstrip__item {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1);
   min-height: var(--tap); padding: var(--space-tight) var(--sp-1);
   background: var(--sc); border: 2px solid transparent; border-radius: var(--r-m);
   color: inherit; font: inherit; font-size: var(--fs-small); cursor: pointer;
+  container: mini / inline-size;
 }
 .pstrip__item[aria-current='true'] { background: var(--current); border-color: var(--primary); color: var(--on-pc); }
+.pstrip__item.is-bust { border-color: var(--bust); animation: pstrip-flash var(--dur-emph) 2; }
 .pstrip__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--on-var); }
 .pstrip__item[aria-current='true'] .pstrip__name { color: var(--on-pc); }
-.pstrip__value { font-family: var(--font-num); font-size: var(--fs-title); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.pstrip__value { font-family: var(--font-num); font-size: var(--fs-heading); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.pstrip__sub { min-height: 1.2em; font-size: var(--fs-caption); color: var(--on-var); font-variant-numeric: tabular-nums; }
+.pstrip__item[aria-current='true'] .pstrip__sub { color: var(--on-pc); }
+/* the badge slot is always there, empty when the item is not next */
+.pstrip__badge { display: flex; align-items: center; justify-content: center; min-height: 1.6em; }
+@keyframes pstrip-flash { 50% { background: var(--bust); color: var(--on-error); } }
+
+/* Squeeze (game-main runs out of height): tighter items. */
+@container game-main (max-height: 420px) {
+  .pstrip__item { padding: var(--sp-1); gap: 0; }
+  .pstrip__value { font-size: var(--fs-title); }
+}
+
+/* The sub line goes first when an item is too narrow for it (judged on the item, not the game height). */
+@container mini (max-width: 56px) {
+  .pstrip__sub { display: none; }
+}

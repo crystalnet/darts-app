@@ -1,4 +1,4 @@
-/* ATC game screen. Tokens only. The board shrinks first when space runs out, then the rows go compact. */
+/* ATC game screen. Tokens only. The board shrinks first when space runs out; the table rows stay tap-sized. */
 .atc-game {
   container-type: size;
   container-name: atcgame;
@@ -17,6 +17,10 @@
   height: 100%;
   width: auto;
   aspect-ratio: 1;
+}
+/* the table keeps its full row heights (rows are tap targets); the board above gives way */
+.atc-game__table {
+  flex: none;
 }
 .atc-game__who {
   flex: none;

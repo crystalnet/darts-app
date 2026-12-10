@@ -70,6 +70,15 @@ describe('atcPlayerDetail', () => {
   const atc = (): AtcGame => ({ id: 'g', settings: { bullFinish: false }, playerIds: ['a', 'b'], throws: [], startedAt: '2026-01-01T00:00:00Z' });
   const throwAll = (g: AtcGame, ...hits: boolean[]) => hits.reduce(addAtcDart, g);
 
+  it('counts the turns a player has started', () => {
+    expect(atcPlayerDetail(atc(), 'a').turns).toBe(0);
+    const one = throwAll(atc(), false);
+    expect(atcPlayerDetail(one, 'a').turns).toBe(1);
+    const two = throwAll(atc(), false, false, false, false); // a's turn over, b has started
+    expect(atcPlayerDetail(two, 'a').turns).toBe(1);
+    expect(atcPlayerDetail(two, 'b').turns).toBe(1);
+  });
+
   it('reports target, hit rate, darts and darts per target so far', () => {
     // a: miss, miss, hit(1) | b: 3 misses | a: hit(2), miss, miss  (a now on 3)
     const g = throwAll(atc(), false, false, true, false, false, false, true, false, false);

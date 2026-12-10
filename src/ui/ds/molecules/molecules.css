@@ -5,8 +5,6 @@
   gap: var(--space-tight);
   min-height: var(--tap);
 }
-.ds-topbar__titlewrap { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-tight); }
-.ds-topbar__titlewrap .ds-topbar__title { flex: 0 1 auto; }
 .ds-topbar--large { padding-top: var(--space-section); margin-bottom: var(--space-section); }
 .ds-topbar--large .ds-topbar__title { font-size: var(--fs-heading); font-weight: 700; }
 .ds-topbar__side {
