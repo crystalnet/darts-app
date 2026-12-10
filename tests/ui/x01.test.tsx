@@ -165,10 +165,10 @@ describe('X01Game', () => {
     seed(301);
     render(<X01Game navigate={vi.fn()} />);
     expect(screen.getByTestId('remaining-p1').textContent).toBe('301');
-    key('T');
+    key('Triple');
     key('20');
     expect(screen.getByTestId('remaining-p1').textContent).toBe('241');
-    expect(screen.getByRole('button', { name: 'S' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Single' }).getAttribute('aria-pressed')).toBe('true');
     key('Undo');
     expect(screen.getByTestId('remaining-p1').textContent).toBe('301');
   });
@@ -176,7 +176,7 @@ describe('X01Game', () => {
   it('shows the bust state', () => {
     seed(40);
     render(<X01Game navigate={vi.fn()} />);
-    key('T');
+    key('Triple');
     key('20');
     expect(screen.getByRole('alert').textContent).toBe('BUST');
     expect(screen.getByTestId('remaining-p1').textContent).toBe('40');
@@ -192,7 +192,7 @@ describe('X01Game', () => {
     seed(40, ['p1']);
     const navigate = vi.fn();
     render(<StrictMode><X01Game navigate={navigate} /></StrictMode>);
-    key('D');
+    key('Double');
     key('20');
     expect(screen.getByText(/Konsti wins/)).toBeTruthy();
     // nothing is queued until Save; the game stays resumable
@@ -213,7 +213,7 @@ describe('X01Game', () => {
   it('undo from the result screen returns to the game', () => {
     seed(40, ['p1']);
     render(<X01Game navigate={vi.fn()} />);
-    key('D');
+    key('Double');
     key('20');
     key('Undo last dart');
     expect(screen.getByTestId('remaining-p1').textContent).toBe('40');
@@ -225,7 +225,7 @@ describe('X01Game', () => {
   it('flashes the busting player, not the next one', () => {
     seed(40, ['p1', 'p2']);
     render(<X01Game navigate={vi.fn()} />);
-    key('T');
+    key('Triple');
     key('20');
     const card = (id: string) => screen.getByTestId(`remaining-${id}`).parentElement as HTMLElement;
     expect(card('p1').className).toContain('is-bust');
@@ -233,13 +233,13 @@ describe('X01Game', () => {
     expect(card('p2').className).toContain('is-current');
   });
 
-  it('25 with D is Bull and T is disabled on 25', () => {
+  it('Bull is {25,2} and Triple disables 25', () => {
     seed(301);
     render(<X01Game navigate={vi.fn()} />);
-    key('T');
+    key('Triple');
     expect((screen.getByRole('button', { name: '25' }) as HTMLButtonElement).disabled).toBe(true);
-    key('D');
-    key('25');
+    key('Single');
+    key('Bull');
     expect(screen.getByTestId('remaining-p1').textContent).toBe('251');
     const cur = loadCurrent();
     expect(cur?.type === 'x01' && cur.game.throws[0].dart).toEqual({ segment: 25, multiplier: 2 });
@@ -250,7 +250,7 @@ describe('X01Game', () => {
     vi.mocked(enqueue).mockReturnValueOnce(false);
     const navigate = vi.fn();
     render(<X01Game navigate={navigate} />);
-    key('D');
+    key('Double');
     key('20');
     key('Save');
     expect(navigate).not.toHaveBeenCalled();
@@ -278,7 +278,7 @@ describe('X01Game', () => {
     render(<X01Game navigate={vi.fn()} />);
     expect(screen.getByText('DI')).toBeTruthy();
     expect(screen.getByText('Needs double in')).toBeTruthy();
-    key('D'); key('20'); key('T'); key('20'); key('Miss');
+    key('Double'); key('20'); key('Triple'); key('20'); key('Miss');
     expect(screen.getByText('Konsti: 100')).toBeTruthy();
   });
 
