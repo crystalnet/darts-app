@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../../api/client';
 import { suggestCheckout } from '../../domain/checkout';
 import { x01ToPayload } from '../../domain/game';
+import { x01PlayerDetails } from '../../domain/playerDetail';
 import { addX01Dart, deriveX01, undoX01 } from '../../domain/x01';
 import type { Dart, X01Game as Game } from '../../domain/types';
 import { clearCurrent, loadCurrent, saveCurrent } from '../../storage/localGame';
@@ -18,16 +19,7 @@ import { ResultPanel } from '../ds/components/ResultPanel';
 import { Scoreboard } from '../ds/components/Scoreboard';
 import { AppScreen } from '../ds/templates/AppScreen';
 import { GameLayout } from '../ds/templates/GameLayout';
-
-/** Per-player stats of this game; darts in a bust turn score 0. */
-function gameAverages(g: Game) {
-  const bustTurns = new Set(g.throws.filter((t) => t.isBust).map((t) => `${t.leg}:${t.playerId}:${t.turn}`));
-  return g.playerIds.map((id) => {
-    const mine = g.throws.filter((t) => t.playerId === id);
-    const points = mine.reduce((s, t) => (bustTurns.has(`${t.leg}:${id}:${t.turn}`) ? s : s + t.score), 0);
-    return { id, darts: mine.length, avg: mine.length ? (points / mine.length) * 3 : 0 };
-  });
-}
+import { X01PlayerSheet } from './PlayerSheets';
 
 export default function X01Game({ navigate }: { navigate: Navigate }) {
   const [game, setGame] = useState<Game | null>(() => {
@@ -35,7 +27,8 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
     return c && c.type === 'x01' ? c.game : null;
   });
   const [bustId, setBustId] = useState<string | null>(null); // player who just busted
-  const [notice, setNotice] = useState<string | null>(null); // last visit total / leg won
+  const [notice, setNotice] = useState<string | null>(null); // leg won
+  const [detailId, setDetailId] = useState<string | null>(null); // player whose detail sheet is open
   const [saveFailed, setSaveFailed] = useState(false);
   const bustTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const submitted = useRef(false); // the result is queued exactly once (double taps / StrictMode)
@@ -53,6 +46,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   useEffect(() => () => clearTimeout(bustTimer.current), []);
 
   if (!game || !view) return null;
+  const details = x01PlayerDetails(game); // one replay for cards, result rows and the sheet
 
   const update = (g: Game) => {
     saveCurrent({ type: 'x01', game: g });
@@ -66,22 +60,15 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   };
 
   const onDart = (d: Dart) => {
-    if (finished) return;
+    if (finished || detailId) return; // the sheet is read-only: no input behind it
     const next = addX01Dart(game, d);
     update(next);
     clearFlash();
     const last = next.throws[next.throws.length - 1];
     const nv = deriveX01(next);
     if (last.isBust) setBustId(last.playerId);
-    // a turn ends on bust, third dart or a won leg: show what it scored
-    if (last.isBust || last.dartNo === 3 || nv.leg !== view.leg) {
-      const total = last.isBust
-        ? 0
-        : next.throws
-            .filter((t) => t.leg === last.leg && t.playerId === last.playerId && t.turn === last.turn)
-            .reduce((sum, t) => sum + t.score, 0);
-      setNotice(nv.leg !== view.leg ? `Leg to ${nameOf(last.playerId)}` : `${nameOf(last.playerId)}: ${total}`);
-    }
+    // only a won leg gets a message; a bust shows BUST. Turn totals live in the player sheet.
+    if (nv.leg !== view.leg) setNotice(`Leg to ${nameOf(last.playerId)}`);
     bustTimer.current = setTimeout(() => {
       setBustId(null);
       setNotice(null);
@@ -89,6 +76,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   };
 
   const onUndo = () => {
+    if (detailId) return;
     clearFlash();
     setSaveFailed(false);
     update(undoX01(game));
@@ -141,7 +129,10 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   };
 
   if (finished) {
-    const rows = gameAverages(game).map((s) => ({ ...s, name: nameOf(s.id), legs: view.legsWon[s.id] }));
+    const rows = game.playerIds.map((id) => {
+      const d = details[id];
+      return { id, name: nameOf(id), legs: d.legsWon, darts: d.dartsThrown, avg: d.threeDartAvg };
+    });
     return (
       <AppScreen
         top={
@@ -158,6 +149,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
               rows={rows}
               rowKey={(r) => r.id}
               highlightRow={(r) => r.id === view.winnerId}
+              onRowClick={(r) => setDetailId(r.id)}
               columns={[
                 { key: 'name', label: 'Player' },
                 { key: 'legs', label: 'Legs', align: 'end' },
@@ -170,6 +162,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
           onHome={goHome}
           onUndo={onUndo}
         />
+        {detailId && <X01PlayerSheet game={game} id={detailId} name={nameOf(detailId)} onClose={() => setDetailId(null)} />}
       </AppScreen>
     );
   }
@@ -184,20 +177,37 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   return (
     <GameLayout
       title={`${start} · Leg ${view.leg}`}
+      titleExtra={
+        (doubleIn || doubleOut) && (
+          <>
+            {doubleIn && <Badge>DI</Badge>}
+            {doubleOut && <Badge>DO</Badge>}
+          </>
+        )
+      }
       onBack={() => navigate({ name: 'home' })}
       onQuit={quit}
+      // the status row exists only while there is a message (bust, leg won, save failed)
       status={
-        <StatusRow>
-          {doubleIn && <Badge>DI</Badge>}
-          {doubleOut && <Badge>DO</Badge>}
-          {bustId ? <Banner tone="bust">BUST</Banner> : notice && <Banner tone="pass">{notice}</Banner>}
-          {saveFailed && <Banner tone="bust">Could not save game on this device</Banner>}
-        </StatusRow>
+        (bustId || notice || saveFailed) && (
+          <StatusRow>
+            {bustId ? <Banner tone="bust">BUST</Banner> : notice && <Banner tone="pass">{notice}</Banner>}
+            {saveFailed && <Banner tone="bust">Could not save game on this device</Banner>}
+          </StatusRow>
+        )
       }
       main={
         <Stack>
-          <Scoreboard game={game} view={view} nameOf={nameOf} bustPlayerId={bustId} />
+          <Scoreboard
+            game={game}
+            view={view}
+            nameOf={nameOf}
+            bustPlayerId={bustId}
+            avg={Object.fromEntries(game.playerIds.map((id) => [id, details[id].dartsThrown ? details[id].threeDartAvg : null]))}
+            onSelect={setDetailId}
+          />
           {route && <CheckoutAim route={route} />}
+          {detailId && <X01PlayerSheet game={game} id={detailId} name={nameOf(detailId)} onClose={() => setDetailId(null)} />}
         </Stack>
       }
       input={<DartInput onDart={onDart} />}

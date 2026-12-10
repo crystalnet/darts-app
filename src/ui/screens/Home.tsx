@@ -9,7 +9,7 @@ import { GameCard } from '../ds/components/GameCard';
 import { ResumeCard } from '../ds/components/ResumeCard';
 import { BottomNav } from '../ds/components/BottomNav';
 import Dartboard from '../ds/components/dartboard/Dartboard';
-import { Banner, TopBar } from '../ds/molecules';
+import { Banner, Stack, TopBar } from '../ds/molecules';
 import { Button } from '../ds/atoms';
 import AboutSheet from './AboutSheet';
 
@@ -23,7 +23,7 @@ export default function Home({ navigate }: { navigate: Navigate }) {
 
   return (
     <AppScreen
-      top={<TopBar title="Darts" />}
+      top={<TopBar title="Darts games" large />}
       backdrop={<Dartboard size={520} numbers={false} />}
       nav={<BottomNav active="home" navigate={navigate} />}
     >
@@ -39,9 +39,11 @@ export default function Home({ navigate }: { navigate: Navigate }) {
           onResume={() => navigate({ name: resumable.game })}
         />
       )}
-      {GAMES.map((g) => (
-        <GameCard key={g.key} meta={g} disabled={!g.available} onClick={() => navigate({ name: g.setup })} />
-      ))}
+      <Stack>
+        {GAMES.map((g) => (
+          <GameCard key={g.key} meta={g} disabled={!g.available} onClick={() => navigate({ name: g.setup })} />
+        ))}
+      </Stack>
       <Button variant="text" onClick={() => setAboutOpen(true)}>
         About
       </Button>

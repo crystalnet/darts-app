@@ -22,6 +22,17 @@ These are binding for every screen and component. Full reasoning: `docs/superpow
 - **No subtitles without real information.**
 - **The aim board only where it helps:** ATC always shows the lit target. X01 and 121 show it only at checkout, with numbered markers.
 
+## Spacing
+Four semantic tokens on the 4/8/12/16/24 scale. Use them for every `gap`, `padding`, `margin`:
+- `--space-screen` (16px): the screen's side padding.
+- `--space-section` (24px): between blocks (scoreboard to aim board to keys, heading to list).
+- `--space-group` (12px): inside a block, e.g. between cards in a list.
+- `--space-tight` (8px): key grids, chips, badges.
+`--sp-1` (4px, hairline steps) only inside `ds/` CSS, never in screen CSS; `--sp-2..6` only inside `ds/atoms/`. No raw lengths of any unit, also not in `var()` fallbacks. Game frames separate bar, status, main and input with `--space-section`. The no-scroll rule wins over spacing; keys keep `--tap`.
+
+## Information architecture
+Main screen shows the main info (what's left, average if room). Details live one tap away in a sheet: tapping a player card (or a result row) opens `PlayerStatsSheet`, read-only; input is blocked while it is open.
+
 ## Placement: things are always where you expect them
 | Action | Where | How |
 |---|---|---|
@@ -44,6 +55,7 @@ Tests fail the build when:
 - a hex colour appears outside `tokens.css`
 - a `var(--…)` is used that `tokens.css` doesn't define
 - `window.confirm` or `alert` appears in `src/`
+- a `gap`/`padding`/`margin` in `src/ui/**/*.css` uses a raw length instead of a spacing token
 - a screen in `src/ui/screens/` uses a raw `<button>`, `<input>`, `<select>`, `<table>`, an inline colour or size style, or imports CSS that isn't token-only
 
 The component tests also pin the placement rules (Quit red + confirm, Undo after the input, no icons on Hit/Miss, no checkmarks on selection).

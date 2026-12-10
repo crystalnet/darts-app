@@ -1,0 +1,116 @@
+import { x01ToPayload } from './game';
+import { deriveAtc } from './atc';
+import { playerStats } from './stats';
+import { deriveX01 } from './x01';
+import type { AtcGame, Dart, DartRow, GameDarts, X01Game, X01View } from './types';
+
+/** One turn of a player, in throw order. A bust turn scores 0 and leaves the score unchanged. */
+export interface X01TurnDetail {
+  turn: number;
+  darts: Dart[];
+  total: number;
+  /** score left after the turn */
+  left: number;
+  bust: boolean;
+}
+
+export interface X01PlayerDetail {
+  playerId: string;
+  remaining: number;
+  threeDartAvg: number;
+  first9Avg: number;
+  highestTurn: number;
+  dartsThrown: number;
+  legsWon: number;
+  /** turns of the current (or, for a finished game, last) leg */
+  turns: X01TurnDetail[];
+}
+
+/** Details of one player in an X01 game. */
+export function x01PlayerDetail(g: X01Game, playerId: string): X01PlayerDetail {
+  return x01PlayerDetails(g)[playerId];
+}
+
+/** Details of every player; the game is replayed and converted once, not once per player. */
+export function x01PlayerDetails(g: X01Game): Record<string, X01PlayerDetail> {
+  const view = deriveX01(g);
+  const status = view.finished ? 'finished' : 'abandoned';
+  const darts = x01ToPayload(g, status, view.winnerId).darts;
+  return Object.fromEntries(g.playerIds.map((id) => [id, detailFor(g, view, status, darts, id)]));
+}
+
+function detailFor(
+  g: X01Game,
+  view: X01View,
+  status: 'finished' | 'abandoned',
+  allDarts: DartRow[],
+  playerId: string,
+): X01PlayerDetail {
+  const mine = g.throws.filter((t) => t.playerId === playerId);
+
+  // Averages: same function as the Stats screen, fed with this player's darts of this game.
+  const rows = allDarts.filter((d) => d.playerId === playerId);
+  const gd: GameDarts = {
+    gameId: g.id, type: 'x01', status, startedAt: g.startedAt,
+    winnerPlayerId: view.winnerId, doubleOut: g.settings.doubleOut, bullFinish: false, settings: {}, darts: rows,
+  };
+  const { threeDartAvg, first9Avg } = playerStats([gd]).x01.totals;
+
+  // Group by leg+turn (a turn is bust as a whole), then take the current leg for the list.
+  const turnsByKey = new Map<string, typeof mine>();
+  for (const t of mine) {
+    const k = `${t.leg}:${t.turn}`;
+    turnsByKey.set(k, [...(turnsByKey.get(k) ?? []), t]);
+  }
+  const all = [...turnsByKey.values()].map((ts) => {
+    const bust = ts.some((t) => t.isBust);
+    const total = bust ? 0 : ts.reduce((s, t) => s + t.score, 0);
+    return { leg: ts[0].leg, turn: ts[0].turn, ts, bust, total, left: ts[0].remainingBefore - total };
+  });
+
+  return {
+    playerId,
+    remaining: view.remaining[playerId],
+    threeDartAvg,
+    first9Avg,
+    highestTurn: all.reduce((m, t) => Math.max(m, t.total), 0),
+    dartsThrown: mine.length,
+    legsWon: view.legsWon[playerId] ?? 0,
+    turns: all
+      .filter((t) => t.leg === view.leg)
+      .map((t) => ({ turn: t.turn, darts: t.ts.map((x) => x.dart), total: t.total, left: t.left, bust: t.bust })),
+  };
+}
+
+export interface AtcPlayerDetail {
+  playerId: string;
+  /** null once all targets are done */
+  target: number | null;
+  dartsThrown: number;
+  hits: number;
+  /** null before the first dart */
+  hitRate: number | null;
+  /** darts thrown at each target so far, in order; done = target was hit */
+  perTarget: { target: number; darts: number; done: boolean }[];
+}
+
+export function atcPlayerDetail(g: AtcGame, playerId: string): AtcPlayerDetail {
+  const view = deriveAtc(g);
+  const mine = g.throws.filter((t) => t.playerId === playerId);
+  const hits = mine.filter((t) => t.hit).length;
+  const per = new Map<number, { target: number; darts: number; done: boolean }>();
+  for (const t of mine) {
+    const e = per.get(t.target) ?? { target: t.target, darts: 0, done: false };
+    e.darts++;
+    if (t.hit) e.done = true;
+    per.set(t.target, e);
+  }
+  return {
+    playerId,
+    target: view.target[playerId],
+    dartsThrown: mine.length,
+    hits,
+    hitRate: mine.length ? hits / mine.length : null,
+    perTarget: [...per.values()],
+  };
+}

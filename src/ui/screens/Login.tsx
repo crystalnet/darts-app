@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { api, AuthError } from '../../api/client';
 import { AppScreen } from '../ds/templates/AppScreen';
-import { Button, SectionHeading, TextInput } from '../ds/atoms';
+import { Button, TextInput } from '../ds/atoms';
+import { Hero } from '../ds/molecules';
+import Dartboard from '../ds/components/dartboard/Dartboard';
 
 export default function Login({ onLoggedIn }: { onLoggedIn: () => void | Promise<void> }) {
   const [pw, setPw] = useState('');
@@ -31,6 +33,7 @@ export default function Login({ onLoggedIn }: { onLoggedIn: () => void | Promise
   return (
     <AppScreen
       center
+      backdrop={<Dartboard size={520} numbers={false} />}
       bottomAction={
         <Button variant="filled" size="xl" block type="submit" form="login-form" disabled={busy || !pw}>
           Log in
@@ -38,7 +41,7 @@ export default function Login({ onLoggedIn }: { onLoggedIn: () => void | Promise
       }
     >
       <form id="login-form" onSubmit={submit}>
-        <SectionHeading>Darts</SectionHeading>
+        <Hero title="Darts" lead="Enter the password to continue" />
         <TextInput
           kind="password"
           label="Password"

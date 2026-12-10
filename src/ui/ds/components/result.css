@@ -2,8 +2,8 @@
 .ds-result {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
-  padding-block: var(--sp-4);
+  gap: var(--space-screen);
+  padding-block: var(--space-screen);
   color: var(--on-surface);
 }
 .ds-result__headline {
@@ -16,5 +16,5 @@
 .ds-result__actions {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: var(--space-tight);
 }

@@ -2,19 +2,19 @@
 .datatable__wrap { overflow-x: auto; }
 .datatable { width: 100%; border-collapse: collapse; color: var(--on-surface); font-size: var(--fs-body); }
 .datatable--compact { font-size: var(--fs-small); }
-.datatable__caption { text-align: start; color: var(--on-var); font-size: var(--fs-small); padding-bottom: var(--sp-2); }
-.datatable__cell { padding: var(--sp-3) var(--sp-2); border-bottom: 1px solid var(--outline-var); font-variant-numeric: tabular-nums; }
-.datatable--compact .datatable__cell { padding: var(--sp-2); }
+.datatable__caption { text-align: start; color: var(--on-var); font-size: var(--fs-small); padding-bottom: var(--space-tight); }
+.datatable__cell { padding: var(--space-group) var(--space-tight); border-bottom: 1px solid var(--outline-var); font-variant-numeric: tabular-nums; }
+.datatable--compact .datatable__cell { padding: var(--space-tight); }
 .datatable th.datatable__cell { color: var(--on-var); font-size: var(--fs-small); font-weight: 500; }
 .datatable__cell--start { text-align: start; }
 .datatable__cell--end { text-align: end; }
 .datatable tr.datatable__row--current { background: var(--current); color: var(--on-pc); }
 
 /* Chart */
-.chart { position: relative; height: 200px; background: var(--sc); border-radius: var(--r-m); padding: var(--sp-3); }
+.chart { position: relative; height: 200px; background: var(--sc); border-radius: var(--r-m); padding: var(--space-group); }
 
 /* DartInput */
-.dartinput { display: flex; flex-direction: column; gap: var(--sp-2); }
+.dartinput { display: flex; flex-direction: column; gap: var(--space-tight); }
 .dartinput__grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-1); }
 .dartinput__row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-1); }
 .dartkey {
@@ -31,7 +31,7 @@
 }
 
 /* HitMissPad */
-.hitmiss { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.hitmiss { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-tight); }
 .hitmiss__btn {
   /* 32px label is large text (>= 24px), so white on --hit meets WCAG AA at 3:1 (4.38:1 actual) */
   min-height: var(--tap-hitmiss); border: 0; border-radius: var(--r-m); color: var(--on-hitmiss);
@@ -44,5 +44,14 @@
 /* Inside a game screen: rows tighten only when main runs out of height (the board shrinks first). */
 @container game-main (max-height: 480px) {
   .datatable { font-size: var(--fs-small); }
-  .datatable__cell { padding: var(--sp-1) var(--sp-2); }
+  .datatable__cell { padding: var(--sp-1) var(--space-tight); }
 }
+
+/* Clickable rows: first cell holds a button that fills it (always at least a tap high, compact or not) */
+.datatable__row--click { cursor: pointer; }
+.datatable__rowbtn {
+  display: block; width: 100%; min-height: var(--tap); padding: var(--space-group) var(--space-tight); border: 0; background: none;
+  color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.datatable td.datatable__cell--btn { padding: 0; }
+.datatable__row--click:focus-within { outline: 2px solid var(--primary); outline-offset: -2px; }

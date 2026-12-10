@@ -15,10 +15,12 @@ type Props<R> = {
   highlightRow?: (r: R) => boolean
   compact?: boolean
   caption?: string
+  /** rows open something (e.g. a player sheet): the first cell becomes a button, a tap anywhere on the row counts */
+  onRowClick?: (r: R) => void
 }
 
 /** The only place a real <table> is allowed. */
-export function DataTable<R>({ columns, rows, rowKey, highlightRow, compact, caption }: Props<R>) {
+export function DataTable<R>({ columns, rows, rowKey, highlightRow, compact, caption, onRowClick }: Props<R>) {
   return (
     <div className="datatable__wrap">
       <table className={`datatable${compact ? ' datatable--compact' : ''}`}>
@@ -34,12 +36,31 @@ export function DataTable<R>({ columns, rows, rowKey, highlightRow, compact, cap
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={rowKey(r)} className={highlightRow?.(r) ? 'is-current datatable__row--current' : undefined}>
-              {columns.map((c) => (
-                <td key={c.key} className={`datatable__cell datatable__cell--${c.align ?? 'start'}`}>
-                  {c.render ? c.render(r) : String((r as Record<string, unknown>)[c.key] ?? '')}
-                </td>
-              ))}
+            <tr
+              key={rowKey(r)}
+              className={[highlightRow?.(r) && 'is-current datatable__row--current', onRowClick && 'datatable__row--click']
+                .filter(Boolean)
+                .join(' ') || undefined}
+              onClick={onRowClick && (() => onRowClick(r))}
+            >
+              {columns.map((c, i) => {
+                const content = c.render ? c.render(r) : String((r as Record<string, unknown>)[c.key] ?? '')
+                // the button is the keyboard/AT affordance; its click bubbles to the row, so the handler runs once
+                return (
+                  <td
+                    key={c.key}
+                    className={`datatable__cell datatable__cell--${c.align ?? 'start'}${onRowClick && i === 0 ? ' datatable__cell--btn' : ''}`}
+                  >
+                    {onRowClick && i === 0 ? (
+                      <button type="button" className="datatable__rowbtn">
+                        {content}
+                      </button>
+                    ) : (
+                      content
+                    )}
+                  </td>
+                )
+              })}
             </tr>
           ))}
         </tbody>
