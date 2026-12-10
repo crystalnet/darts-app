@@ -45,6 +45,23 @@ describe('History', () => {
     expect(await screen.findByText('Tie: Konsti, Anna')).toBeTruthy()
   })
 
+  it('lists the new game types with names, a Shanghai tie and a Halve-It winner', async () => {
+    vi.mocked(api.games).mockResolvedValue([
+      { id: 'n1', type: 'shanghai', status: 'finished', startedAt: '2026-01-04T10:00:00Z', winnerPlayerId: null, playerIds: ['p2', 'p1'], tiedPlayerIds: ['p2', 'p1'] },
+      { id: 'n2', type: 'halveit', status: 'finished', startedAt: '2026-01-03T10:00:00Z', winnerPlayerId: 'p2', playerIds: ['p1', 'p2'] },
+      { id: 'n3', type: '121', status: 'finished', startedAt: '2026-01-02T10:00:00Z', winnerPlayerId: 'p1', playerIds: ['p1'] },
+    ])
+    render(<History navigate={vi.fn()} />)
+    expect(await screen.findByText('Tie: Anna, Konsti')).toBeTruthy()
+    const rows = screen.getAllByRole('listitem')
+    expect(rows.map((r) => r.textContent)).toEqual([
+      expect.stringContaining('Shanghai'),
+      expect.stringContaining('Halve-It'),
+      expect.stringContaining('121'),
+    ])
+    expect(screen.getByText('Winner: Anna')).toBeTruthy()
+  })
+
   it('delete opens a confirm sheet; confirming calls the API and removes the row', async () => {
     render(<History navigate={vi.fn()} />)
     await screen.findByText('Abandoned')

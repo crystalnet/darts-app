@@ -1,4 +1,5 @@
 import { dartLabel } from './darts';
+import { newGameStats } from './statsGames';
 import type {
   AtcGameStats,
   AtcRing,
@@ -175,5 +176,6 @@ export function playerStats(games: GameDarts[]): PlayerStats {
       double: atcBlock(atcGames.filter((g) => ringOf(g) === 'double')),
       triple: atcBlock(atcGames.filter((g) => ringOf(g) === 'triple')),
     },
+    ...newGameStats(sorted),
   };
 }

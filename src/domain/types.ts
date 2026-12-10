@@ -175,6 +175,35 @@ export interface AtcStatsBlock {
   /** share of hits for the 1st, 2nd and 3rd dart of a turn; null if never thrown */
   hitRateByDart: [number | null, number | null, number | null];
 }
+export type G121LimitKey = '9' | '12' | '15' | 'off';
+export interface G121GameStats {
+  gameId: string;
+  startedAt: string;
+  /** highest start score of a round this player checked out, null if none */
+  highestCheckout: number | null;
+  rounds: number;
+  checkouts: number;
+}
+export interface G121StatsBlock {
+  games: G121GameStats[];
+  /** highest checkout over finished games */
+  best: number | null;
+  /** checkouts / rounds over finished games */
+  successRate: number | null;
+  /** darts thrown in checked-out rounds / checkouts, all games */
+  avgDartsPerCheckout: number | null;
+}
+export interface ShanghaiGameStats {
+  gameId: string;
+  startedAt: string;
+  total: number;
+  shanghai: boolean;
+}
+export interface HalveItGameStats {
+  gameId: string;
+  startedAt: string;
+  total: number;
+}
 export interface PlayerStats {
   x01: {
     games: X01GameStats[];
@@ -187,4 +216,13 @@ export interface PlayerStats {
   };
   /** games grouped by ring mode */
   atc: Record<AtcRing, AtcStatsBlock>;
+  /** 121 grouped by dart limit ('off' = no limit); finished games only in games/best/successRate */
+  g121: Record<G121LimitKey, G121StatsBlock>;
+  shanghai: { games: ShanghaiGameStats[]; best: number | null; shanghais: number };
+  halveit: {
+    games: HalveItGameStats[];
+    best: number | null;
+    /** per round index: share of darts that scored; null if never thrown */
+    hitRateByRound: (number | null)[];
+  };
 }
