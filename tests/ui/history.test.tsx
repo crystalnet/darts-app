@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
 vi.mock('../../src/api/client', () => {
   class AuthError extends Error {}
@@ -31,7 +31,7 @@ describe('History', () => {
     render(<History navigate={vi.fn()} />)
     await screen.findByText('abandoned')
     const rows = screen.getAllByRole('listitem')
-    expect(rows[0].textContent).toContain('ATC')
+    expect(rows[0].textContent).toContain('Around the Clock')
     expect(rows[1].textContent).toContain('X01')
     await waitFor(() => expect(rows[1].textContent).toContain('Konsti vs Anna'))
     expect(screen.getByText('Winner: Konsti')).toBeTruthy()
@@ -45,22 +45,33 @@ describe('History', () => {
     expect(await screen.findByText('Tie: Konsti, Anna')).toBeTruthy()
   })
 
-  it('deletes after confirm and removes the row', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+  it('delete opens a confirm sheet; confirming calls the API and removes the row', async () => {
     render(<History navigate={vi.fn()} />)
     await screen.findByText('abandoned')
     fireEvent.click(screen.getAllByRole('button', { name: 'Delete game' })[0])
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(api.deleteGame).not.toHaveBeenCalled()
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }))
     await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1))
     expect(api.deleteGame).toHaveBeenCalledWith('g2')
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('keeps the game when confirm is declined', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(false)
+  it('keeps the game when the sheet is cancelled', async () => {
     render(<History navigate={vi.fn()} />)
     await screen.findByText('abandoned')
     fireEvent.click(screen.getAllByRole('button', { name: 'Delete game' })[0])
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }))
     expect(api.deleteGame).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('shows an empty note and the bottom nav', async () => {
+    vi.mocked(api.games).mockResolvedValue([])
+    render(<History navigate={vi.fn()} />)
+    await screen.findByText('No games yet')
+    expect(screen.getByRole('button', { name: 'History' }).getAttribute('aria-current')).toBe('page')
   })
 
   it('handles offline and auth errors', async () => {

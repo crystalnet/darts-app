@@ -1,0 +1,10 @@
+/* Stats + History screens. Tokens only. */
+.stats__body { display: flex; flex-direction: column; gap: var(--sp-3); }
+.stats__tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.stats__tiles--3 { grid-template-columns: repeat(3, 1fr); }
+.stats__miss { margin: 0; color: var(--on-var); font-size: var(--fs-small); }
+
+.history__list { display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.history__meta { display: flex; flex-direction: column; }
+.history__winner { color: var(--sisal); }
+.history__trailing { display: flex; align-items: center; gap: var(--sp-2); }

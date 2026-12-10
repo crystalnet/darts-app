@@ -1,11 +1,21 @@
 import { useEffect, useState } from 'react'
 import { api, AuthError } from '../../api/client'
 import type { Player, PlayerStats } from '../../domain/types'
+import { SectionHeading } from '../ds/atoms'
+import { EmptyNote, Segmented, StatTile, TopBar } from '../ds/molecules'
+import { BottomNav } from '../ds/components/BottomNav'
 import { Chart } from '../ds/components/Chart'
+import { DataTable, type Column } from '../ds/components/DataTable'
+import { AppScreen } from '../ds/templates/AppScreen'
 import type { Navigate } from '../nav'
 import { cachedPlayers, loadPlayers } from '../playersCache'
 import PlayerSelect from '../components/PlayerSelect'
-import '../styles/stats.css'
+import './stats.css'
+
+const GAME_FILTERS = [
+  { value: 'x01' as const, label: 'X01' },
+  { value: 'atc' as const, label: 'Around the Clock' },
+]
 
 /** Table rows: 20..1 then the bull row (25 / Bull). */
 const ROWS = [...Array.from({ length: 20 }, (_, i) => 20 - i), 25]
@@ -16,54 +26,42 @@ const hitPct = (r: number | null) => (r == null ? '–' : `${Math.round(r * 100)
 /** Chart label in the device's local date (UTC slicing shifts late games a day). */
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: '2-digit', day: '2-digit' })
 
-function Tile({ label, value, gold }: { label: string; value: string; gold?: boolean }) {
-  return (
-    <div className={`stats__tile${gold ? ' stats__tile--gold' : ''}`}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
-  )
-}
+type SegRow = { seg: string; s: number | string; d: number | string; t: number | string }
+const SEGMENT_COLUMNS: Column<SegRow>[] = [
+  { key: 'seg', label: 'Segment' },
+  { key: 's', label: 'S', align: 'end' },
+  { key: 'd', label: 'D', align: 'end' },
+  { key: 't', label: 'T', align: 'end' },
+]
 
 function SegmentTable({ hits }: { hits: Record<string, number> }) {
   const n = (k: string) => hits[k] ?? 0
-  return (
-    <table className="stats__table">
-      <thead>
-        <tr><th>Segment</th><th>S</th><th>D</th><th>T</th></tr>
-      </thead>
-      <tbody>
-        {ROWS.map((r) => (
-          <tr key={r}>
-            <td>{r === 25 ? 'Bull' : r}</td>
-            <td>{n(String(r))}</td>
-            <td>{r === 25 ? n('Bull') : n(`D${r}`)}</td>
-            <td>{r === 25 ? '–' : n(`T${r}`)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
+  const rows: SegRow[] = ROWS.map((r) => ({
+    seg: r === 25 ? 'Bull' : String(r),
+    s: n(String(r)),
+    d: r === 25 ? n('Bull') : n(`D${r}`),
+    t: r === 25 ? '–' : n(`T${r}`),
+  }))
+  return <DataTable columns={SEGMENT_COLUMNS} rows={rows} rowKey={(r) => r.seg} compact />
 }
 
 function X01Section({ stats }: { stats: PlayerStats['x01'] }) {
   const t = stats.totals
   return (
     <>
-      <h2 className="stats__section">X01</h2>
       {stats.games.length === 0 ? (
-        <p className="stats__note">No X01 games yet</p>
+        <EmptyNote>No X01 games yet</EmptyNote>
       ) : (
         <>
           <div className="stats__tiles">
-            <Tile label="3-dart avg" value={fmt(t.threeDartAvg)} />
-            <Tile label="First 9 avg" value={fmt(t.first9Avg)} />
-            <Tile label="Checkout %" value={t.checkoutPct == null ? '–' : `${fmt(t.checkoutPct)}%`} />
-            <Tile label="Highest checkout" value={int(t.highestCheckout)} gold />
-            <Tile label="100+" value={int(t.c100)} />
-            <Tile label="140+" value={int(t.c140)} />
-            <Tile label="180" value={int(t.c180)} gold />
-            <Tile label="Darts / leg" value={fmt(t.avgDartsPerLeg)} />
+            <StatTile label="3-dart avg" value={fmt(t.threeDartAvg)} />
+            <StatTile label="First 9 avg" value={fmt(t.first9Avg)} />
+            <StatTile label="Checkout %" value={t.checkoutPct == null ? '–' : `${fmt(t.checkoutPct)}%`} />
+            <StatTile label="Highest checkout" value={int(t.highestCheckout)} best={!!t.highestCheckout} />
+            <StatTile label="100+" value={int(t.c100)} />
+            <StatTile label="140+" value={int(t.c140)} />
+            <StatTile label="180" value={int(t.c180)} best={!!t.c180} />
+            <StatTile label="Darts / leg" value={fmt(t.avgDartsPerLeg)} />
           </div>
           <Chart
             kind="line"
@@ -71,6 +69,7 @@ function X01Section({ stats }: { stats: PlayerStats['x01'] }) {
             labels={stats.games.map((g) => day(g.startedAt))}
             data={stats.games.map((g) => Math.round(g.threeDartAvg * 10) / 10)}
           />
+          <SectionHeading>Segments hit</SectionHeading>
           <SegmentTable hits={stats.segmentHits} />
           <p className="stats__miss">Misses: {stats.segmentHits.Miss ?? 0}</p>
         </>
@@ -86,19 +85,18 @@ function AtcSection({ stats }: { stats: PlayerStats['atc'] }) {
   const mean = values.length ? values.reduce((s, v) => s + v, 0) / values.length : 0
   return (
     <>
-      <h2 className="stats__section">Around the Clock</h2>
       {stats.games.length === 0 ? (
-        <p className="stats__note">No ATC sessions yet</p>
+        <EmptyNote>No ATC sessions yet</EmptyNote>
       ) : (
         <>
           <div className="stats__tiles">
-            <Tile label="Best (darts)" value={int(stats.best)} gold />
-            <Tile label="Sessions" value={String(stats.games.length)} />
+            <StatTile label="Best (darts)" value={int(stats.best)} best={stats.best != null} />
+            <StatTile label="Sessions" value={stats.games.length} />
           </div>
-          <p className="stats__note">Hit rate by dart of the turn</p>
+          <SectionHeading>Hit rate by dart of the turn</SectionHeading>
           <div className="stats__tiles stats__tiles--3">
             {(['1st', '2nd', '3rd'] as const).map((n, i) => (
-              <Tile key={n} label={`${n} dart`} value={hitPct(stats.hitRateByDart[i])} />
+              <StatTile key={n} label={`${n} dart`} value={hitPct(stats.hitRateByDart[i])} />
             ))}
           </div>
           {done.length > 0 && (
@@ -128,6 +126,7 @@ function AtcSection({ stats }: { stats: PlayerStats['atc'] }) {
 export default function Stats({ navigate }: { navigate: Navigate }) {
   const [players, setPlayers] = useState<Player[]>(cachedPlayers)
   const [playerId, setPlayerId] = useState<string | null>(null)
+  const [game, setGame] = useState<'x01' | 'atc'>('x01')
   const [stats, setStats] = useState<PlayerStats | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -162,20 +161,14 @@ export default function Stats({ navigate }: { navigate: Navigate }) {
   }, [playerId, navigate])
 
   return (
-    <main className="screen">
-      <header className="topbar">
-        <button className="btn btn--ghost" onClick={() => navigate({ name: 'home' })}>Back</button>
-        <h1>Stats</h1>
-      </header>
-      <PlayerSelect players={players} value={playerId} onChange={setPlayerId} />
-      {error && <p className="stats__note">{error}</p>}
-      {!error && playerId && !stats && <p className="stats__note">Loading…</p>}
-      {stats && (
-        <>
-          <X01Section stats={stats.x01} />
-          <AtcSection stats={stats.atc} />
-        </>
-      )}
-    </main>
+    <AppScreen top={<TopBar title="Stats" />} nav={<BottomNav active="stats" navigate={navigate} />}>
+      <div className="stats__body">
+        <PlayerSelect players={players} value={playerId} onChange={setPlayerId} />
+        <Segmented label="Game" options={GAME_FILTERS} value={game} onChange={setGame} />
+        {error && <EmptyNote>{error}</EmptyNote>}
+        {!error && playerId && !stats && <EmptyNote loading>Loading…</EmptyNote>}
+        {stats && (game === 'x01' ? <X01Section stats={stats.x01} /> : <AtcSection stats={stats.atc} />)}
+      </div>
+    </AppScreen>
   )
 }
