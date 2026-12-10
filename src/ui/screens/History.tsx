@@ -49,6 +49,7 @@ export default function History({ navigate }: { navigate: Navigate }) {
     try {
       await api.deleteGame(g.id)
       setGames((cur) => cur && cur.filter((x) => x.id !== g.id))
+      setError(null)
     } catch (e) {
       fail(e, 'Could not delete game')
     }

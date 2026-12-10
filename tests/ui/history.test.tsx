@@ -67,6 +67,22 @@ describe('History', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })
 
+  it('a failed delete shows a message and keeps the row; a later success clears it', async () => {
+    vi.mocked(api.deleteGame).mockRejectedValueOnce(new Error('boom'))
+    render(<History navigate={vi.fn()} />)
+    await screen.findByText('abandoned')
+    const del = async () => {
+      fireEvent.click(screen.getAllByRole('button', { name: 'Delete game' })[0])
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }))
+    }
+    await del()
+    await screen.findByText('Could not delete game')
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+    await del()
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1))
+    expect(screen.queryByText('Could not delete game')).toBeNull()
+  })
+
   it('shows an empty note and the bottom nav', async () => {
     vi.mocked(api.games).mockResolvedValue([])
     render(<History navigate={vi.fn()} />)
