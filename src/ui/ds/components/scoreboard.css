@@ -5,11 +5,14 @@
 .scoreboard__card {
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
   padding: var(--space-group); background: var(--sc); border: 2px solid transparent; border-radius: var(--r-m);
+  min-height: var(--tap); color: inherit; font: inherit; cursor: pointer;
 }
 .scoreboard__card[aria-current='true'] { background: var(--current); border-color: var(--primary); color: var(--on-pc); }
 .scoreboard__card.is-bust, .scoreboard__mini.is-bust { border-color: var(--bust); animation: scoreboard-flash var(--dur-emph) 2; }
 .scoreboard__name { color: var(--on-var); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scoreboard__card[aria-current='true'] .scoreboard__name { color: var(--on-pc); }
+.scoreboard__avg { font-size: var(--fs-caption); color: var(--on-var); font-variant-numeric: tabular-nums; }
+.scoreboard__card[aria-current='true'] .scoreboard__avg { color: var(--on-pc); }
 .scoreboard__legs { font-size: var(--fs-small); color: var(--sisal); }
 .scoreboard__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); min-height: 2em; }
 
@@ -18,7 +21,7 @@
 .scoreboard__mini {
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
   padding: var(--space-tight) var(--sp-1); background: var(--sc); border: 2px solid transparent; border-radius: var(--r-m);
-  font-size: var(--fs-small);
+  font-size: var(--fs-small); min-height: var(--tap); color: inherit; font-family: inherit; cursor: pointer;
 }
 .scoreboard__mini-score { font-family: var(--font-num); font-size: var(--fs-heading); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 @keyframes scoreboard-flash { 50% { background: var(--bust); color: var(--on-error); } }
@@ -30,4 +33,9 @@
   .scoreboard__chips { min-height: 1.6em; }
   .scoreboard__mini { padding: var(--sp-1); gap: 0; }
   .scoreboard__mini-score { font-size: var(--fs-title); }
+}
+
+/* The average goes first, a little before the rows compact: it only shows when there is room. */
+@container game-main (max-height: 470px) {
+  .scoreboard__avg { display: none; }
 }

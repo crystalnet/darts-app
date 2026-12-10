@@ -89,6 +89,35 @@ describe('DataTable', () => {
   })
 })
 
+describe('DataTable onRowClick', () => {
+  const rows = [{ id: 'a', n: 'Anna', v: 3 }, { id: 'b', n: 'Bob', v: 5 }]
+  const columns = [{ key: 'n', label: 'Name' }, { key: 'v', label: 'Turns', align: 'end' as const }]
+
+  it('gives each row a real button (first cell) that calls onRowClick with the row', () => {
+    const onRowClick = vi.fn()
+    render(<DataTable columns={columns} rows={rows} rowKey={(r) => r.id} onRowClick={onRowClick} />)
+    const btn = screen.getByRole('button', { name: 'Bob' })
+    expect(btn.tagName).toBe('BUTTON')
+    expect(btn.getAttribute('type')).toBe('button')
+    fireEvent.click(btn)
+    expect(onRowClick).toHaveBeenCalledTimes(1)
+    expect(onRowClick).toHaveBeenCalledWith(rows[1])
+  })
+
+  it('tapping any other cell of the row also opens it, once', () => {
+    const onRowClick = vi.fn()
+    render(<DataTable columns={columns} rows={rows} rowKey={(r) => r.id} onRowClick={onRowClick} />)
+    fireEvent.click(screen.getByText('5'))
+    expect(onRowClick).toHaveBeenCalledTimes(1)
+    expect(onRowClick).toHaveBeenCalledWith(rows[1])
+  })
+
+  it('has no buttons without onRowClick', () => {
+    render(<DataTable columns={columns} rows={rows} rowKey={(r) => r.id} />)
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+})
+
 describe('DataTable squeeze', () => {
   it('rows tighten via a container query on the named game main container', () => {
     const data = readFileSync('src/ui/ds/components/data.css', 'utf8')

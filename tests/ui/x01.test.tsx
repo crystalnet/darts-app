@@ -388,7 +388,7 @@ describe('X01Game', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('shows the last visit total and double-in state', () => {
+  it('shows the double-in state and no per-turn total', () => {
     seed(301, ['p1', 'p2'], true);
     const cur = loadCurrent();
     if (cur?.type === 'x01') saveCurrent({ type: 'x01', game: { ...cur.game, settings: { ...cur.game.settings, doubleIn: true } } });
@@ -396,7 +396,7 @@ describe('X01Game', () => {
     expect(screen.getByText('DI')).toBeTruthy();
     expect(screen.getByText('Needs double in')).toBeTruthy();
     key('Double'); key('20'); key('Triple'); key('20'); key('Miss');
-    expect(screen.getByText('Konsti: 100')).toBeTruthy();
+    expect(screen.queryByText('Konsti: 100')).toBeNull();
   });
 
   it('quit enqueues an abandoned game', () => {

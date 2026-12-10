@@ -9,25 +9,35 @@ interface Props {
   nameOf: (id: string) => string;
   /** player whose card flashes red (the one who just busted) */
   bustPlayerId: string | null;
+  /** 3-dart average per player this game; null = no dart yet. Hidden by a container query when space runs out. */
+  avg?: Record<string, number | null>;
+  /** tapping a player opens their details */
+  onSelect?: (id: string) => void;
 }
 
 /**
  * X01 players. Two players: two cards side by side. Three to six: the current
  * player in one big card, the others in a strip in turn order (first = next).
  */
-export function Scoreboard({ game, view, nameOf, bustPlayerId }: Props) {
+export function Scoreboard({ game, view, nameOf, bustPlayerId, avg, onSelect }: Props) {
   const ids = game.playerIds;
   const multiLeg = game.settings.legsToWin > 1;
   const legs = (id: string) => `Legs ${view.legsWon[id]}${multiLeg ? `/${game.settings.legsToWin}` : ''}`;
   const flash = (id: string) => (id === bustPlayerId ? ' is-bust' : '');
+  const avgLine = (id: string) =>
+    avg && <span className="scoreboard__avg">Avg {avg[id] == null ? '–' : avg[id]!.toFixed(1)}</span>;
+  const label = (id: string) => `${nameOf(id)} ${view.remaining[id]}`;
 
   const card = (id: string) => {
     const current = id === view.currentPlayerId && !view.finished;
     // with double in, a player is in once their remaining dropped below the start
     const needsIn = current && game.settings.doubleIn && view.remaining[id] === game.settings.start;
     return (
-      <div
+      <button
+        type="button"
         key={id}
+        aria-label={label(id)}
+        onClick={() => onSelect?.(id)}
         className={`scoreboard__card${current ? ' is-current is-current-card' : ''}${flash(id)}`}
         aria-current={current ? 'true' : undefined}
       >
@@ -35,13 +45,14 @@ export function Scoreboard({ game, view, nameOf, bustPlayerId }: Props) {
         <span data-testid={`remaining-${id}`}>
           <BigNumber value={view.remaining[id]} size="huge" />
         </span>
+        {avgLine(id)}
         {multiLeg && <span className="scoreboard__legs">{legs(id)}</span>}
         {needsIn && <span className="scoreboard__legs">Needs double in</span>}
         {/* fixed-height slot so the card does not jump when the first dart lands */}
         <span className="scoreboard__chips">
           {current && view.turnDarts.map((d, i) => <DartChip key={i} dart={d} />)}
         </span>
-      </div>
+      </button>
     );
   };
 
@@ -55,14 +66,22 @@ export function Scoreboard({ game, view, nameOf, bustPlayerId }: Props) {
       {card(view.currentPlayerId)}
       <div className="scoreboard__strip">
         {others.map((id, i) => (
-          <div key={id} data-player={id} className={`scoreboard__mini${flash(id)}`}>
+          <button
+            type="button"
+            key={id}
+            data-player={id}
+            aria-label={label(id)}
+            onClick={() => onSelect?.(id)}
+            className={`scoreboard__mini${flash(id)}`}
+          >
             {i === 0 && <Badge tone="primary">next</Badge>}
             <span className="scoreboard__name">{nameOf(id)}</span>
             <span className="scoreboard__mini-score" data-testid={`remaining-${id}`}>
               {view.remaining[id]}
             </span>
+            {avgLine(id)}
             {multiLeg && <span className="scoreboard__legs">{legs(id)}</span>}
-          </div>
+          </button>
         ))}
       </div>
     </div>

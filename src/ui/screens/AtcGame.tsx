@@ -17,6 +17,7 @@ import { GameLayout } from '../ds/templates/GameLayout';
 import type { Navigate } from '../nav';
 import { cachedPlayers } from '../playersCache';
 import { rematch, resultHeadline, saveFinished } from '../result';
+import { AtcPlayerSheet } from './PlayerSheets';
 
 const targetLabel = (t: number | null) => (t === null ? '✓' : t === 25 ? 'Bull' : String(t));
 
@@ -32,6 +33,7 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
   const [hitFlash, setHitFlash] = useState(false);
   const [warn, setWarn] = useState(false);
   const [passTo, setPassTo] = useState<string | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null); // player whose detail sheet is open
   const leaving = useRef(false); // guards leaving the result against double taps / StrictMode
   const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const names = useRef(new Map(cachedPlayers().map((p) => [p.id, p.name])));
@@ -49,6 +51,7 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
   if (!game || !view) return null;
 
   const apply = (next: AtcGameT, hit?: boolean) => {
+    if (detailId) return; // the sheet is read-only: no input behind it
     const after = deriveAtc(next);
     saveCurrent({ type: 'atc', game: next });
     setGame(next);
@@ -114,6 +117,10 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
   const dartsCol: Column<Row> = { key: 'darts', label: 'Darts', align: 'end' };
   const turnsCol: Column<Row> = { key: 'turns', label: 'Turns', align: 'end' };
 
+  const sheet = detailId && (
+    <AtcPlayerSheet game={game} id={detailId} name={nameOf(detailId)} onClose={() => setDetailId(null)} />
+  );
+
   if (view.finished) {
     return (
       <AppScreen top={<TopBar title="Around the Clock" onBack={() => leaveFinished(home)} />}>
@@ -126,12 +133,14 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
               rows={rows(view, true)}
               highlightRow={(r) => view.winnerIds.includes(r.id)}
               rowKey={(r) => r.id}
+              onRowClick={(r) => setDetailId(r.id)}
             />
           }
           onPlayAgain={playAgain}
           onHome={() => leaveFinished(home)}
           onUndo={() => apply(undoAtc(game))}
         />
+        {sheet}
       </AppScreen>
     );
   }
@@ -174,7 +183,10 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
             rows={rows(view, false)}
             rowKey={(r) => r.id}
             highlightRow={(r) => r.id === cur}
+            onRowClick={(r) => setDetailId(r.id)}
+            compact
           />
+          {sheet}
         </div>
       }
     />
