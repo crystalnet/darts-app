@@ -55,3 +55,9 @@
 .hitmiss__btn--hit { background: var(--hit); }
 .hitmiss__btn--miss { background: var(--miss); }
 .hitmiss__btn:disabled { opacity: 0.38; cursor: default; }
+
+/* Inside a game screen: rows tighten only when main runs out of height (the board shrinks first). */
+@container game-main (max-height: 480px) {
+  .datatable { font-size: var(--fs-small); }
+  .datatable__cell { padding: var(--sp-1) var(--sp-2); }
+}
