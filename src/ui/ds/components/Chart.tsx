@@ -39,7 +39,9 @@ export function Chart({ kind, labels, data, color, label }: Props) {
     plugins: { legend: { display: false } },
     scales: {
       x: { ticks: { color: MUTED }, grid: { display: false } },
-      y: { ticks: { color: MUTED }, grid: { color: GRID }, beginAtZero: true },
+      y: { ticks: { color: MUTED }, grid: { color: GRID }, // Bars always start at 0. A line keeps its natural range (a 35-45 average would flatten at 0),
+        // except when every value is 0: Chart.js then draws the axis from -1 to 1.
+        beginAtZero: kind === 'bar' || data.every((v) => v === 0) },
     },
   }
   return (
