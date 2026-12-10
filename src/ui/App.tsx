@@ -10,6 +10,8 @@ import X01Game from './screens/X01Game';
 import AtcSetup from './screens/AtcSetup';
 import AtcGame from './screens/AtcGame';
 import ComingSoon from './screens/ComingSoon';
+import HalveItSetup from './screens/HalveItSetup';
+import HalveItGame from './screens/HalveItGame';
 import Stats from './screens/Stats';
 import History from './screens/History';
 
@@ -69,8 +71,9 @@ export function App() {
     case 'shanghai-game':
       return <ComingSoon gameKey="shanghai" navigate={navigate} />;
     case 'halveit-setup':
+      return <HalveItSetup navigate={navigate} />;
     case 'halveit-game':
-      return <ComingSoon gameKey="halveit" navigate={navigate} />;
+      return <HalveItGame navigate={navigate} />;
     case 'stats':
       return <Stats navigate={navigate} />;
     case 'history':

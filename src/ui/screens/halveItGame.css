@@ -1,0 +1,52 @@
+/* Halve-It game screen. Tokens only. The board shrinks first when space runs out and hides below 120px;
+   the player strip keeps its tap-sized items. */
+.halveit-game {
+  container-type: size;
+  container-name: halveitgame;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-tight);
+}
+.halveit-game__board {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  container: hboard / size;
+}
+@container hboard (max-height: 119px) {
+  .halveit-game__board > svg {
+    display: none;
+  }
+}
+.halveit-game__board > svg {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1;
+}
+.halveit-game__who {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-tight);
+}
+.halveit-game__name {
+  font-size: var(--fs-title);
+  font-weight: 700;
+}
+.halveit-game__strip {
+  flex: none;
+}
+/* short main area (many players on a small phone): name, target and dots share one row, board capped */
+@container halveitgame (max-height: 520px) {
+  .halveit-game__board {
+    max-height: 30cqh;
+  }
+  .halveit-game__who {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--space-group);
+  }
+}

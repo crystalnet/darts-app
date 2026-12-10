@@ -41,3 +41,34 @@ export function atcRulesText(s: AtcSettings): string {
     'The game ends when everyone has had as many turns as the first to finish; the fewest darts wins.',
   ].join(' ');
 }
+
+import type { HalveItSettings, HalveItTarget } from './halveIt';
+
+/** Halve-It title: carries the round number. */
+export function halveItTitle(round: number): string {
+  return `Halve-It · Round ${round}`;
+}
+
+const shortTarget = (t: HalveItTarget): string =>
+  t.kind === 'number' ? String(t.n) : t.kind === 'double' ? 'D' : t.kind === 'triple' ? 'T' : 'Bull';
+
+const spokenTarget = (t: HalveItTarget): string =>
+  t.kind === 'number' ? String(t.n) : t.kind === 'bull' ? 'the bull' : `any ${t.kind}`;
+
+/** Title line 2: the targets in order, e.g. `20, 16, D, 14, 18, T, 17, Bull`. */
+export function halveItRulesSummary(s: HalveItSettings): string {
+  return s.targets.map(shortTarget).join(', ');
+}
+
+const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+
+export function halveItRulesText(s: HalveItSettings): string {
+  const n = s.targets.length;
+  return [
+    `${WORDS[n] ?? n} rounds, one target each: ${s.targets.map(spokenTarget).join(', ')}.`,
+    'Each turn throw 3 darts at the round target.',
+    'Darts on the target add their score to your total.',
+    'If none of your 3 darts hit it, your total is halved, rounded down.',
+    'After the last round the highest total wins.',
+  ].join(' ');
+}

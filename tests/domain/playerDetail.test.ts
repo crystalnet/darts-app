@@ -99,3 +99,39 @@ describe('atcPlayerDetail', () => {
     expect(d).toMatchObject({ target: 1, dartsThrown: 0, hits: 0, hitRate: null, perTarget: [] });
   });
 });
+
+import { addHalveItDart, type HalveItGame } from '../../src/domain/halveIt';
+import { halveItPlayerDetail } from '../../src/domain/playerDetail';
+
+describe('halveItPlayerDetail', () => {
+  const g0: HalveItGame = {
+    id: 'g',
+    settings: { targets: [{ kind: 'number', n: 20 }, { kind: 'number', n: 16 }, { kind: 'double' }] },
+    playerIds: ['a', 'b'],
+    throws: [],
+    startedAt: '2026-01-01T00:00:00Z',
+  };
+  const MISS: Dart = { segment: 0, multiplier: 0 };
+  const feed = (g: HalveItGame, ...ds: Dart[]) => ds.reduce(addHalveItDart, g);
+
+  it('lists completed turns with points, halved rounds and the running total', () => {
+    // round 1: a scores 20+T20=80, b misses (0 halved = 0); round 2: a misses all (80 -> 40), b hits 16
+    const g = feed(g0, S(20), T(20), MISS, MISS, MISS, MISS, MISS, MISS, MISS, S(16), MISS, MISS);
+    const a = halveItPlayerDetail(g, 'a');
+    expect(a.total).toBe(40);
+    expect(a.halvedCount).toBe(1);
+    expect(a.turns.map((t) => [t.round, t.label, t.points, t.halved, t.total])).toEqual([
+      [1, '20', 80, false, 80],
+      [2, '16', 0, true, 40],
+    ]);
+    expect(a.turns[0].darts).toEqual([S(20), T(20), MISS]);
+    const b = halveItPlayerDetail(g, 'b');
+    expect(b.total).toBe(16);
+    expect(b.turns.map((t) => t.halved)).toEqual([true, false]);
+  });
+
+  it('ignores a turn in progress and handles no darts', () => {
+    expect(halveItPlayerDetail(feed(g0, S(20)), 'a').turns).toEqual([]);
+    expect(halveItPlayerDetail(g0, 'b')).toMatchObject({ total: 0, halvedCount: 0, turns: [] });
+  });
+});
