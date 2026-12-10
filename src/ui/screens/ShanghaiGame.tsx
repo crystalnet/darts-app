@@ -77,9 +77,14 @@ export default function ShanghaiGame({ navigate }: { navigate: Navigate }) {
     leaveFinished(() => {
       const next = rematch({ type: 'shanghai', game });
       saveCurrent(next);
+      leaving.current = false; // the rematch is a new game with its own result
+      if (loadCurrent()?.game.id !== next.game.id) {
+        // storage refused the rematch: stay on the saved result instead of playing an unsaved game
+        setWarn(true);
+        return;
+      }
       if (next.type === 'shanghai') setGame(next.game);
       setPassTo(null);
-      leaving.current = false; // the rematch is a new game with its own result
     });
 
   const quit = () => {

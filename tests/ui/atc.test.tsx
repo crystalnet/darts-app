@@ -13,6 +13,12 @@ vi.mock('../../src/storage/outbox', async (orig) => {
   return { ...m, enqueue: vi.fn(m.enqueue) };
 });
 
+// real storage, wrapped in a spy so a test can make the rematch save fail
+vi.mock('../../src/storage/localGame', async (orig) => {
+  const m = await orig<typeof import('../../src/storage/localGame')>();
+  return { ...m, saveCurrent: vi.fn(m.saveCurrent) };
+});
+
 import { api, AuthError } from '../../src/api/client';
 import AtcSetup from '../../src/ui/screens/AtcSetup';
 import AtcGame from '../../src/ui/screens/AtcGame';
@@ -378,5 +384,15 @@ describe('AtcGame', () => {
     expect(enqueue).not.toHaveBeenCalled();
     expect(loadCurrent()).toBeNull();
     expect(navigate).toHaveBeenCalledWith(home);
+  });
+
+  it('Play again stays on the saved result with a warning when the rematch cannot be stored', () => {
+    seed(playOut(mk(['a', 'b'])));
+    render(<AtcGame navigate={vi.fn()} />);
+    vi.mocked(saveCurrent).mockImplementation(() => undefined as never); // storage refuses
+    click('Play again');
+    expect(screen.getByText('Could not save game on this device')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play again' })).toBeTruthy(); // still on the result
+    expect(loadCurrent()).toBeNull();
   });
 });

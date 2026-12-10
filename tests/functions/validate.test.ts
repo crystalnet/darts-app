@@ -72,4 +72,12 @@ describe('parseGamePayload', () => {
     ]
     expect(parseGamePayload(x01({ darts: rows }))).not.toBeNull()
   })
+  it('bounds leg and turn to 1..1000 and the dart count to 5000', () => {
+    expect(parseGamePayload(x01({ darts: [dart({ leg: 1000, turn: 1000 })] }))).not.toBeNull()
+    expect(parseGamePayload(x01({ darts: [dart({ leg: 1001 })] }))).toBeNull()
+    expect(parseGamePayload(x01({ darts: [dart({ turn: 1001 })] }))).toBeNull()
+    expect(parseGamePayload(x01({ darts: [dart({ leg: 1e9 })] }))).toBeNull()
+    expect(parseGamePayload(x01({ darts: Array.from({ length: 5000 }, () => dart()) }))).not.toBeNull()
+    expect(parseGamePayload(x01({ darts: Array.from({ length: 5001 }, () => dart()) }))).toBeNull()
+  })
 })

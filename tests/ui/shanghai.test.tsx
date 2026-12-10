@@ -13,6 +13,12 @@ vi.mock('../../src/storage/outbox', async (orig) => {
   return { ...m, enqueue: vi.fn(m.enqueue) };
 });
 
+// real storage, wrapped in a spy so a test can make the rematch save fail
+vi.mock('../../src/storage/localGame', async (orig) => {
+  const m = await orig<typeof import('../../src/storage/localGame')>();
+  return { ...m, saveCurrent: vi.fn(m.saveCurrent) };
+});
+
 import { api } from '../../src/api/client';
 import ShanghaiSetup from '../../src/ui/screens/ShanghaiSetup';
 import ShanghaiGame from '../../src/ui/screens/ShanghaiGame';
@@ -127,5 +133,17 @@ describe('ShanghaiGame', () => {
     click('Home');
     expect(navigate).toHaveBeenCalledWith({ name: 'home' });
     expect(vi.mocked(enqueue).mock.calls[0][0]).toMatchObject({ type: 'shanghai', status: 'finished' });
+  });
+
+  it('Play again stays on the saved result with a warning when the rematch cannot be stored', () => {
+    let g = mk(['a']);
+    for (const m of [1, 2, 3] as const) g = addShanghaiDart(g, m);
+    seed(g);
+    render(<ShanghaiGame navigate={vi.fn()} />);
+    vi.mocked(saveCurrent).mockImplementation(() => undefined as never); // storage refuses
+    click('Play again');
+    expect(screen.getByText('Could not save game on this device')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play again' })).toBeTruthy(); // still on the result
+    expect(loadCurrent()).toBeNull();
   });
 });
