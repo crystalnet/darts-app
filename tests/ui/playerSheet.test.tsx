@@ -144,7 +144,8 @@ describe('X01 header and status row', () => {
     saveCurrent({ type: 'x01', game: { ...g, settings: { ...g.settings, doubleIn: true } } });
     const { container } = render(<X01Game navigate={vi.fn()} />);
     const bar = container.querySelector('.game__bar')!;
-    expect(bar.querySelector('h1')!.textContent).toBe('301 · Double in · Double out · Leg 1');
+    expect(bar.querySelector('h1')!.textContent).toBe('301');
+    expect(bar.querySelector('.ds-topbar__subtitle')!.textContent).toBe('Double in · Double out');
     expect(within(bar as HTMLElement).queryByText('DI')).toBeNull();
     expect(container.querySelector('.game__status')).toBeNull();
   });
@@ -196,7 +197,8 @@ describe('ATC player detail sheet', () => {
   it('shows the rules summary in the title; How to play blocks input while open', () => {
     saveCurrent({ type: 'atc', game: mk(['p1']) });
     const { container } = render(<AtcGame navigate={vi.fn()} />);
-    expect(container.querySelector('.game__bar h1')!.textContent).toBe('Around the Clock · 1 to 20');
+    expect(container.querySelector('.game__bar h1')!.textContent).toBe('Around the Clock');
+    expect(container.querySelector('.game__bar .ds-topbar__subtitle')!.textContent).toBe('1 to 20');
     key('How to play');
     const d = screen.getByRole('dialog', { name: 'How to play' });
     expect(d.textContent).toContain('Hit the numbers 1 to 20 in order.');

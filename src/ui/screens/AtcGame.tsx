@@ -160,7 +160,8 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
 
   return (
     <GameLayout
-      title={atcRulesSummary(game.settings)}
+      title="Around the Clock"
+      subtitle={atcRulesSummary(game.settings)}
       onInfo={() => setRulesOpen(true)}
       onBack={home}
       onQuit={quit}

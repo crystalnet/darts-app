@@ -6,6 +6,8 @@ import '../components/layouts.css'
 
 type Props = {
   title: string
+  /** rules line under the title */
+  subtitle?: string
   /** shows the How to play button; the game renders the RulesSheet */
   onInfo?: () => void
   onBack: () => void
@@ -18,13 +20,14 @@ type Props = {
 }
 
 /** Game frame: no scrolling. Back top left, Quit (red, confirmed) top right, Undo directly below the input. */
-export function GameLayout({ title, onInfo, onBack, onQuit, status, main, input, onUndo, canUndo }: Props) {
+export function GameLayout({ title, subtitle, onInfo, onBack, onQuit, status, main, input, onUndo, canUndo }: Props) {
   const [confirming, setConfirming] = useState(false)
   return (
     <div className="game">
       <div className="game__bar">
         <TopBar
           title={title}
+          subtitle={subtitle}
           onBack={onBack}
           onInfo={onInfo}
           action={

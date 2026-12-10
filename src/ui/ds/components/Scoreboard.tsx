@@ -71,6 +71,7 @@ export function Scoreboard({ game, view, nameOf, bustPlayerId, avg, onSelect }: 
           name: nameOf(id),
           value: view.remaining[id],
           sub: avg ? `Avg ${avg[id] == null ? '–' : avg[id]!.toFixed(1)}` : undefined,
+          label: avg && avg[id] != null ? `${nameOf(id)} ${view.remaining[id]}, average ${avg[id]!.toFixed(1)}` : undefined,
           next: i === 0,
           flash: id === bustPlayerId,
         }))}

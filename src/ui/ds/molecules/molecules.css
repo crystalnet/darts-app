@@ -6,7 +6,11 @@
   min-height: var(--tap);
 }
 .ds-topbar--large { padding-top: var(--space-section); margin-bottom: var(--space-section); }
-.ds-topbar--large .ds-topbar__title { font-size: var(--fs-heading); font-weight: 700; }
+.ds-topbar--large /* two-line title: game on top, rules muted below; fits the 56px bar */
+.ds-topbar__titles { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.ds-topbar__titles .ds-topbar__title { flex: none; line-height: 1.2; }
+.ds-topbar__subtitle { margin: 0; font-size: var(--fs-small); line-height: 1.2; color: var(--on-var); }
+.ds-topbar__title { font-size: var(--fs-heading); font-weight: 700; }
 .ds-topbar__side {
   min-width: var(--tap);
   display: flex;

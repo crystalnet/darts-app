@@ -20,22 +20,26 @@ describe('RulesSheet', () => {
 })
 
 describe('GameLayout info button', () => {
-  const props = { title: '301 · Double out · Leg 1', onBack() {}, onQuit() {}, main: <p>m</p>, input: <p>i</p>, onUndo() {}, canUndo: false }
+  const props = { title: '301', subtitle: 'Double out', onBack() {}, onQuit() {}, main: <p>m</p>, input: <p>i</p>, onUndo() {}, canUndo: false }
   it('shows a How to play button right of the title only with onInfo', () => {
     const onInfo = vi.fn()
     const { container, rerender } = render(<GameLayout {...props} onInfo={onInfo} />)
     const btn = screen.getByRole('button', { name: 'How to play' })
     fireEvent.click(btn)
     expect(onInfo).toHaveBeenCalled()
-    const title = container.querySelector('.ds-topbar__title')!
-    expect(title.nextElementSibling!.contains(btn)).toBe(true)
+    const titles = container.querySelector('.ds-topbar__titles')!
+    expect(titles.querySelector('.ds-topbar__title')!.textContent).toBe('301')
+    expect(titles.querySelector('.ds-topbar__subtitle')!.textContent).toBe('Double out')
+    expect(titles.nextElementSibling!.contains(btn)).toBe(true)
     rerender(<GameLayout {...props} />)
     expect(screen.queryByRole('button', { name: 'How to play' })).toBeNull()
   })
 
   it('the title truncates on one line and the info button is at least --tap', () => {
     const css = readFileSync(join(__dirname, '../../../src/ui/ds/components/layouts.css'), 'utf8')
-    expect(css).toMatch(/\.game__bar \.ds-topbar__title\s*\{[^}]*text-overflow:\s*ellipsis/)
-    expect(css).toMatch(/\.game__bar \.ds-topbar__title\s*\{[^}]*white-space:\s*nowrap/)
+    for (const sel of ['title', 'subtitle']) {
+      expect(css).toMatch(new RegExp(`\\.game__bar \\.ds-topbar__${sel}[^{]*\\{[^}]*text-overflow:\\s*ellipsis`))
+    }
+    expect(css).toMatch(/\.game__bar \.ds-topbar__title[^{]*\{[^}]*white-space:\s*nowrap/)
   })
 })

@@ -393,7 +393,7 @@ describe('X01Game', () => {
     const cur = loadCurrent();
     if (cur?.type === 'x01') saveCurrent({ type: 'x01', game: { ...cur.game, settings: { ...cur.game.settings, doubleIn: true } } });
     render(<X01Game navigate={vi.fn()} />);
-    expect(document.querySelector('.game__bar h1')!.textContent).toContain('Double in');
+    expect(document.querySelector('.game__bar .ds-topbar__subtitle')!.textContent).toBe('Double in · Double out');
     expect(screen.getByText('Needs double in')).toBeTruthy();
     key('Double'); key('20'); key('Triple'); key('20'); key('Miss');
     expect(screen.queryByText('Konsti: 100')).toBeNull();

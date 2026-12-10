@@ -23,6 +23,13 @@ describe('PlayerStrip', () => {
     expect(document.querySelectorAll('.pstrip__item')[1].getAttribute('data-player')).toBe('b')
   })
 
+  it('accessible name defaults to name + value, or takes label', () => {
+    render(<PlayerStrip items={[{ id: 'a', name: 'Ben', value: 275, label: 'Ben 275, average 26.0' }, { id: 'b', name: 'Eva', value: 3 }]} onSelect={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Ben 275, average 26.0' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Eva 3' })).toBeTruthy()
+    expect(document.querySelector('[data-testid]')).toBeNull()
+  })
+
   it('marks current, flash, and shows the sentence-case Next badge only on the next item', () => {
     render(<PlayerStrip items={items} onSelect={() => {}} />)
     expect(screen.getByRole('button', { name: 'Konsti 301' }).getAttribute('aria-current')).toBe('true')

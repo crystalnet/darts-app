@@ -18,7 +18,7 @@ import { ResultPanel } from '../ds/components/ResultPanel';
 import { Scoreboard } from '../ds/components/Scoreboard';
 import { AppScreen } from '../ds/templates/AppScreen';
 import { RulesSheet } from '../ds/components/RulesSheet';
-import { x01RulesSummary, x01RulesText } from '../../domain/rules';
+import { x01RulesSummary, x01RulesText, x01Title } from '../../domain/rules';
 import { GameLayout } from '../ds/templates/GameLayout';
 import { X01PlayerSheet } from './PlayerSheets';
 
@@ -139,7 +139,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
       <AppScreen
         top={
           <>
-            <TopBar title={`${game.settings.start} · Leg ${view.leg}`} onBack={goHome} />
+            <TopBar title={x01Title(game.settings, view.leg)} onBack={goHome} />
             {saveFailed && <Banner tone="bust">Could not save game on this device</Banner>}
           </>
         }
@@ -178,7 +178,8 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
 
   return (
     <GameLayout
-      title={`${x01RulesSummary(game.settings)} · Leg ${view.leg}`}
+      title={x01Title(game.settings, view.leg)}
+      subtitle={x01RulesSummary(game.settings)}
       onInfo={() => setRulesOpen(true)}
       onBack={() => navigate({ name: 'home' })}
       onQuit={quit}

@@ -13,6 +13,11 @@
   display: flex;
   justify-content: center;
 }
+/* the board sizes by the space left; where that is under 120px (5-6 players) it is hidden, target and table stay */
+.atc-game__board { container: board / size; }
+@container board (max-height: 119px) {
+  .atc-game__board > svg { display: none; }
+}
 .atc-game__board > svg {
   height: 100%;
   width: auto;

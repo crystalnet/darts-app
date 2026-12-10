@@ -8,6 +8,8 @@ export type StripItem = {
   value: string | number
   /** second line under the value, e.g. "Avg 26.0" */
   sub?: string
+  /** accessible name; defaults to name + value */
+  label?: string
   current?: boolean
   /** gets the "Next" badge */
   next?: boolean
@@ -30,12 +32,12 @@ export function PlayerStrip({ items, onSelect }: { items: StripItem[]; onSelect:
           key={it.id}
           data-player={it.id}
           className={`pstrip__item${it.flash ? ' is-bust' : ''}`}
-          aria-label={`${it.name} ${it.value}`}
+          aria-label={it.label ?? `${it.name} ${it.value}`}
           aria-current={it.current ? 'true' : undefined}
           onClick={() => onSelect(it.id)}
         >
           <span className="pstrip__name">{it.name}</span>
-          <span className="pstrip__value" data-testid={`remaining-${it.id}`}>{it.value}</span>
+          <span className="pstrip__value">{it.value}</span>
           {hasSub && <span className="pstrip__sub">{it.sub}</span>}
           <span className="pstrip__badge">{it.next && <Badge tone="primary">Next</Badge>}</span>
         </button>

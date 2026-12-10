@@ -5,16 +5,15 @@ import type { AtcSettings, X01Settings } from './types';
  * "How to play" sheet (text). Pure functions; a new game type adds its own pair.
  */
 
-/** Short one-line summary for the title, e.g. `501 · Double in · Double out · Best of 3`. */
+/** Line 1 of the game title: `301`, with `· Leg 2 of 3` (best-of count) only when several legs are played. */
+export function x01Title(s: X01Settings, leg: number): string {
+  return s.legsToWin > 1 ? `${s.start} · Leg ${leg} of ${s.legsToWin * 2 - 1}` : String(s.start);
+}
+
+/** Line 2 of the game title: how the game is finished, e.g. `Double in · Double out` or `Straight out`. */
 export function x01RulesSummary(s: X01Settings): string {
-  return [
-    String(s.start),
-    s.doubleIn && 'Double in',
-    s.doubleOut && 'Double out',
-    s.legsToWin > 1 && `Best of ${s.legsToWin * 2 - 1}`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const parts = [s.doubleIn && 'Double in', s.doubleOut && 'Double out'].filter(Boolean);
+  return parts.length ? parts.join(' · ') : 'Straight out';
 }
 
 export function x01RulesText(s: X01Settings): string {
@@ -25,14 +24,14 @@ export function x01RulesText(s: X01Settings): string {
     s.doubleOut
       ? 'Finish exactly on 0 with a double. Going below 0, to 1, or to 0 without a double is a bust: the turn scores nothing.'
       : 'Finish exactly on 0. Going below 0 is a bust: the turn scores nothing.',
-    s.legsToWin > 1 ? `First to win ${s.legsToWin} legs wins.` : 'The first to finish wins.',
+    s.legsToWin > 1 ? `The first to win ${s.legsToWin} legs wins.` : 'The first to finish wins.',
   ]
     .filter(Boolean)
     .join(' ');
 }
 
 export function atcRulesSummary(s: AtcSettings): string {
-  return `Around the Clock · 1 to 20${s.bullFinish ? ', bull' : ''}`;
+  return `1 to 20${s.bullFinish ? ', bull' : ''}`;
 }
 
 export function atcRulesText(s: AtcSettings): string {
