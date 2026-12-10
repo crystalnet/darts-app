@@ -48,4 +48,27 @@ describe('atc rules', () => {
     expect(atcRulesSummary({ bullFinish: true })).toBe('1 to 20, bull')
     expect(atcRulesText({ bullFinish: true })).toContain('Hit the numbers 1 to 20 in order, then the bull.')
   })
+  it('doubles', () => {
+    expect(atcRulesSummary({ bullFinish: false, ring: 'double' })).toBe('1 to 20 · Doubles')
+    expect(atcRulesSummary({ bullFinish: true, ring: 'double' })).toBe('1 to 20, bull · Doubles')
+    expect(atcRulesText({ bullFinish: false, ring: 'double' })).toBe(
+      'Hit the numbers 1 to 20 in order. Each turn throw 3 darts at your current number; only a hit in the double ring moves you on. The game ends when everyone has had as many turns as the first to finish; the fewest darts wins.',
+    )
+    expect(atcRulesText({ bullFinish: true, ring: 'double' })).toBe(
+      'Hit the numbers 1 to 20 in order, then the bull. Each turn throw 3 darts at your current number; only a hit in the double ring moves you on. The bull needs the inner bull (the double bull). The game ends when everyone has had as many turns as the first to finish; the fewest darts wins.',
+    )
+  })
+  it('triples', () => {
+    expect(atcRulesSummary({ bullFinish: false, ring: 'triple' })).toBe('1 to 20 · Triples')
+    expect(atcRulesSummary({ bullFinish: true, ring: 'triple' })).toBe('1 to 20, bull · Triples')
+    expect(atcRulesText({ bullFinish: false, ring: 'triple' })).toBe(
+      'Hit the numbers 1 to 20 in order. Each turn throw 3 darts at your current number; only a hit in the triple ring moves you on. The game ends when everyone has had as many turns as the first to finish; the fewest darts wins.',
+    )
+    expect(atcRulesText({ bullFinish: true, ring: 'triple' })).toBe(
+      'Hit the numbers 1 to 20 in order, then the bull. Each turn throw 3 darts at your current number; only a hit in the triple ring moves you on. The bull has no triple, so any bull hit, single or double, counts. The game ends when everyone has had as many turns as the first to finish; the fewest darts wins.',
+    )
+  })
+  it('ring any is the same as no ring', () => {
+    expect(atcRulesSummary({ bullFinish: false, ring: 'any' })).toBe('1 to 20')
+  })
 })

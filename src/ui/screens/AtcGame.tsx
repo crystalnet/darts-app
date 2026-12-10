@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import './atcGame.css';
 import { api } from '../../api/client';
 import { addAtcDart, deriveAtc, undoAtc } from '../../domain/atc';
-import { atcToPayload } from '../../domain/game';
+import { atcRing, atcToPayload } from '../../domain/game';
 import type { AtcGame as AtcGameT, AtcView } from '../../domain/types';
 import { clearCurrent, loadCurrent, saveCurrent } from '../../storage/localGame';
 import { enqueue, flush } from '../../storage/outbox';
 import { BigNumber, DartDots } from '../ds/atoms';
 import { DataTable, type Column } from '../ds/components/DataTable';
-import Dartboard from '../ds/components/dartboard/Dartboard';
+import Dartboard, { type Highlight } from '../ds/components/dartboard/Dartboard';
 import { HitMissPad } from '../ds/components/HitMissPad';
 import { RulesSheet } from '../ds/components/RulesSheet';
 import { atcRulesSummary, atcRulesText } from '../../domain/rules';
@@ -151,6 +151,16 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
   const cur = view.currentPlayerId;
   const target = view.target[cur];
   const multi = game.playerIds.length > 1;
+  const ring = atcRing(game.settings);
+  // Aim at the ring that counts. The bull has no triple: any bull counts in triple mode.
+  const aim: Highlight | null =
+    target === null
+      ? null
+      : ring === 'double'
+        ? { n: target, ring: 'D' }
+        : ring === 'triple' && target !== 25
+          ? { n: target, ring: 'T' }
+          : { n: target, ring: 'all' };
 
   const status = warn ? (
     <Banner tone="bust">Could not save game on this device</Banner>
@@ -174,7 +184,7 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
       main={
         <div className="atc-game">
           <div className="atc-game__board">
-            <Dartboard size={300} glow highlights={target === null ? [] : [{ n: target, ring: 'all' }]} />
+            <Dartboard size={300} glow highlights={aim ? [aim] : []} />
           </div>
           <div className="atc-game__who">
             <div className="atc-game__name">{nameOf(cur)}</div>

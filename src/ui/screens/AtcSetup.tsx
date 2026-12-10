@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { api } from '../../api/client';
-import type { AtcGame } from '../../domain/types';
+import type { AtcGame, AtcRing } from '../../domain/types';
 import { loadCurrent, saveCurrent } from '../../storage/localGame';
 import { flush } from '../../storage/outbox';
 import { recordGameStart } from '../../storage/recentPlayers';
 import { finishCurrent } from '../finishCurrent';
 import PlayerPicker, { initialSelection } from '../components/PlayerPicker';
-import { Banner, SettingRow } from '../ds/molecules';
+import { Banner, Field, Segmented, SettingRow } from '../ds/molecules';
 import { ConfirmSheet } from '../ds/components/ConfirmSheet';
 import { SetupLayout } from '../ds/templates/SetupLayout';
 import type { Navigate } from '../nav';
@@ -15,6 +15,7 @@ export default function AtcSetup({ navigate }: { navigate: Navigate }) {
   // selected player ids in tap order (= throw order)
   const [selected, setSelected] = useState<string[]>(() => initialSelection('atc'));
   const [bullFinish, setBullFinish] = useState(false);
+  const [ring, setRing] = useState<AtcRing>('any');
   const [warn, setWarn] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
@@ -34,7 +35,8 @@ export default function AtcSetup({ navigate }: { navigate: Navigate }) {
     }
     const game: AtcGame = {
       id: crypto.randomUUID(),
-      settings: { bullFinish },
+      // `ring` is only stored when it is not the default, so old and new 'any' games look alike
+      settings: ring === 'any' ? { bullFinish } : { bullFinish, ring },
       playerIds: selected,
       throws: [],
       startedAt: new Date().toISOString(),
@@ -54,6 +56,18 @@ export default function AtcSetup({ navigate }: { navigate: Navigate }) {
       startDisabled={selected.length === 0}
     >
       <PlayerPicker type="atc" selected={selected} setSelected={setSelected} navigate={navigate} />
+      <Field label="Hit counts in">
+        <Segmented
+          label="Hit counts in"
+          options={[
+            { value: 'any' as AtcRing, label: 'Any' },
+            { value: 'double' as AtcRing, label: 'Doubles' },
+            { value: 'triple' as AtcRing, label: 'Triples' },
+          ]}
+          value={ring}
+          onChange={setRing}
+        />
+      </Field>
       <SettingRow label="Finish on bull (after 20)" checked={bullFinish} onChange={setBullFinish} />
       {warn && <Banner tone="bust">Could not save game on this device</Banner>}
       <ConfirmSheet

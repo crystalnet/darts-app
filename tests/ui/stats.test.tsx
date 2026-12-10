@@ -20,7 +20,11 @@ const payload = (avg: number): PlayerStats => ({
     totals: { threeDartAvg: avg, first9Avg: 61.25, checkoutAttempts: 2, checkoutHits: 1, checkoutPct: 50, highestCheckout: 80, c100: 1, c140: 0, c180: 2, avgDartsPerLeg: null },
     segmentHits: { T20: 7, '5': 3, D5: 2, Bull: 4, Miss: 9 },
   },
-  atc: { games: [{ gameId: 'a1', startedAt: '2026-01-02T10:00:00Z', totalDarts: 40, dartsPerTarget: { 1: 1, 2: 5 } }], best: 40, avgDartsPerTarget: { 1: 1, 2: 5 }, hitRateByDart: [0.5, 0.25, null] },
+  atc: {
+    any: { games: [{ gameId: 'a1', startedAt: '2026-01-02T10:00:00Z', totalDarts: 40, dartsPerTarget: { 1: 1, 2: 5 } }], best: 40, avgDartsPerTarget: { 1: 1, 2: 5 }, hitRateByDart: [0.5, 0.25, null] },
+    double: { games: [{ gameId: 'a2', startedAt: '2026-01-03T10:00:00Z', totalDarts: 77, dartsPerTarget: { 1: 4 } }], best: 77, avgDartsPerTarget: { 1: 4 }, hitRateByDart: [0.1, 0.1, 0.1] },
+    triple: { games: [], best: null, avgDartsPerTarget: {}, hitRateByDart: [null, null, null] },
+  },
 })
 
 const players = [
@@ -59,6 +63,11 @@ describe('Stats', () => {
     expect(screen.getByText('1st dart').nextSibling?.textContent).toBe('50%')
     expect(screen.getByText('2nd dart').nextSibling?.textContent).toBe('25%')
     expect(screen.getByText('3rd dart').nextSibling?.textContent).toBe('–')
+    // ring filter: Doubles shows only the double games, Triples has none
+    fireEvent.click(screen.getByRole('radio', { name: 'Doubles' }))
+    expect(screen.getByText('Best (darts)').nextSibling?.textContent).toBe('77')
+    fireEvent.click(screen.getByRole('radio', { name: 'Triples' }))
+    expect(screen.getByText('No ATC sessions yet')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('radio', { name: 'X01' }))
 
