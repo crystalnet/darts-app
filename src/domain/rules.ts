@@ -30,16 +30,49 @@ export function x01RulesText(s: X01Settings): string {
     .join(' ');
 }
 
+export function shanghaiTitle(round: number): string {
+  return `Shanghai · Round ${round}`;
+}
+
+export function shanghaiRulesSummary(s: { rounds: number }): string {
+  return `${s.rounds} rounds`;
+}
+
+export function shanghaiRulesText(s: { rounds: number }): string {
+  return (
+    `Play ${s.rounds} rounds. In round N only the number N scores: a single, double or triple counts once, twice or three times N. ` +
+    'A single, a double and a triple of the number in one turn is a Shanghai and wins at once. Otherwise the highest total wins.'
+  );
+}
+
+const RING_NAME = { double: 'Doubles', triple: 'Triples' } as const;
+
+/** Line 2 of the ATC title, e.g. `1 to 20, bull · Triples`. */
 export function atcRulesSummary(s: AtcSettings): string {
-  return `1 to 20${s.bullFinish ? ', bull' : ''}`;
+  const base = `1 to 20${s.bullFinish ? ', bull' : ''}`;
+  return s.ring && s.ring !== 'any' ? `${base} · ${RING_NAME[s.ring]}` : base;
 }
 
 export function atcRulesText(s: AtcSettings): string {
+  const ring = s.ring ?? 'any';
+  const hit =
+    ring === 'any'
+      ? 'a hit, single, double or triple, moves you on.'
+      : `only a hit in the ${ring} ring moves you on.`;
+  const bull =
+    !s.bullFinish || ring === 'any'
+      ? null
+      : ring === 'double'
+        ? 'The bull needs the inner bull (the double bull).'
+        : 'The bull has no triple, so any bull hit, single or double, counts.';
   return [
     `Hit the numbers 1 to 20 in order${s.bullFinish ? ', then the bull' : ''}.`,
-    'Each turn throw 3 darts at your current number; a hit, single, double or triple, moves you on.',
+    `Each turn throw 3 darts at your current number; ${hit}`,
+    bull,
     'The game ends when everyone has had as many turns as the first to finish; the fewest darts wins.',
-  ].join(' ');
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 import type { HalveItSettings, HalveItTarget } from './halveIt';
@@ -49,15 +82,13 @@ export function halveItTitle(round: number): string {
   return `Halve-It · Round ${round}`;
 }
 
-const shortTarget = (t: HalveItTarget): string =>
-  t.kind === 'number' ? String(t.n) : t.kind === 'double' ? 'D' : t.kind === 'triple' ? 'T' : 'Bull';
-
 const spokenTarget = (t: HalveItTarget): string =>
   t.kind === 'number' ? String(t.n) : t.kind === 'bull' ? 'the bull' : `any ${t.kind}`;
 
-/** Title line 2: the targets in order, e.g. `20, 16, D, 14, 18, T, 17, Bull`. */
+/** Title line 2: the number of rounds; the targets themselves are in the rules text and the big label. */
 export function halveItRulesSummary(s: HalveItSettings): string {
-  return s.targets.map(shortTarget).join(', ');
+  const n = s.targets.length;
+  return `${n} ${n === 1 ? 'round' : 'rounds'}`;
 }
 
 const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];

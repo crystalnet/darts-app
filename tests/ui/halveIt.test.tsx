@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 vi.mock('../../src/api/client', () => {
   class AuthError extends Error {}
@@ -47,7 +47,7 @@ describe('HalveItSetup', () => {
     const navigate = vi.fn();
     render(<HalveItSetup navigate={navigate} />);
     await waitFor(() => expect(api.players).toHaveBeenCalled());
-    expect(screen.getByText('20, 16, Any double, 14, 18, Any triple, 17, Bull')).toBeTruthy();
+    expect(screen.getByText('8 rounds: 20, 16, Any double, 14, 18, Any triple, 17, Bull')).toBeTruthy();
     click('Start game');
     expect(navigate).toHaveBeenCalledWith({ name: 'halveit-game' });
     const c = loadCurrent();
@@ -62,7 +62,7 @@ describe('HalveItGame', () => {
     seed(mk(['a', 'b']));
     render(<HalveItGame navigate={vi.fn()} />);
     expect(screen.getByText('Halve-It · Round 1')).toBeTruthy();
-    expect(screen.getByText('20, 16, D, 14, 18, T, 17, Bull')).toBeTruthy();
+    expect(screen.getByText('8 rounds')).toBeTruthy();
     expect(target()).toBe('20');
   });
 
@@ -74,12 +74,49 @@ describe('HalveItGame', () => {
     expect(target()).toBe('Any double');
   });
 
-  it('three misses show Halved and keep the total at half', () => {
-    seed(feed(mk(['a', 'b']), { segment: 20, multiplier: 3 }, MISS, MISS, MISS, MISS));
+  describe('halved turn', () => {
+    // Anna 20, Ben 40, then round 2 (16): Anna 36, Ben has two misses left to throw one more
+    const seeded = () =>
+      seed(feed(mk(['a', 'b']), { segment: 20, multiplier: 1 }, MISS, MISS, { segment: 20, multiplier: 1 }, { segment: 20, multiplier: 1 }, MISS, { segment: 16, multiplier: 1 }, MISS, MISS, MISS, MISS));
+
+    it('three misses halve the total, show Halved and expire after 2 seconds', () => {
+      vi.useFakeTimers();
+      try {
+        seeded();
+        render(<HalveItGame navigate={vi.fn()} />);
+        expect(screen.getByRole('button', { name: 'Ben 40' })).toBeTruthy();
+        expect(screen.queryByText('Halved')).toBeNull();
+        click('Miss'); // Ben's third miss: 40 is halved to 20
+        expect(screen.getByRole('button', { name: 'Ben 20' })).toBeTruthy();
+        expect(screen.getByText('Halved')).toBeTruthy();
+        act(() => {
+          vi.advanceTimersByTime(2000);
+        });
+        expect(screen.queryByText('Halved')).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('Undo clears the banner and restores the total', () => {
+      seeded();
+      render(<HalveItGame navigate={vi.fn()} />);
+      click('Miss');
+      expect(screen.getByText('Halved')).toBeTruthy();
+      click('Undo');
+      expect(screen.queryByText('Halved')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Ben 40' })).toBeTruthy();
+    });
+  });
+
+  it('the strip lists every player including the current one, with Next on the following player', () => {
+    seed(mk(['a', 'b', 'c']));
     render(<HalveItGame navigate={vi.fn()} />);
-    expect(screen.queryByText('Halved')).toBeNull();
-    click('Miss'); // Ben's third miss: his 0 is halved
-    expect(screen.getByText('Halved')).toBeTruthy();
+    const items = [...document.querySelectorAll('.pstrip__item')];
+    expect(items).toHaveLength(3);
+    expect(items[0].getAttribute('aria-current')).toBe('true');
+    expect(items[1].textContent).toContain('Next');
+    expect(items[2].textContent).not.toContain('Next');
   });
 
   it('a completed turn adds its hits to the total shown', () => {
@@ -88,7 +125,7 @@ describe('HalveItGame', () => {
     click('20');
     click('20');
     click('Miss');
-    expect(screen.getByRole('button', { name: 'Total 40' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Anna 40' })).toBeTruthy();
   });
 
   it('tapping a player opens a read-only sheet and blocks input behind it', () => {

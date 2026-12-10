@@ -81,6 +81,18 @@ describe('AtcSetup', () => {
     expect(target()).toBe('Bull');
   });
 
+  it('Doubles starts a game with ring double and lights the double ring', async () => {
+    render(<AtcSetup navigate={vi.fn()} />);
+    await screen.findByText('Ben');
+    fireEvent.click(screen.getByRole('radio', { name: 'Doubles' }));
+    click('Start');
+    expect(loadCurrent()?.game.settings).toEqual({ bullFinish: false, ring: 'double' });
+    cleanup();
+    render(<AtcGame navigate={vi.fn()} />);
+    expect(screen.getByRole('img', { name: 'Target D1' })).toBeTruthy();
+    expect(screen.getByText('1 to 20 · Doubles')).toBeTruthy();
+  });
+
   it('navigates to login on AuthError', async () => {
     vi.mocked(api.players).mockRejectedValue(new AuthError());
     const navigate = vi.fn();

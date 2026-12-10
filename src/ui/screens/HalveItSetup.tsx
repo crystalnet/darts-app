@@ -6,7 +6,7 @@ import { flush } from '../../storage/outbox';
 import { recordGameStart } from '../../storage/recentPlayers';
 import { finishCurrent } from '../finishCurrent';
 import PlayerPicker, { initialSelection } from '../components/PlayerPicker';
-import { Banner, Field, ListRow } from '../ds/molecules';
+import { Banner, EmptyNote, Field } from '../ds/molecules';
 import { ConfirmSheet } from '../ds/components/ConfirmSheet';
 import { SetupLayout } from '../ds/templates/SetupLayout';
 import type { Navigate } from '../nav';
@@ -55,7 +55,7 @@ export default function HalveItSetup({ navigate }: { navigate: Navigate }) {
       startDisabled={selected.length === 0}
     >
       <Field label="Targets">
-        <ListRow title={`${TARGETS.length} rounds`} meta={TARGETS.map(targetLabel).join(', ')} />
+        <EmptyNote>{`${TARGETS.length} rounds: ${TARGETS.map(targetLabel).join(', ')}`}</EmptyNote>
       </Field>
       <PlayerPicker type="halveit" selected={selected} setSelected={setSelected} navigate={navigate} />
       {warn && <Banner tone="bust">Could not save game on this device</Banner>}

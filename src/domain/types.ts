@@ -54,8 +54,12 @@ export interface X01View {
 }
 
 // ---- Around the Clock ----
+/** Which ring a hit must land in: anywhere on the number, only the double, or only the triple. */
+export type AtcRing = 'any' | 'double' | 'triple';
 export interface AtcSettings {
   bullFinish: boolean;
+  /** omitted = 'any' (older games) */
+  ring?: AtcRing;
 }
 export interface AtcThrow {
   playerId: string;
@@ -164,6 +168,13 @@ export interface AtcGameStats {
   totalDarts: number | null;
   dartsPerTarget: Record<number, number>;
 }
+export interface AtcStatsBlock {
+  games: AtcGameStats[];
+  best: number | null;
+  avgDartsPerTarget: Record<number, number>;
+  /** share of hits for the 1st, 2nd and 3rd dart of a turn; null if never thrown */
+  hitRateByDart: [number | null, number | null, number | null];
+}
 export interface PlayerStats {
   x01: {
     games: X01GameStats[];
@@ -174,11 +185,6 @@ export interface PlayerStats {
     /** keyed by dartLabel, e.g. "T20", "D16", "5", "Bull", "Miss" */
     segmentHits: Record<string, number>;
   };
-  atc: {
-    games: AtcGameStats[];
-    best: number | null;
-    avgDartsPerTarget: Record<number, number>;
-    /** share of hits for the 1st, 2nd and 3rd dart of a turn; null if never thrown */
-    hitRateByDart: [number | null, number | null, number | null];
-  };
+  /** games grouped by ring mode */
+  atc: Record<AtcRing, AtcStatsBlock>;
 }

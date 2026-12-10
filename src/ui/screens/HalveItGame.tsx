@@ -8,7 +8,7 @@ import { halveItRulesSummary, halveItRulesText, halveItTitle } from '../../domai
 import type { Dart } from '../../domain/types';
 import { clearCurrent, loadCurrent, saveCurrent } from '../../storage/localGame';
 import { enqueue, flush } from '../../storage/outbox';
-import { BigNumber, Button, DartDots } from '../ds/atoms';
+import { BigNumber, DartDots } from '../ds/atoms';
 import { DartInput } from '../ds/components/DartInput';
 import { DataTable } from '../ds/components/DataTable';
 import Dartboard, { type Highlight } from '../ds/components/dartboard/Dartboard';
@@ -208,10 +208,8 @@ export default function HalveItGame({ navigate }: { navigate: Navigate }) {
   }
 
   const cur = view.currentPlayerId;
-  // others in turn order after the current player (first = next)
   const ids = game.playerIds;
-  const at = Math.max(0, ids.indexOf(cur));
-  const others = [...ids.slice(at + 1), ...ids.slice(0, at)];
+  const nextId = ids.length > 1 ? ids[(ids.indexOf(cur) + 1) % ids.length] : null;
   const label = targetLabel(view.target);
 
   return (
@@ -236,28 +234,24 @@ export default function HalveItGame({ navigate }: { navigate: Navigate }) {
           </div>
           <div className="halveit-game__who">
             <div className="halveit-game__name">{nameOf(cur)}</div>
-            <div data-testid="halveit-target">
+            <div className="halveit-game__target" data-testid="halveit-target">
               <BigNumber value={label} size={view.target.kind === 'number' ? 'huge' : 'display'} />
             </div>
-            <Button variant="text" onClick={() => setDetailId(cur)}>
-              Total {view.totals[cur]}
-            </Button>
             <DartDots thrown={(view.dartNo - 1) as 0 | 1 | 2} />
           </div>
-          {others.length > 0 && (
-            <div className="halveit-game__strip">
-              <PlayerStrip
-                items={others.map((id, i) => ({
-                  id,
-                  name: nameOf(id),
-                  value: view.totals[id],
-                  next: i === 0,
-                  flash: id === halvedId,
-                }))}
-                onSelect={setDetailId}
-              />
-            </div>
-          )}
+          <div className="halveit-game__strip">
+            <PlayerStrip
+              items={ids.map((id) => ({
+                id,
+                name: nameOf(id),
+                value: view.totals[id],
+                current: id === cur,
+                next: id === nextId,
+                flash: id === halvedId,
+              }))}
+              onSelect={setDetailId}
+            />
+          </div>
           <RulesSheet open={rulesOpen} text={halveItRulesText(game.settings)} onClose={() => setRulesOpen(false)} />
           {sheet}
         </div>
