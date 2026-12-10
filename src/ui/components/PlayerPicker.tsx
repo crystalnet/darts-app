@@ -136,7 +136,7 @@ export default function PlayerPicker({ type, selected, setSelected, navigate }: 
     const name = value.trim();
     const fail = (msg: string) => setEditing((ed) => ed && { ...ed, error: msg });
     fail('');
-    if (!name) return;
+    if (!name) return fail('Enter a name');
     if (players.some((p) => p.id !== id && norm(p.name) === norm(name))) return fail(TAKEN);
     if (name === players.find((p) => p.id === id)?.name) return setEditing(null);
     await run(async () => {

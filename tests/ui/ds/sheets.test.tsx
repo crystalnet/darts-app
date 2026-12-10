@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { Button } from '../../../src/ui/ds/atoms'
+import { SettingRow } from '../../../src/ui/ds/molecules'
 import { ConfirmSheet } from '../../../src/ui/ds/components/ConfirmSheet'
 import { EditSheet } from '../../../src/ui/ds/components/EditSheet'
 import { Sheet } from '../../../src/ui/ds/components/Sheet'
@@ -205,4 +206,15 @@ it('Tab trap: zero focusables keeps focus; one wraps to itself; several wrap bot
   screen.getByRole('dialog').focus()
   tab(true)
   expect(document.activeElement).toBe(b)
+})
+
+it('EditSheet renders extra; using a switch inside it does not save', () => {
+  const onSave = vi.fn()
+  const onToggle = vi.fn()
+  render(
+    <EditSheet open title="Rename" initial="a" onSave={onSave} onCancel={() => {}} extra={<SettingRow label="This is me" checked={false} onChange={onToggle} />} />,
+  )
+  fireEvent.click(screen.getByRole('switch', { name: 'This is me' }))
+  expect(onToggle).toHaveBeenCalledWith(true)
+  expect(onSave).not.toHaveBeenCalled()
 })

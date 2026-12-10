@@ -225,6 +225,16 @@ describe('Edit player', () => {
     expect(screen.getByRole("textbox", { name: "Player name" })).toBeTruthy(); // editor stays open
   });
 
+  it('an empty name on Save shows an error in the sheet and does not call the API', async () => {
+    render(<AtcSetup navigate={vi.fn()} />);
+    await screen.findByText('Ben');
+    fireEvent.click(btn('Edit Ben'));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Player name' }), { target: { value: '   ' } });
+    fireEvent.click(btn('Save'));
+    expect((await within(screen.getByRole('dialog')).findByRole('alert')).textContent).toBe('Enter a name');
+    expect(api.updatePlayer).not.toHaveBeenCalled();
+  });
+
   it('"This is me" marks the player exclusively', async () => {
     render(<AtcSetup navigate={vi.fn()} />);
     await screen.findByText('Ben');

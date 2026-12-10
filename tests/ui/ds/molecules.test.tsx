@@ -122,6 +122,10 @@ describe('molecules', () => {
     rerender(<ListRow title="Game" onClick={onClick} />)
     fireEvent.click(screen.getByRole('button', { name: 'Game' }))
     expect(onClick).toHaveBeenCalled()
+    rerender(<ListRow title="Game" onClick={onClick} selected />)
+    const sel = screen.getByRole('button', { name: 'Game' })
+    expect(sel.getAttribute('aria-pressed')).toBe('true')
+    expect(sel.className).toContain('is-selected')
   })
 
   it('Field labels its control group and shows errors', () => {

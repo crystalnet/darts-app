@@ -211,3 +211,14 @@
   top: 50%;
   transform: translateY(-50%);
 }
+
+/* player picker inside a setup */
+.picker,
+.picker__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.picker__list {
+  gap: var(--sp-2);
+}

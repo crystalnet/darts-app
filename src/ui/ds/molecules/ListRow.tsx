@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 
-type Props = { title: string; meta?: ReactNode; trailing?: ReactNode; onClick?: () => void }
+type Props = { title: string; meta?: ReactNode; trailing?: ReactNode; onClick?: () => void; selected?: boolean }
 
-export function ListRow({ title, meta, trailing, onClick }: Props) {
+export function ListRow({ title, meta, trailing, onClick, selected }: Props) {
   const body = (
     <>
       <span className="list-row__text">
@@ -13,7 +13,7 @@ export function ListRow({ title, meta, trailing, onClick }: Props) {
     </>
   )
   return onClick ? (
-    <button type="button" className="list-row" onClick={onClick}>
+    <button type="button" className={`list-row${selected ? ' is-selected' : ''}`} aria-pressed={selected} onClick={onClick}>
       {body}
     </button>
   ) : (
