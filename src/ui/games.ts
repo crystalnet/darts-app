@@ -17,7 +17,7 @@ export const GAMES: GameMeta[] = [
   { key: 'atc', name: 'Around the Clock', image: 'img/games/atc.webp', setup: 'atc-setup', game: 'atc-game', available: true },
   { key: '121', name: '121', image: 'img/games/121.webp', setup: '121-setup', game: '121-game', available: false },
   { key: 'shanghai', name: 'Shanghai', image: 'img/games/shanghai.webp', setup: 'shanghai-setup', game: 'shanghai-game', available: true },
-  { key: 'halveit', name: 'Halve-It', image: 'img/games/halveit.webp', setup: 'halveit-setup', game: 'halveit-game', available: false },
+  { key: 'halveit', name: 'Halve-It', image: 'img/games/halveit.webp', setup: 'halveit-setup', game: 'halveit-game', available: true },
 ];
 
 export function findGame(key: GameKey): GameMeta {

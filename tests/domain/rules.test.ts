@@ -87,3 +87,24 @@ describe('shanghai rules', () => {
     )
   })
 })
+
+import { halveItRulesSummary, halveItRulesText, halveItTitle } from '../../src/domain/rules'
+import { DEFAULT_HALVE_IT_TARGETS } from '../../src/domain/halveIt'
+
+describe('halve-it rules', () => {
+  const s = { targets: DEFAULT_HALVE_IT_TARGETS }
+  it('title carries the round', () => {
+    expect(halveItTitle(3)).toBe('Halve-It · Round 3')
+  })
+  it('summary is the number of rounds', () => {
+    expect(halveItRulesSummary(s)).toBe('8 rounds')
+  })
+  it('text', () => {
+    expect(halveItRulesText(s)).toBe(
+      'Eight rounds, one target each: 20, 16, any double, 14, 18, any triple, 17, the bull. Each turn throw 3 darts at the round target. Darts on the target add their score to your total. If none of your 3 darts hit it, your total is halved, rounded down. After the last round the highest total wins.',
+    )
+  })
+  it('text for a short list', () => {
+    expect(halveItRulesText({ targets: [{ kind: 'number', n: 15 }, { kind: 'bull' }] })).toContain('Two rounds, one target each: 15, the bull.')
+  })
+})

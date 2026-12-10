@@ -119,6 +119,45 @@ export function atcPlayerDetail(g: AtcGame, playerId: string): AtcPlayerDetail {
   };
 }
 
+import { hitsTarget, targetLabel, type HalveItGame } from './halveIt';
+
+export interface HalveItTurnDetail {
+  round: number;
+  /** the round's target, e.g. `20` or `Any double` */
+  label: string;
+  darts: Dart[];
+  /** points added; 0 when halved */
+  points: number;
+  halved: boolean;
+  /** total after the turn */
+  total: number;
+}
+
+export interface HalveItPlayerDetail {
+  playerId: string;
+  total: number;
+  halvedCount: number;
+  /** completed turns only, in order */
+  turns: HalveItTurnDetail[];
+}
+
+export function halveItPlayerDetail(g: HalveItGame, playerId: string): HalveItPlayerDetail {
+  const mine = g.throws.filter((t) => t.playerId === playerId);
+  const turns: HalveItTurnDetail[] = [];
+  let total = 0;
+  // a player throws exactly 3 darts per round, so chunks of 3 are their turns
+  for (let i = 0; i + 3 <= mine.length; i += 3) {
+    const chunk = mine.slice(i, i + 3);
+    const target = g.settings.targets[chunk[0].round - 1];
+    const hits = chunk.filter((t) => hitsTarget(target, t.dart));
+    const points = hits.reduce((s, t) => s + t.dart.segment * t.dart.multiplier, 0);
+    const halved = hits.length === 0;
+    total = halved ? Math.floor(total / 2) : total + points;
+    turns.push({ round: chunk[0].round, label: targetLabel(target), darts: chunk.map((t) => t.dart), points, halved, total });
+  }
+  return { playerId, total, halvedCount: turns.filter((t) => t.halved).length, turns };
+}
+
 export interface ShanghaiPlayerDetail {
   playerId: string;
   total: number;
