@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../api/client';
-import { dartLabel } from '../../domain/darts';
 import { suggestCheckout } from '../../domain/checkout';
 import { x01ToPayload } from '../../domain/game';
 import { addX01Dart, deriveX01, undoX01 } from '../../domain/x01';
@@ -9,9 +8,16 @@ import { clearCurrent, loadCurrent, saveCurrent } from '../../storage/localGame'
 import { enqueue, flush } from '../../storage/outbox';
 import { cachedPlayers } from '../playersCache';
 import type { Navigate } from '../nav';
+import { rematch, resultHeadline, saveFinished } from '../result';
+import { Badge } from '../ds/atoms';
+import { Banner, Stack, StatusRow, TopBar } from '../ds/molecules';
+import { CheckoutAim } from '../ds/components/CheckoutAim';
 import { DartInput } from '../ds/components/DartInput';
+import { DataTable } from '../ds/components/DataTable';
+import { ResultPanel } from '../ds/components/ResultPanel';
 import { Scoreboard } from '../ds/components/Scoreboard';
-import '../styles/x01.css';
+import { AppScreen } from '../ds/templates/AppScreen';
+import { GameLayout } from '../ds/templates/GameLayout';
 
 /** Per-player stats of this game; darts in a bust turn score 0. */
 function gameAverages(g: Game) {
@@ -32,7 +38,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   const [notice, setNotice] = useState<string | null>(null); // last visit total / leg won
   const [saveFailed, setSaveFailed] = useState(false);
   const bustTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const submitted = useRef(false); // Save enqueues exactly once (double taps / StrictMode)
+  const submitted = useRef(false); // the result is queued exactly once (double taps / StrictMode)
 
   const names = new Map(cachedPlayers().map((p) => [p.id, p.name]));
   const nameOf = (id: string) => names.get(id) ?? 'Player';
@@ -84,25 +90,45 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
 
   const onUndo = () => {
     clearFlash();
+    setSaveFailed(false);
     update(undoX01(game));
   };
 
-  // Finished game stays as `current` until saved, so the checkout dart can still be undone.
-  const save = () => {
-    if (submitted.current || !view.winnerId) return;
+  // A finished game stays as `current` until the result is left, so the checkout dart can still be undone.
+  // Queues it once; false (and a warning) when storage failed, the game then stays for a retry.
+  const saveResult = () => {
+    if (submitted.current) return false;
+    if (!saveFinished({ type: 'x01', game })) {
+      setSaveFailed(true);
+      return false;
+    }
     submitted.current = true;
-    if (!enqueue(x01ToPayload(game, 'finished', view.winnerId))) {
-      submitted.current = false; // keep the running game so Save can be retried
+    setSaveFailed(false);
+    void flush(api.putGame).catch(() => undefined);
+    return true;
+  };
+
+  const goHome = () => {
+    if (saveResult()) navigate({ name: 'home' });
+  };
+
+  const playAgain = () => {
+    const finishedGame = { type: 'x01', game } as const;
+    if (!saveResult()) return;
+    const next = rematch(finishedGame);
+    saveCurrent(next);
+    if (loadCurrent()?.game.id !== next.game.id) {
+      // storage refused the rematch: stay on the saved result instead of playing an unsaved game
+      submitted.current = false;
       setSaveFailed(true);
       return;
     }
-    clearCurrent();
-    void flush(api.putGame).catch(() => undefined);
-    navigate({ name: 'home' });
+    submitted.current = false;
+    clearFlash();
+    setGame(next.game);
   };
 
   const quit = () => {
-    if (!window.confirm('Quit this game? It will be saved as abandoned.')) return;
     // a game without any dart is not worth keeping
     if (game.throws.length > 0 && !enqueue(x01ToPayload(game, 'abandoned', null))) {
       setSaveFailed(true); // stay here, game stays running
@@ -115,55 +141,68 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   };
 
   if (finished) {
-    const stats = gameAverages(game);
+    const rows = gameAverages(game).map((s) => ({ ...s, name: nameOf(s.id), legs: view.legsWon[s.id] }));
     return (
-      <main className="screen x01result">
-        <h1 className="x01result__title">{nameOf(view.winnerId ?? '')} wins!</h1>
-        <ul className="list">
-          {stats.map((s) => (
-            <li key={s.id} className="list__row x01result__row">
-              <span className="list__name">{nameOf(s.id)}</span>
-              <span>Legs {view.legsWon[s.id]}</span>
-              <span>{s.darts} darts</span>
-              <span>Avg {s.avg.toFixed(1)}</span>
-            </li>
-          ))}
-        </ul>
-        {saveFailed && <p className="error">Could not save game on this device</p>}
-        <button className="btn btn--primary" onClick={save}>Save</button>
-        <button className="btn" onClick={onUndo}>Undo last dart</button>
-      </main>
+      <AppScreen
+        top={
+          <>
+            <TopBar title={`${game.settings.start} · Leg ${view.leg}`} onBack={goHome} />
+            {saveFailed && <Banner tone="bust">Could not save game on this device</Banner>}
+          </>
+        }
+      >
+        <ResultPanel
+          headline={resultHeadline([nameOf(view.winnerId ?? '')])}
+          table={
+            <DataTable
+              rows={rows}
+              rowKey={(r) => r.id}
+              highlightRow={(r) => r.id === view.winnerId}
+              columns={[
+                { key: 'name', label: 'Player' },
+                { key: 'legs', label: 'Legs', align: 'end' },
+                { key: 'darts', label: 'Darts', align: 'end' },
+                { key: 'avg', label: 'Avg', align: 'end', render: (r) => r.avg.toFixed(1) },
+              ]}
+            />
+          }
+          onPlayAgain={playAgain}
+          onHome={goHome}
+          onUndo={onUndo}
+        />
+      </AppScreen>
     );
   }
 
   const remaining = view.remaining[view.currentPlayerId];
   const { doubleIn, doubleOut, start } = game.settings;
   const notIn = doubleIn && remaining === start;
-  const hint =
-    remaining <= 170 && !notIn
-      ? suggestCheckout(remaining, (4 - view.dartNo) as 1 | 2 | 3, doubleOut)
-      : null;
+  // the aim board only helps on a finish
+  const route =
+    remaining <= 170 && !notIn ? suggestCheckout(remaining, (4 - view.dartNo) as 1 | 2 | 3, doubleOut) : null;
 
   return (
-    <main className="screen x01game">
-      <header className="topbar">
-        <button className="btn btn--ghost" onClick={quit}>Quit</button>
-        <h1>
-          {start} - Leg {view.leg}
-        </h1>
-        {doubleIn && <span className="x01game__badge">DI</span>}
-        {doubleOut && <span className="x01game__badge">DO</span>}
-      </header>
-      <Scoreboard game={game} view={view} nameOf={nameOf} bustPlayerId={bustId} />
-      <div className="x01game__info">
-        {bustId && <p className="x01game__bust" role="alert">BUST</p>}
-        {notice && <p className="x01game__notice">{notice}</p>}
-        {saveFailed && <p className="error">Could not save game on this device</p>}
-        {hint && <p className="x01game__hint">Checkout: {hint.map(dartLabel).join(' ')}</p>}
-      </div>
-      <DartInput onDart={onDart} />
-      {/* temporary Undo until GameLayout (A13) owns it */}
-      <button className="btn" disabled={game.throws.length === 0} onClick={onUndo}>Undo</button>
-    </main>
+    <GameLayout
+      title={`${start} · Leg ${view.leg}`}
+      onBack={() => navigate({ name: 'home' })}
+      onQuit={quit}
+      status={
+        <StatusRow>
+          {doubleIn && <Badge>DI</Badge>}
+          {doubleOut && <Badge>DO</Badge>}
+          {bustId ? <Banner tone="bust">BUST</Banner> : notice && <Banner tone="pass">{notice}</Banner>}
+          {saveFailed && <Banner tone="bust">Could not save game on this device</Banner>}
+        </StatusRow>
+      }
+      main={
+        <Stack>
+          <Scoreboard game={game} view={view} nameOf={nameOf} bustPlayerId={bustId} />
+          {route && <CheckoutAim route={route} />}
+        </Stack>
+      }
+      input={<DartInput onDart={onDart} />}
+      onUndo={onUndo}
+      canUndo={game.throws.length > 0}
+    />
   );
 }

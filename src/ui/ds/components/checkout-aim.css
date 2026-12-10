@@ -1,0 +1,13 @@
+/* Checkout aim board: shown only on a finish. Tokens only. */
+.aim { display: flex; align-items: center; justify-content: center; gap: var(--sp-4); }
+.aim__route { margin: 0; font-family: var(--font-num); font-size: var(--fs-heading); font-weight: 800; color: var(--primary); }
+.aim .dartboard { width: 130px; height: 130px; }
+
+/* First thing to shrink when game-main runs out of height. */
+@container game-main (max-height: 520px) {
+  .aim .dartboard { width: 96px; height: 96px; }
+}
+@container game-main (max-height: 460px) {
+  .aim .dartboard { width: 72px; height: 72px; }
+  .aim__route { font-size: var(--fs-title); }
+}

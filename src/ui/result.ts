@@ -15,7 +15,7 @@ export function saveFinished(c: CurrentGame): boolean {
 }
 
 /** Same type and settings, fresh id/start, no throws; the first player moves to the end. */
-export function rematch(c: CurrentGame): CurrentGame {
+export function rematch<C extends CurrentGame>(c: C): C {
   const [first, ...rest] = c.game.playerIds;
   const base = {
     id: crypto.randomUUID(),
@@ -23,9 +23,7 @@ export function rematch(c: CurrentGame): CurrentGame {
     throws: [],
     playerIds: first === undefined ? [] : [...rest, first],
   };
-  return c.type === 'x01'
-    ? { type: 'x01', game: { ...c.game, ...base } }
-    : { type: 'atc', game: { ...c.game, ...base } };
+  return { ...c, game: { ...c.game, ...base } } as C;
 }
 
 /** "A wins", or "A and B tie" / "A, B and C tie" when several players share the win. */

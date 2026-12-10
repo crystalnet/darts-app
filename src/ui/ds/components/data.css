@@ -10,25 +10,6 @@
 .datatable__cell--end { text-align: end; }
 .datatable tr.datatable__row--current { background: var(--current); color: var(--on-pc); }
 
-/* Scoreboard */
-.scoreboard { display: grid; gap: var(--sp-2); }
-.scoreboard--big { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
-.scoreboard--grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); }
-.scoreboard__player {
-  display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
-  padding: var(--sp-3); background: var(--sc); border: 2px solid transparent; border-radius: var(--r-m);
-}
-.scoreboard--grid .scoreboard__player { padding: var(--sp-2) var(--sp-1); }
-.scoreboard__player[aria-current='true'] { background: var(--current); border-color: var(--primary); }
-.scoreboard__player.is-bust { border-color: var(--bust); animation: scoreboard-flash var(--dur-emph) 2; }
-.scoreboard__name { color: var(--on-var); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scoreboard__remaining { font-family: var(--font-num); font-size: var(--fs-huge); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--on-surface); }
-.scoreboard--grid .scoreboard__remaining { font-size: var(--fs-heading); }
-.scoreboard__legs, .scoreboard__needs { font-size: var(--fs-small); color: var(--sisal); }
-.scoreboard__darts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); min-height: 1.5em; }
-.scoreboard__dart { padding: 2px var(--sp-2); border-radius: var(--r-s); background: var(--sc-highest); font-size: var(--fs-small); }
-@keyframes scoreboard-flash { 50% { background: var(--bust); color: var(--on-error); } }
-
 /* Chart */
 .chart { position: relative; height: 200px; background: var(--sc); border-radius: var(--r-m); padding: var(--sp-3); }
 
@@ -44,6 +25,10 @@
 .dartkey:active:not(:disabled) { background: var(--sc-highest); }
 .dartkey:disabled { opacity: 0.38; cursor: default; }
 .dartinput--compact .dartkey { min-height: var(--tap); }
+/* Last in the shrink order: short screens get compact keys (the keys sit outside game-main, so query the game frame). */
+@container game (max-height: 720px) {
+  .dartkey { min-height: var(--tap); }
+}
 
 /* HitMissPad */
 .hitmiss { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }

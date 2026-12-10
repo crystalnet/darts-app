@@ -13,8 +13,7 @@ const code = (f: string) => readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g,
 const usesConfirm = (f: string) => /window\.confirm/.test(code(f))
 
 // Screens still on the old look. The task that migrates one must delete its entry here.
-const PENDING = [
-  'src/ui/screens/X01Game.tsx',
+const PENDING: string[] = [
 ]
 
 it('no window.confirm anywhere under src/ (destructive actions use ConfirmSheet)', () => {
