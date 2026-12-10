@@ -34,16 +34,16 @@ describe('tap sizes', () => {
     expect(rulesFor(css('ds/components/playerStrip.css'), 'pstrip__item').some((r) => /min-height:\s*var\(--tap\)/.test(r))).toBe(true)
     const sb = css('ds/components/scoreboard.css')
     expect(rulesFor(sb, 'scoreboard__card').some((r) => /min-height:\s*var\(--tap\)/.test(r))).toBe(true)
-    expect(rulesFor(sb, 'scoreboard__mini').some((r) => /min-height:\s*var\(--tap\)/.test(r))).toBe(true)
+    expect(css('ds/components/scoreboard.css')).not.toContain('scoreboard__mini') // one strip: PlayerStrip
   })
 })
 
 describe('X01 average on cards', () => {
-  it('is hidden only by a container query on the strip mini, never by the game-main height', () => {
-    const sb = css('ds/components/scoreboard.css')
-    const queries = [...sb.matchAll(/@container\s+([\w-]+)[^{]*\{[^@]*?scoreboard__avg[^}]*\}/g)].map((m) => m[1])
+  it('is hidden only by a container query on the strip item, never by the game-main height', () => {
+    const ps = css('ds/components/playerStrip.css')
+    const queries = [...ps.matchAll(/@container\s+([\w-]+)[^{]*\{[^@]*?pstrip__sub[^}]*\}/g)].map((m) => m[1])
     expect(queries).toEqual(['mini'])
-    expect(sb).toMatch(/\.scoreboard__mini\s*\{[^}]*container:\s*mini\s*\/\s*inline-size/)
+    expect(ps).toMatch(/\.pstrip__item\s*\{[^}]*container:\s*mini\s*\/\s*inline-size/)
   })
 })
 

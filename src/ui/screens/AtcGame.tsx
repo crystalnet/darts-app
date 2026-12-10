@@ -10,7 +10,8 @@ import { BigNumber, DartDots } from '../ds/atoms';
 import { DataTable, type Column } from '../ds/components/DataTable';
 import Dartboard from '../ds/components/dartboard/Dartboard';
 import { HitMissPad } from '../ds/components/HitMissPad';
-import { PlayerStrip } from '../ds/components/PlayerStrip';
+import { RulesSheet } from '../ds/components/RulesSheet';
+import { atcRulesSummary, atcRulesText } from '../../domain/rules';
 import { ResultPanel } from '../ds/components/ResultPanel';
 import { Banner, TopBar } from '../ds/molecules';
 import { AppScreen } from '../ds/templates/AppScreen';
@@ -35,6 +36,7 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
   const [warn, setWarn] = useState(false);
   const [passTo, setPassTo] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null); // player whose detail sheet is open
+  const [rulesOpen, setRulesOpen] = useState(false); // How to play sheet
   const leaving = useRef(false); // guards leaving the result against double taps / StrictMode
   const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const names = useRef(new Map(cachedPlayers().map((p) => [p.id, p.name])));
@@ -52,7 +54,7 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
   if (!game || !view) return null;
 
   const apply = (next: AtcGameT, hit?: boolean) => {
-    if (detailId) return; // the sheet is read-only: no input behind it
+    if (detailId || rulesOpen) return; // the sheet is read-only: no input behind it
     const after = deriveAtc(next);
     saveCurrent({ type: 'atc', game: next });
     setGame(next);
@@ -149,7 +151,6 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
   const cur = view.currentPlayerId;
   const target = view.target[cur];
   const multi = game.playerIds.length > 1;
-  const nextId = game.playerIds[(game.playerIds.indexOf(cur) + 1) % game.playerIds.length];
 
   const status = warn ? (
     <Banner tone="bust">Could not save game on this device</Banner>
@@ -160,6 +161,8 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
   return (
     <GameLayout
       title="Around the Clock"
+      subtitle={atcRulesSummary(game.settings)}
+      onInfo={() => setRulesOpen(true)}
       onBack={home}
       onQuit={quit}
       status={status}
@@ -180,16 +183,16 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
             </div>
             <DartDots thrown={(view.dartNo - 1) as 0 | 1 | 2} />
           </div>
-          <PlayerStrip
-            items={game.playerIds.map((id) => ({
-              id,
-              name: nameOf(id),
-              value: targetLabel(view.target[id]),
-              current: id === cur,
-              next: multi && id === nextId,
-            }))}
-            onSelect={setDetailId}
-          />
+          <div className="atc-game__table">
+            <DataTable
+              columns={[nameCol, { key: 'target', label: 'Target', align: 'end' }, turnsCol, dartsCol]}
+              rows={rows(view, false)}
+              highlightRow={(r) => r.id === cur}
+              rowKey={(r) => r.id}
+              onRowClick={(r) => setDetailId(r.id)}
+            />
+          </div>
+          <RulesSheet open={rulesOpen} text={atcRulesText(game.settings)} onClose={() => setRulesOpen(false)} />
           {sheet}
         </div>
       }

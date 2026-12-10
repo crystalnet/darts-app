@@ -1,6 +1,7 @@
 import type { X01Game, X01View } from '../../../domain/types';
-import { Badge, BigNumber } from '../atoms';
+import { BigNumber } from '../atoms';
 import { DartChip } from '../molecules';
+import { PlayerStrip } from './PlayerStrip';
 import './scoreboard.css';
 
 interface Props {
@@ -17,7 +18,7 @@ interface Props {
 
 /**
  * X01 players. Two players: two cards side by side. Three to six: the current
- * player in one big card, the others in a strip in turn order (first = next).
+ * player in one big card, the others in a PlayerStrip in turn order (first = next).
  */
 export function Scoreboard({ game, view, nameOf, bustPlayerId, avg, onSelect }: Props) {
   const ids = game.playerIds;
@@ -64,26 +65,18 @@ export function Scoreboard({ game, view, nameOf, bustPlayerId, avg, onSelect }: 
   return (
     <div className="scoreboard scoreboard--multi">
       {card(view.currentPlayerId)}
-      <div className="scoreboard__strip">
-        {others.map((id, i) => (
-          <button
-            type="button"
-            key={id}
-            data-player={id}
-            aria-label={label(id)}
-            onClick={() => onSelect?.(id)}
-            className={`scoreboard__mini${flash(id)}`}
-          >
-            {i === 0 && <Badge tone="primary">next</Badge>}
-            <span className="scoreboard__name">{nameOf(id)}</span>
-            <span className="scoreboard__mini-score" data-testid={`remaining-${id}`}>
-              {view.remaining[id]}
-            </span>
-            {avgLine(id)}
-            {multiLeg && <span className="scoreboard__legs">{legs(id)}</span>}
-          </button>
-        ))}
-      </div>
+      <PlayerStrip
+        items={others.map((id, i) => ({
+          id,
+          name: nameOf(id),
+          value: view.remaining[id],
+          sub: avg ? `Avg ${avg[id] == null ? '–' : avg[id]!.toFixed(1)}` : undefined,
+          label: avg && avg[id] != null ? `${nameOf(id)} ${view.remaining[id]}, average ${avg[id]!.toFixed(1)}` : undefined,
+          next: i === 0,
+          flash: id === bustPlayerId,
+        }))}
+        onSelect={(id) => onSelect?.(id)}
+      />
     </div>
   );
 }

@@ -22,6 +22,12 @@ These are binding for every screen and component. Full reasoning: `docs/superpow
 - **No subtitles without real information.**
 - **The aim board only where it helps:** ATC always shows the lit target. X01 and 121 show it only at checkout, with numbered markers.
 
+## Symmetry and text
+- **Prefer symmetry and symmetrical alignment.** Repeated items share one structure with reserved slots (empty slots keep their height, e.g. the "Next" badge slot), so names, values and sub lines sit on the same baselines. Centre-aligned content in cards; equal widths in rows.
+- **Sentence case for all UI text:** first letter capital, rest lower case, except proper names and abbreviations (X01, ATC, T20/D12). Enforced by `tests/ui/ds/sentence-case.test.ts`.
+- **Rules in the title:** a game's title carries its rule summary (`301 · Double out · Leg 1`, no chips); the info button next to it opens "How to play", text generated from the settings in `src/domain/rules.ts`.
+- **One player strip** (`PlayerStrip`, props `{ id, name, value, sub?, current?, next?, flash? }`) for X01. ATC lists its players in a tappable table.
+
 ## Spacing
 Four semantic tokens on the 4/8/12/16/24 scale. Use them for every `gap`, `padding`, `margin`:
 - `--space-screen` (16px): the screen's side padding.

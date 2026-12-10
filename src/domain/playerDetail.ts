@@ -87,6 +87,8 @@ export interface AtcPlayerDetail {
   /** null once all targets are done */
   target: number | null;
   dartsThrown: number;
+  /** turns started */
+  turns: number;
   hits: number;
   /** null before the first dart */
   hitRate: number | null;
@@ -109,6 +111,7 @@ export function atcPlayerDetail(g: AtcGame, playerId: string): AtcPlayerDetail {
     playerId,
     target: view.target[playerId],
     dartsThrown: mine.length,
+    turns: view.turns[playerId],
     hits,
     hitRate: mine.length ? hits / mine.length : null,
     perTarget: [...per.values()],

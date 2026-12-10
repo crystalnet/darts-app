@@ -46,6 +46,7 @@ export function AtcPlayerSheet({ game, id, name, onClose }: { game: AtcGame; id:
         { label: 'Target', value: d.target === null ? 'Done' : targetLabel(d.target) },
         { label: 'Hit rate', value: d.hitRate === null ? '–' : `${Math.round(d.hitRate * 100)}%` },
         { label: 'Darts', value: d.dartsThrown },
+        { label: 'Turns', value: d.turns },
       ]}
       listTitle="Darts per target"
       empty="No darts yet"

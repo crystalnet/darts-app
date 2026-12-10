@@ -29,7 +29,7 @@ beforeEach(() => {
 describe('History', () => {
   it('lists games newest first with badges and winner', async () => {
     render(<History navigate={vi.fn()} />)
-    await screen.findByText('abandoned')
+    await screen.findByText('Abandoned')
     const rows = screen.getAllByRole('listitem')
     expect(rows[0].textContent).toContain('Around the Clock')
     expect(rows[1].textContent).toContain('X01')
@@ -47,7 +47,7 @@ describe('History', () => {
 
   it('delete opens a confirm sheet; confirming calls the API and removes the row', async () => {
     render(<History navigate={vi.fn()} />)
-    await screen.findByText('abandoned')
+    await screen.findByText('Abandoned')
     fireEvent.click(screen.getAllByRole('button', { name: 'Delete game' })[0])
     expect(screen.getByRole('dialog')).toBeTruthy()
     expect(api.deleteGame).not.toHaveBeenCalled()
@@ -59,7 +59,7 @@ describe('History', () => {
 
   it('keeps the game when the sheet is cancelled', async () => {
     render(<History navigate={vi.fn()} />)
-    await screen.findByText('abandoned')
+    await screen.findByText('Abandoned')
     fireEvent.click(screen.getAllByRole('button', { name: 'Delete game' })[0])
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }))
     expect(api.deleteGame).not.toHaveBeenCalled()
@@ -70,7 +70,7 @@ describe('History', () => {
   it('a failed delete shows a message and keeps the row; a later success clears it', async () => {
     vi.mocked(api.deleteGame).mockRejectedValueOnce(new Error('boom'))
     render(<History navigate={vi.fn()} />)
-    await screen.findByText('abandoned')
+    await screen.findByText('Abandoned')
     const del = async () => {
       fireEvent.click(screen.getAllByRole('button', { name: 'Delete game' })[0])
       fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }))

@@ -3,6 +3,7 @@ import bar_chart from '@material-symbols/svg-400/rounded/bar_chart.svg?raw'
 import close from '@material-symbols/svg-400/rounded/close.svg?raw'
 import edit from '@material-symbols/svg-400/rounded/edit.svg?raw'
 import history from '@material-symbols/svg-400/rounded/history.svg?raw'
+import info from '@material-symbols/svg-400/rounded/info.svg?raw'
 import play_arrow from '@material-symbols/svg-400/rounded/play_arrow.svg?raw'
 import search from '@material-symbols/svg-400/rounded/search.svg?raw'
 import sports_score from '@material-symbols/svg-400/rounded/sports_score.svg?raw'
@@ -18,6 +19,7 @@ const ICONS = {
   close,
   edit,
   history,
+  info,
   play_arrow,
   search,
   sports_score,

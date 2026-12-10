@@ -10,7 +10,6 @@ import { enqueue, flush } from '../../storage/outbox';
 import { cachedPlayers } from '../playersCache';
 import type { Navigate } from '../nav';
 import { rematch, resultHeadline, saveFinished } from '../result';
-import { Badge } from '../ds/atoms';
 import { Banner, Stack, StatusRow, TopBar } from '../ds/molecules';
 import { CheckoutAim } from '../ds/components/CheckoutAim';
 import { DartInput } from '../ds/components/DartInput';
@@ -18,6 +17,8 @@ import { DataTable } from '../ds/components/DataTable';
 import { ResultPanel } from '../ds/components/ResultPanel';
 import { Scoreboard } from '../ds/components/Scoreboard';
 import { AppScreen } from '../ds/templates/AppScreen';
+import { RulesSheet } from '../ds/components/RulesSheet';
+import { x01RulesSummary, x01RulesText, x01Title } from '../../domain/rules';
 import { GameLayout } from '../ds/templates/GameLayout';
 import { X01PlayerSheet } from './PlayerSheets';
 
@@ -29,6 +30,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   const [bustId, setBustId] = useState<string | null>(null); // player who just busted
   const [notice, setNotice] = useState<string | null>(null); // leg won
   const [detailId, setDetailId] = useState<string | null>(null); // player whose detail sheet is open
+  const [rulesOpen, setRulesOpen] = useState(false); // How to play sheet
   const [saveFailed, setSaveFailed] = useState(false);
   const bustTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const submitted = useRef(false); // the result is queued exactly once (double taps / StrictMode)
@@ -60,7 +62,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   };
 
   const onDart = (d: Dart) => {
-    if (finished || detailId) return; // the sheet is read-only: no input behind it
+    if (finished || detailId || rulesOpen) return; // the sheet is read-only: no input behind it
     const next = addX01Dart(game, d);
     update(next);
     clearFlash();
@@ -76,7 +78,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   };
 
   const onUndo = () => {
-    if (detailId) return;
+    if (detailId || rulesOpen) return;
     clearFlash();
     setSaveFailed(false);
     update(undoX01(game));
@@ -137,7 +139,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
       <AppScreen
         top={
           <>
-            <TopBar title={`${game.settings.start} · Leg ${view.leg}`} onBack={goHome} />
+            <TopBar title={x01Title(game.settings, view.leg)} onBack={goHome} />
             {saveFailed && <Banner tone="bust">Could not save game on this device</Banner>}
           </>
         }
@@ -176,15 +178,9 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
 
   return (
     <GameLayout
-      title={`${start} · Leg ${view.leg}`}
-      titleExtra={
-        (doubleIn || doubleOut) && (
-          <>
-            {doubleIn && <Badge>DI</Badge>}
-            {doubleOut && <Badge>DO</Badge>}
-          </>
-        )
-      }
+      title={x01Title(game.settings, view.leg)}
+      subtitle={x01RulesSummary(game.settings)}
+      onInfo={() => setRulesOpen(true)}
       onBack={() => navigate({ name: 'home' })}
       onQuit={quit}
       // the status row exists only while there is a message (bust, leg won, save failed)
@@ -208,6 +204,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
           />
           {route && <CheckoutAim route={route} />}
           {detailId && <X01PlayerSheet game={game} id={detailId} name={nameOf(detailId)} onClose={() => setDetailId(null)} />}
+          <RulesSheet open={rulesOpen} text={x01RulesText(game.settings)} onClose={() => setRulesOpen(false)} />
         </Stack>
       }
       input={<DartInput onDart={onDart} />}

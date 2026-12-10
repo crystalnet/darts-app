@@ -78,7 +78,7 @@ export default function History({ navigate }: { navigate: Navigate }) {
                 }
                 trailing={
                   <span className="history__trailing">
-                    {g.status === 'abandoned' && <Badge>abandoned</Badge>}
+                    {g.status === 'abandoned' && <Badge>Abandoned</Badge>}
                     <Button variant="danger-text" aria-label="Delete game" onClick={() => setPending(g)}>
                       Delete
                     </Button>
