@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, AuthError } from '../../api/client'
-import type { Player, PlayerStats } from '../../domain/types'
+import type { AtcRing, Player, PlayerStats } from '../../domain/types'
 import { SectionHeading } from '../ds/atoms'
 import { EmptyNote, Segmented, StatTile, TopBar } from '../ds/molecules'
 import { BottomNav } from '../ds/components/BottomNav'
@@ -78,13 +78,22 @@ function X01Section({ stats }: { stats: PlayerStats['x01'] }) {
   )
 }
 
-function AtcSection({ stats }: { stats: PlayerStats['atc'] }) {
+const RING_OPTIONS = [
+  { value: 'any' as AtcRing, label: 'Any' },
+  { value: 'double' as AtcRing, label: 'Doubles' },
+  { value: 'triple' as AtcRing, label: 'Triples' },
+]
+
+function AtcSection({ all }: { all: PlayerStats['atc'] }) {
+  const [ring, setRing] = useState<AtcRing>('any')
+  const stats = all[ring]
   const done = stats.games.filter((g) => g.totalDarts !== null)
   const targets = Object.keys(stats.avgDartsPerTarget).map(Number).sort((a, b) => a - b)
   const values = targets.map((t) => stats.avgDartsPerTarget[t])
   const mean = values.length ? values.reduce((s, v) => s + v, 0) / values.length : 0
   return (
     <>
+      <Segmented label="Hit counts in" options={RING_OPTIONS} value={ring} onChange={setRing} />
       {stats.games.length === 0 ? (
         <EmptyNote>No ATC sessions yet</EmptyNote>
       ) : (
@@ -167,7 +176,7 @@ export default function Stats({ navigate }: { navigate: Navigate }) {
         <Segmented label="Game" options={GAME_FILTERS} value={game} onChange={setGame} />
         {error && <EmptyNote>{error}</EmptyNote>}
         {!error && playerId && !stats && <EmptyNote loading>Loading…</EmptyNote>}
-        {stats && (game === 'x01' ? <X01Section stats={stats.x01} /> : <AtcSection stats={stats.atc} />)}
+        {stats && (game === 'x01' ? <X01Section stats={stats.x01} /> : <AtcSection all={stats.atc} />)}
       </div>
     </AppScreen>
   )

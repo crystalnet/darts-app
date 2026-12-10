@@ -1,6 +1,6 @@
 // Wire format converters for API + outbox.
 import { deriveAtc } from './atc';
-import type { AtcGame, DartRow, GamePayload, X01Game } from './types';
+import type { AtcGame, AtcRing, AtcSettings, DartRow, GamePayload, X01Game } from './types';
 
 export type { DartRow, GamePayload };
 
@@ -33,14 +33,27 @@ export function x01ToPayload(
   };
 }
 
+export const atcRing = (s: AtcSettings): AtcRing => s.ring ?? 'any';
+
+/**
+ * Multiplier stored for an ATC hit: 1 any, 2 double, 3 triple. The bull has no triple,
+ * so a triple-mode bull is stored as a single bull ({25,1}); a double-mode bull is {25,2}.
+ */
+function hitMultiplier(ring: AtcRing, target: number): 1 | 2 | 3 {
+  if (ring === 'double') return 2;
+  if (ring === 'triple') return target === 25 ? 1 : 3;
+  return 1;
+}
+
 export function atcToPayload(g: AtcGame, status: GamePayload['status']): GamePayload {
+  const ring = atcRing(g.settings);
   const darts: DartRow[] = g.throws.map((t) => ({
     leg: 1,
     playerId: t.playerId,
     turn: t.turn,
     dartNo: t.dartNo,
     segment: t.target,
-    multiplier: t.hit ? 1 : 0,
+    multiplier: t.hit ? hitMultiplier(ring, t.target) : 0,
     score: 0,
     isBust: false,
     remainingBefore: null,

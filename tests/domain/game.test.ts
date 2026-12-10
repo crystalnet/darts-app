@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atcToPayload, x01ToPayload } from '../../src/domain/game';
+import { atcRing, atcToPayload, x01ToPayload } from '../../src/domain/game';
 import { addAtcDart } from '../../src/domain/atc';
 import type { AtcGame, X01Game } from '../../src/domain/types';
 
@@ -43,6 +43,34 @@ describe('atcToPayload', () => {
       for (let k = 0; k < 2 * n; k++) t = addAtcDart(t, true);
     }
     expect(atcToPayload(t, 'finished').winnerPlayerId).toBeNull();
+  });
+});
+
+describe('atc ring', () => {
+  const g = (ring: 'double' | 'triple', bull = false): AtcGame => ({
+    id: 'g', settings: { bullFinish: bull, ring }, playerIds: ['a'], throws: [], startedAt: '2026-01-01T00:00:00.000Z',
+  });
+  const hitTo = (game: AtcGame, n: number) => {
+    for (let i = 0; i < n; i++) game = addAtcDart(game, true);
+    return game;
+  };
+  it('atcRing defaults to any', () => {
+    expect(atcRing({ bullFinish: false })).toBe('any');
+    expect(atcRing({ bullFinish: false, ring: 'double' })).toBe('double');
+  });
+  it('double hit on 7 is stored as {7,2}; miss stays 0', () => {
+    const p = atcToPayload(addAtcDart(hitTo(g('double'), 6), false), 'abandoned');
+    expect(p.darts[5]).toMatchObject({ segment: 6, multiplier: 2 });
+    expect(p.darts[6]).toMatchObject({ segment: 7, multiplier: 0 });
+    expect(atcToPayload(hitTo(g('double'), 7), 'abandoned').darts[6]).toMatchObject({ segment: 7, multiplier: 2 });
+  });
+  it('triple hit is {n,3}; the triple-mode bull is {25,1}, the double-mode bull {25,2}', () => {
+    expect(atcToPayload(hitTo(g('triple'), 1), 'abandoned').darts[0]).toMatchObject({ segment: 1, multiplier: 3 });
+    expect(atcToPayload(hitTo(g('triple', true), 21), 'finished').darts[20]).toMatchObject({ segment: 25, multiplier: 1 });
+    expect(atcToPayload(hitTo(g('double', true), 21), 'finished').darts[20]).toMatchObject({ segment: 25, multiplier: 2 });
+  });
+  it('settings carry the ring', () => {
+    expect(atcToPayload(g('double'), 'abandoned').settings).toEqual({ bullFinish: false, ring: 'double' });
   });
 });
 
