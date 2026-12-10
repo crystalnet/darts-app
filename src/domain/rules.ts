@@ -1,3 +1,4 @@
+import type { G121Settings } from './game121';
 import type { AtcSettings, X01Settings } from './types';
 
 /**
@@ -39,5 +40,28 @@ export function atcRulesText(s: AtcSettings): string {
     `Hit the numbers 1 to 20 in order${s.bullFinish ? ', then the bull' : ''}.`,
     'Each turn throw 3 darts at your current number; a hit, single, double or triple, moves you on.',
     'The game ends when everyone has had as many turns as the first to finish; the fewest darts wins.',
+  ].join(' ');
+}
+
+// ---- 121 ----
+
+/** Title: `121`, with the round only when several players share it (solo shows its progress in the game). */
+export function g121Title(round: number, multi: boolean): string {
+  return multi ? `121 · Round ${round}` : '121';
+}
+
+export function g121RulesSummary(s: G121Settings): string {
+  return `${s.dartLimit === null ? 'No dart limit' : `${s.dartLimit} darts`} · Double out`;
+}
+
+export function g121RulesText(s: G121Settings, players: number): string {
+  return [
+    'Start at 121 and check out with a double.',
+    s.dartLimit === null
+      ? 'There is no dart limit; a round ends with a checkout.'
+      : `Each player has ${s.dartLimit} darts per round; the round ends when someone checks out or everyone has used their darts.`,
+    'Going below 0, to 1, or to 0 without a double is a bust: the turn ends and your score goes back to where the turn started.',
+    'A checkout raises the next target by 1; otherwise it drops by 1, never below 121.',
+    players > 1 ? `The first to win ${s.roundsToWin} rounds wins.` : `Play ${s.soloRounds} rounds.`,
   ].join(' ');
 }

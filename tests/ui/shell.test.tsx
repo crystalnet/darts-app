@@ -61,10 +61,13 @@ describe('Home', () => {
     expect(navigate).toHaveBeenCalledWith({ name: 'x01-setup' });
   });
 
-  it('an unavailable game is disabled, marked Soon and does not navigate', () => {
+  it('an unavailable game is disabled, marked Soon and does not navigate', async () => {
     const navigate = vi.fn();
     render(<Home navigate={navigate} />);
-    const card = screen.getByRole('button', { name: /121/ }) as HTMLButtonElement;
+    const { GAMES } = await import('../../src/ui/games');
+    const soon = GAMES.find((g) => !g.available);
+    if (!soon) return; // every game has its screens
+    const card = screen.getByRole('button', { name: new RegExp(soon.name) }) as HTMLButtonElement;
     expect(card.disabled).toBe(true);
     expect(card.textContent).toContain('Soon');
     fireEvent.click(card);

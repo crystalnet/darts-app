@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atcRulesSummary, atcRulesText, x01RulesSummary, x01RulesText, x01Title } from '../../src/domain/rules'
+import { atcRulesSummary, atcRulesText, g121RulesSummary, g121RulesText, g121Title, x01RulesSummary, x01RulesText, x01Title } from '../../src/domain/rules'
 
 describe('x01 rules', () => {
   const so = { start: 301, doubleIn: false, doubleOut: false, legsToWin: 1 }
@@ -47,5 +47,26 @@ describe('atc rules', () => {
   it('with bull finish', () => {
     expect(atcRulesSummary({ bullFinish: true })).toBe('1 to 20, bull')
     expect(atcRulesText({ bullFinish: true })).toContain('Hit the numbers 1 to 20 in order, then the bull.')
+  })
+})
+
+describe('121 rules', () => {
+  const s = { start: 121 as const, dartLimit: 9 as const, roundsToWin: 3, soloRounds: 10 }
+  it('title shows the round only with several players', () => {
+    expect(g121Title(2, true)).toBe('121 · Round 2')
+    expect(g121Title(2, false)).toBe('121')
+  })
+  it('summary names the dart limit', () => {
+    expect(g121RulesSummary(s)).toBe('9 darts · Double out')
+    expect(g121RulesSummary({ ...s, dartLimit: null })).toBe('No dart limit · Double out')
+  })
+  it('text explains targets, limit and the end of the game', () => {
+    expect(g121RulesText(s, 2)).toBe(
+      'Start at 121 and check out with a double. Each player has 9 darts per round; the round ends when someone checks out or everyone has used their darts. ' +
+        'Going below 0, to 1, or to 0 without a double is a bust: the turn ends and your score goes back to where the turn started. ' +
+        'A checkout raises the next target by 1; otherwise it drops by 1, never below 121. The first to win 3 rounds wins.',
+    )
+    expect(g121RulesText({ ...s, dartLimit: null }, 1)).toContain('There is no dart limit; a round ends with a checkout.')
+    expect(g121RulesText(s, 1)).toContain('Play 10 rounds.')
   })
 })
