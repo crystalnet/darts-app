@@ -49,20 +49,73 @@ describe('Login', () => {
 });
 
 describe('Home', () => {
-  it('shows resume banner only when a current game exists', () => {
+  it('shows 5 game cards in GAMES order; X01 opens its setup', async () => {
+    const { GAMES } = await import('../../src/ui/games');
+    const navigate = vi.fn();
+    render(<Home navigate={navigate} />);
+    const names = GAMES.map((g) => g.name);
+    const found = screen.getAllByRole('button').filter((b) => names.some((n) => b.textContent?.startsWith(n)));
+    expect(found.map((b) => names.find((n) => b.textContent?.startsWith(n)))).toEqual(names);
+    expect(found).toHaveLength(5);
+    fireEvent.click(screen.getByRole('button', { name: 'X01' }));
+    expect(navigate).toHaveBeenCalledWith({ name: 'x01-setup' });
+  });
+
+  it('an unavailable game is disabled, marked Soon and does not navigate', () => {
+    const navigate = vi.fn();
+    render(<Home navigate={navigate} />);
+    const card = screen.getByRole('button', { name: /121/ }) as HTMLButtonElement;
+    expect(card.disabled).toBe(true);
+    expect(card.textContent).toContain('Soon');
+    fireEvent.click(card);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('shows Resume only when a current game exists and resumes the right screen', () => {
     const { unmount } = render(<Home navigate={vi.fn()} />);
-    expect(screen.queryByText(/Resume game/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Resume game' })).toBeNull();
     unmount();
     localStorage.setItem('darts.current', JSON.stringify({ type: 'atc', game: {} }));
     const navigate = vi.fn();
     render(<Home navigate={navigate} />);
-    fireEvent.click(screen.getByText(/Resume game/));
+    fireEvent.click(screen.getByRole('button', { name: 'Resume game' }));
     expect(navigate).toHaveBeenCalledWith({ name: 'atc-game' });
+  });
+
+  it('an unknown stored game type renders no Resume card and does not crash', () => {
+    localStorage.setItem('darts.current', JSON.stringify({ type: 'mystery', game: {} }));
+    render(<Home navigate={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Resume game' })).toBeNull();
+  });
+
+  it('About opens a dialog with the photo credits', () => {
+    render(<Home navigate={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'About' }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.textContent).toContain('Diliff');
+    expect(dialog.textContent).toContain('CC BY 3.0');
+  });
+
+  it('bottom nav Stats navigates to stats', () => {
+    const navigate = vi.fn();
+    render(<Home navigate={navigate} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Stats' }));
+    expect(navigate).toHaveBeenCalledWith({ name: 'stats' });
   });
 
   it('has no Players button (players are managed in the game setups)', () => {
     render(<Home navigate={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Players' })).toBeNull();
+  });
+});
+
+describe('Login layout', () => {
+  it('Log in is a bottom action tied to the form (Enter submits)', () => {
+    const { container } = render(<Login onLoggedIn={vi.fn()} />);
+    const btn = screen.getByRole('button', { name: 'Log in' });
+    expect(btn.getAttribute('form')).toBe('login-form');
+    expect(container.querySelector('form#login-form')).toBeTruthy();
+    expect(btn.closest('.app-screen__bottom')).toBeTruthy();
   });
 });
 

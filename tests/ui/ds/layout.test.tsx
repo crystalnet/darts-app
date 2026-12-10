@@ -152,3 +152,34 @@ it('safe-area: body pads horizontally only; frames own the vertical insets', () 
     expect(rule).toMatch(/padding-bottom: env\(safe-area-inset-bottom\)/)
   }
 })
+
+it('AppScreen backdrop is aria-hidden and outside main', () => {
+  const { container } = render(
+    <AppScreen backdrop={<i data-testid="art" />}>
+      <p>body</p>
+    </AppScreen>,
+  )
+  const art = screen.getByTestId('art')
+  const wrap = art.closest('.app-screen__backdrop')!
+  expect(wrap.getAttribute('aria-hidden')).toBe('true')
+  expect(container.querySelector('main')!.contains(art)).toBe(false)
+})
+
+it('AppScreen center option centres the body', () => {
+  const { container } = render(
+    <AppScreen center>
+      <p>body</p>
+    </AppScreen>,
+  )
+  expect(container.querySelector('main')!.className).toContain('app-screen__body--center')
+})
+
+it('GameCard disabled is not clickable and shows Soon', () => {
+  const onClick = vi.fn()
+  render(<GameCard meta={GAMES[2]} disabled onClick={onClick} />)
+  const btn = screen.getByRole('button', { name: /121/ }) as HTMLButtonElement
+  expect(btn.disabled).toBe(true)
+  fireEvent.click(btn)
+  expect(onClick).not.toHaveBeenCalled()
+  expect(screen.getByText('Soon')).toBeTruthy()
+})
