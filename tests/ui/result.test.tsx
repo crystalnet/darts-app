@@ -31,6 +31,45 @@ it('saveFinished enqueues once per game id and clears current', () => {
   expect(loadCurrent()).toBeNull()
 })
 
+it('save, undo last dart, save again keeps ONE payload with the final throws', () => {
+  const extra = { ...x01.game.throws[0], dartNo: 2 as const }
+  const first: CurrentGame = { type: 'x01', game: { ...x01.game, throws: [x01.game.throws[0], extra] } }
+  saveFinished(first)
+  saveFinished(x01) // undo removed the second dart, then finished again
+  const p = pending()
+  expect(p).toHaveLength(1)
+  expect(p[0].darts).toHaveLength(1)
+})
+
+it('storage failure returns false and keeps current; a later call succeeds', () => {
+  saveCurrent(x01)
+  const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('quota')
+  })
+  expect(saveFinished(x01)).toBe(false)
+  spy.mockRestore()
+  expect(loadCurrent()).not.toBeNull()
+  expect(saveFinished(x01)).toBe(true)
+  expect(pending()).toHaveLength(1)
+  expect(loadCurrent()).toBeNull()
+})
+
+it('rematch handles 1 player, 2 players and atc', () => {
+  const one = { ...x01, game: { ...x01.game, playerIds: ['a'] } }
+  const two = { ...x01, game: { ...x01.game, playerIds: ['a', 'b'] } }
+  expect(rematch(one).game.playerIds).toEqual(['a'])
+  expect(rematch(two).game.playerIds).toEqual(['b', 'a'])
+  const atc: CurrentGame = {
+    type: 'atc',
+    game: { id: 'g2', settings: { bullFinish: true }, playerIds: ['a', 'b'], throws: [], startedAt: '2026-01-01T00:00:00.000Z' },
+  }
+  const r = rematch(atc)
+  expect(r.type).toBe('atc')
+  expect(r.game.playerIds).toEqual(['b', 'a'])
+  expect(r.game.settings).toEqual({ bullFinish: true })
+  expect(r.game.id).not.toBe('g2')
+})
+
 it('rematch rotates players, keeps settings, fresh id, no throws', () => {
   const r = rematch(x01)
   expect(r.type).toBe('x01')

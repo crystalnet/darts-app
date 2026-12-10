@@ -2,19 +2,14 @@ import type { CurrentGame } from '../storage/localGame';
 import { clearCurrent } from '../storage/localGame';
 import { finishCurrent } from './finishCurrent';
 
-/** Game ids already queued this session, so re-renders or double taps never enqueue twice. */
-const saved = new Set<string>();
-
 /**
- * Autosave when the result screen is left: queues the finished game once per
- * game id and clears the current game. Returns false if storage failed (the
- * current game is kept then, and a later call retries).
+ * Autosave when the result screen is left. enqueue replaces an entry with the
+ * same game id, so this is idempotent and always sends the latest state (also
+ * after finish -> Undo last dart -> finish). Clears the current game only on
+ * success; returns false if storage failed (current is kept, a later call retries).
  */
 export function saveFinished(c: CurrentGame): boolean {
-  if (!saved.has(c.game.id)) {
-    if (!finishCurrent(c)) return false;
-    saved.add(c.game.id);
-  }
+  if (!finishCurrent(c)) return false;
   clearCurrent();
   return true;
 }
