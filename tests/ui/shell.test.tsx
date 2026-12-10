@@ -61,18 +61,7 @@ describe('Home', () => {
     expect(navigate).toHaveBeenCalledWith({ name: 'x01-setup' });
   });
 
-  it('an unavailable game is disabled, marked Soon and does not navigate', async () => {
-    const navigate = vi.fn();
-    render(<Home navigate={navigate} />);
-    const { GAMES } = await import('../../src/ui/games');
-    const soon = GAMES.find((g) => !g.available);
-    if (!soon) return; // every game has its screens
-    const card = screen.getByRole('button', { name: new RegExp(soon.name) }) as HTMLButtonElement;
-    expect(card.disabled).toBe(true);
-    expect(card.textContent).toContain('Soon');
-    fireEvent.click(card);
-    expect(navigate).not.toHaveBeenCalled();
-  });
+  // the "Soon" behaviour of an unavailable game is covered in home-soon.test.tsx (with a mocked GAMES)
 
   it('shows Resume only when a current game exists and resumes the right screen', () => {
     const { unmount } = render(<Home navigate={vi.fn()} />);

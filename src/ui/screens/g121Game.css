@@ -20,3 +20,21 @@
   color: var(--on-var);
   font-size: var(--fs-small);
 }
+/* The aim slot takes the height left over (capped); the board hides below 120px, the route text stays. */
+.g121 {
+  justify-content: center;
+}
+.g121__aim {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: calc(var(--tap) * 3);
+  container: g121board / size;
+}
+.g121__aim > * {
+  height: 100%;
+}
+@container g121board (max-height: 119px) {
+  .g121__aim .dartboard {
+    display: none;
+  }
+}

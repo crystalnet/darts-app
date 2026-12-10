@@ -216,7 +216,11 @@ export default function G121Game({ navigate }: { navigate: Navigate }) {
             </span>
             <DartDots thrown={(view.dartNo - 1) as 0 | 1 | 2} />
           </div>
-          {route && <CheckoutAim route={route} />}
+          {route && (
+            <div className="g121__aim">
+              <CheckoutAim route={route} />
+            </div>
+          )}
           {multi ? (
             <PlayerStrip
               items={others.map((id, i) => ({

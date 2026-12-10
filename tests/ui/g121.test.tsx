@@ -111,6 +111,38 @@ describe('G121Game', () => {
     expect(screen.getByRole('dialog', { name: 'Anna' })).toBeTruthy();
     expect(screen.getByText('Rounds won')).toBeTruthy();
     expect(screen.getByText('Highest checkout')).toBeTruthy();
+    // no input behind the sheet: a dart and Undo change nothing
+    const state = () => [screen.getByTestId('g121-remaining').textContent, document.body.textContent?.match(/\d+ darts? left/)?.[0]];
+    const before = state();
+    key('20');
+    expect(state()).toEqual(before);
+    expect((screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(state()).toEqual(before);
+    expect(loadCurrent()?.game.throws).toHaveLength(0);
+  });
+
+  it('a dart is blocked and Undo does nothing while the sheet is open', () => {
+    seed(['p1', 'p2']);
+    render(<G121Game navigate={vi.fn()} />);
+    key('20'); // one dart thrown, so Undo is enabled
+    fireEvent.click(screen.getByRole('button', { name: /^Anna/ }));
+    const remaining = screen.getByTestId('g121-remaining').textContent;
+    key('19');
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByTestId('g121-remaining').textContent).toBe(remaining);
+    expect(loadCurrent()?.game.throws).toHaveLength(1);
+  });
+
+  it('the back arrow on the result saves the finished game, then goes home', () => {
+    seed(['p1', 'p2'], { roundsToWin: 1 });
+    const navigate = vi.fn();
+    render(<G121Game navigate={navigate} />);
+    checkout121();
+    expect(pending()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(pending()[0]).toMatchObject({ id: 'g1', type: '121', status: 'finished', winnerPlayerId: 'p1' });
+    expect(navigate).toHaveBeenCalledWith({ name: 'home' });
   });
 
   it('the result shows rounds won and best checkout, and plays again', () => {
