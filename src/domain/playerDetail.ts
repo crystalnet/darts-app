@@ -2,7 +2,7 @@ import { x01ToPayload } from './game';
 import { deriveAtc } from './atc';
 import { playerStats } from './stats';
 import { deriveX01 } from './x01';
-import type { AtcGame, Dart, GameDarts, X01Game } from './types';
+import type { AtcGame, Dart, DartRow, GameDarts, X01Game, X01View } from './types';
 
 /** One turn of a player, in throw order. A bust turn scores 0 and leaves the score unchanged. */
 export interface X01TurnDetail {
@@ -26,17 +26,32 @@ export interface X01PlayerDetail {
   turns: X01TurnDetail[];
 }
 
-/** Details of one player in an X01 game; averages come from the shared stats module. */
+/** Details of one player in an X01 game. */
 export function x01PlayerDetail(g: X01Game, playerId: string): X01PlayerDetail {
+  return x01PlayerDetails(g)[playerId];
+}
+
+/** Details of every player; the game is replayed and converted once, not once per player. */
+export function x01PlayerDetails(g: X01Game): Record<string, X01PlayerDetail> {
   const view = deriveX01(g);
+  const status = view.finished ? 'finished' : 'abandoned';
+  const darts = x01ToPayload(g, status, view.winnerId).darts;
+  return Object.fromEntries(g.playerIds.map((id) => [id, detailFor(g, view, status, darts, id)]));
+}
+
+function detailFor(
+  g: X01Game,
+  view: X01View,
+  status: 'finished' | 'abandoned',
+  allDarts: DartRow[],
+  playerId: string,
+): X01PlayerDetail {
   const mine = g.throws.filter((t) => t.playerId === playerId);
 
   // Averages: same function as the Stats screen, fed with this player's darts of this game.
-  const rows = x01ToPayload(g, view.finished ? 'finished' : 'abandoned', view.winnerId).darts.filter(
-    (d) => d.playerId === playerId,
-  );
+  const rows = allDarts.filter((d) => d.playerId === playerId);
   const gd: GameDarts = {
-    gameId: g.id, type: 'x01', status: view.finished ? 'finished' : 'abandoned', startedAt: g.startedAt,
+    gameId: g.id, type: 'x01', status, startedAt: g.startedAt,
     winnerPlayerId: view.winnerId, doubleOut: g.settings.doubleOut, bullFinish: false, settings: {}, darts: rows,
   };
   const { threeDartAvg, first9Avg } = playerStats([gd]).x01.totals;

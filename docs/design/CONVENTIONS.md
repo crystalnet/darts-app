@@ -28,7 +28,7 @@ Four semantic tokens on the 4/8/12/16/24 scale. Use them for every `gap`, `paddi
 - `--space-section` (24px): between blocks (scoreboard to aim board to keys, heading to list).
 - `--space-group` (12px): inside a block, e.g. between cards in a list.
 - `--space-tight` (8px): key grids, chips, badges.
-Raw `--sp-*` only inside `ds/atoms/` where a finer step is needed (`--sp-1`, 4px). No raw px/rem. The no-scroll rule wins over spacing; keys keep `--tap`.
+`--sp-1` (4px, hairline steps) only inside `ds/` CSS, never in screen CSS; `--sp-2..6` only inside `ds/atoms/`. No raw lengths of any unit, also not in `var()` fallbacks. Game frames separate bar, status, main and input with `--space-section`. The no-scroll rule wins over spacing; keys keep `--tap`.
 
 ## Information architecture
 Main screen shows the main info (what's left, average if room). Details live one tap away in a sheet: tapping a player card (or a result row) opens `PlayerStatsSheet`, read-only; input is blocked while it is open.

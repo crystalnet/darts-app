@@ -35,7 +35,8 @@
   .scoreboard__mini-score { font-size: var(--fs-title); }
 }
 
-/* The average goes first, a little before the rows compact: it only shows when there is room. */
-@container game-main (max-height: 470px) {
+/* Only the strip minis drop the average, when a mini is too narrow for it (judged on the mini itself, not the game height). */
+.scoreboard__mini { container: mini / inline-size; }
+@container mini (max-width: 56px) {
   .scoreboard__avg { display: none; }
 }

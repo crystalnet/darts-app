@@ -158,6 +158,8 @@
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
   overflow: hidden;
+  /* section spacing between bar, status, main and input */
+  gap: var(--space-section);
   background: var(--surface);
   color: var(--on-surface);
   /* named so the keys (outside main) can compact on short screens */

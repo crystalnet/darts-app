@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../../api/client';
 import { suggestCheckout } from '../../domain/checkout';
 import { x01ToPayload } from '../../domain/game';
-import { x01PlayerDetail } from '../../domain/playerDetail';
+import { x01PlayerDetails } from '../../domain/playerDetail';
 import { addX01Dart, deriveX01, undoX01 } from '../../domain/x01';
 import type { Dart, X01Game as Game } from '../../domain/types';
 import { clearCurrent, loadCurrent, saveCurrent } from '../../storage/localGame';
@@ -46,6 +46,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   useEffect(() => () => clearTimeout(bustTimer.current), []);
 
   if (!game || !view) return null;
+  const details = x01PlayerDetails(game); // one replay for cards, result rows and the sheet
 
   const update = (g: Game) => {
     saveCurrent({ type: 'x01', game: g });
@@ -129,7 +130,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
 
   if (finished) {
     const rows = game.playerIds.map((id) => {
-      const d = x01PlayerDetail(game, id);
+      const d = details[id];
       return { id, name: nameOf(id), legs: d.legsWon, darts: d.dartsThrown, avg: d.threeDartAvg };
     });
     return (
@@ -176,15 +177,24 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   return (
     <GameLayout
       title={`${start} · Leg ${view.leg}`}
+      titleExtra={
+        (doubleIn || doubleOut) && (
+          <>
+            {doubleIn && <Badge>DI</Badge>}
+            {doubleOut && <Badge>DO</Badge>}
+          </>
+        )
+      }
       onBack={() => navigate({ name: 'home' })}
       onQuit={quit}
+      // the status row exists only while there is a message (bust, leg won, save failed)
       status={
-        <StatusRow>
-          {doubleIn && <Badge>DI</Badge>}
-          {doubleOut && <Badge>DO</Badge>}
-          {bustId ? <Banner tone="bust">BUST</Banner> : notice && <Banner tone="pass">{notice}</Banner>}
-          {saveFailed && <Banner tone="bust">Could not save game on this device</Banner>}
-        </StatusRow>
+        (bustId || notice || saveFailed) && (
+          <StatusRow>
+            {bustId ? <Banner tone="bust">BUST</Banner> : notice && <Banner tone="pass">{notice}</Banner>}
+            {saveFailed && <Banner tone="bust">Could not save game on this device</Banner>}
+          </StatusRow>
+        )
       }
       main={
         <Stack>
@@ -193,12 +203,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
             view={view}
             nameOf={nameOf}
             bustPlayerId={bustId}
-            avg={Object.fromEntries(
-              game.playerIds.map((id) => {
-                const d = x01PlayerDetail(game, id);
-                return [id, d.dartsThrown ? d.threeDartAvg : null];
-              }),
-            )}
+            avg={Object.fromEntries(game.playerIds.map((id) => [id, details[id].dartsThrown ? details[id].threeDartAvg : null]))}
             onSelect={setDetailId}
           />
           {route && <CheckoutAim route={route} />}

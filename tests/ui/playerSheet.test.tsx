@@ -138,15 +138,37 @@ describe('X01 player detail sheet', () => {
   });
 });
 
+describe('X01 header and status row', () => {
+  it('shows DI/DO next to the title and renders no status row without a message', () => {
+    const g = seedX01(301, ['p1', 'p2']);
+    saveCurrent({ type: 'x01', game: { ...g, settings: { ...g.settings, doubleIn: true } } });
+    const { container } = render(<X01Game navigate={vi.fn()} />);
+    const bar = container.querySelector('.game__bar')!;
+    expect(bar.textContent).toContain('301 · Leg 1');
+    expect(within(bar as HTMLElement).getByText('DI')).toBeTruthy();
+    expect(within(bar as HTMLElement).getByText('DO')).toBeTruthy();
+    expect(container.querySelector('.game__status')).toBeNull();
+  });
+
+  it('shows the status row for a bust message', () => {
+    seedX01(40, ['p1', 'p2'], S(20));
+    const { container } = render(<X01Game navigate={vi.fn()} />);
+    expect(container.querySelector('.game__status')).toBeNull();
+    key('20'); // single 20 leaves 0 without a double: bust
+    expect(container.querySelector('.game__status')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toBe('BUST');
+  });
+});
+
 describe('ATC player detail sheet', () => {
   const mk = (ids: string[]): AG => ({ id: 'g1', settings: { bullFinish: false }, playerIds: ids, throws: [], startedAt: '2026-01-01T00:00:00Z' });
   const run = (g: AG, ...hits: boolean[]) => hits.reduce(addAtcDart, g);
 
-  it('tapping a player row opens target, hit rate, darts and darts per target', () => {
+  it('tapping a player in the strip opens target, hit rate, darts and darts per target', () => {
     // p1: miss miss hit(1) | p2: 3 misses | p1 now on 2
     saveCurrent({ type: 'atc', game: run(mk(['p1', 'p2']), false, false, true, false, false, false) });
     render(<AtcGame navigate={vi.fn()} />);
-    key('Konsti');
+    key('Konsti 2'); // strip item: name + current target
     const dialog = screen.getByRole('dialog', { name: 'Konsti' });
     const d = within(dialog);
     const fact = (label: string) => d.getByText(label).nextSibling?.textContent;
@@ -163,10 +185,20 @@ describe('ATC player detail sheet', () => {
   it('no input while the sheet is open', () => {
     saveCurrent({ type: 'atc', game: mk(['p1']) });
     render(<AtcGame navigate={vi.fn()} />);
-    key('Konsti');
+    key('Konsti 1');
     key('Hit');
     key('Close');
     expect(screen.getByTestId('atc-target').textContent).toBe('1');
+  });
+
+  it('in-game shows a tappable player strip (current filled, next badge) and no table', () => {
+    saveCurrent({ type: 'atc', game: mk(['p1', 'p2']) });
+    const { container } = render(<AtcGame navigate={vi.fn()} />);
+    expect(container.querySelector('table')).toBeNull();
+    const strip = container.querySelector('.pstrip')!;
+    expect(strip.querySelectorAll('button')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Konsti 1' }).getAttribute('aria-current')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Anna 1' }).textContent).toContain('next');
   });
 
   it('result row opens the sheet for the finished game', () => {

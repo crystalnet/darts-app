@@ -1,0 +1,12 @@
+/* PlayerStrip. Tokens only. Every item is at least a tap high. */
+.pstrip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-1); }
+.pstrip__item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1);
+  min-height: var(--tap); padding: var(--space-tight) var(--sp-1);
+  background: var(--sc); border: 2px solid transparent; border-radius: var(--r-m);
+  color: inherit; font: inherit; font-size: var(--fs-small); cursor: pointer;
+}
+.pstrip__item[aria-current='true'] { background: var(--current); border-color: var(--primary); color: var(--on-pc); }
+.pstrip__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--on-var); }
+.pstrip__item[aria-current='true'] .pstrip__name { color: var(--on-pc); }
+.pstrip__value { font-family: var(--font-num); font-size: var(--fs-title); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }

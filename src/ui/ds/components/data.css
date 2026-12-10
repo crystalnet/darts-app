@@ -45,15 +45,13 @@
 @container game-main (max-height: 480px) {
   .datatable { font-size: var(--fs-small); }
   .datatable__cell { padding: var(--sp-1) var(--space-tight); }
-  .datatable__rowbtn { min-height: 0; padding: var(--sp-1) var(--space-tight); }
 }
 
-/* Clickable rows: first cell holds a button that fills it (tap size outside compact tables) */
+/* Clickable rows: first cell holds a button that fills it (always at least a tap high, compact or not) */
 .datatable__row--click { cursor: pointer; }
 .datatable__rowbtn {
   display: block; width: 100%; min-height: var(--tap); padding: var(--space-group) var(--space-tight); border: 0; background: none;
   color: inherit; font: inherit; text-align: start; cursor: pointer;
 }
 .datatable td.datatable__cell--btn { padding: 0; }
-.datatable--compact .datatable__rowbtn { min-height: 0; padding: var(--space-tight); }
 .datatable__row--click:focus-within { outline: 2px solid var(--primary); outline-offset: -2px; }

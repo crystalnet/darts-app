@@ -6,9 +6,11 @@ import '../components/layouts.css'
 
 type Props = {
   title: string
+  /** small parts next to the title (e.g. DI/DO badges) */
+  titleExtra?: ReactNode
   onBack: () => void
   onQuit: () => void
-  status?: ReactNode
+  status?: ReactNode | false
   main: ReactNode
   input: ReactNode
   onUndo: () => void
@@ -16,13 +18,14 @@ type Props = {
 }
 
 /** Game frame: no scrolling. Back top left, Quit (red, confirmed) top right, Undo directly below the input. */
-export function GameLayout({ title, onBack, onQuit, status, main, input, onUndo, canUndo }: Props) {
+export function GameLayout({ title, titleExtra, onBack, onQuit, status, main, input, onUndo, canUndo }: Props) {
   const [confirming, setConfirming] = useState(false)
   return (
     <div className="game">
       <div className="game__bar">
         <TopBar
           title={title}
+          titleExtra={titleExtra}
           onBack={onBack}
           action={
             <Button variant="danger-text" onClick={() => setConfirming(true)}>

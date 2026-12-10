@@ -10,6 +10,7 @@ import { BigNumber, DartDots } from '../ds/atoms';
 import { DataTable, type Column } from '../ds/components/DataTable';
 import Dartboard from '../ds/components/dartboard/Dartboard';
 import { HitMissPad } from '../ds/components/HitMissPad';
+import { PlayerStrip } from '../ds/components/PlayerStrip';
 import { ResultPanel } from '../ds/components/ResultPanel';
 import { Banner, TopBar } from '../ds/molecules';
 import { AppScreen } from '../ds/templates/AppScreen';
@@ -148,6 +149,7 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
   const cur = view.currentPlayerId;
   const target = view.target[cur];
   const multi = game.playerIds.length > 1;
+  const nextId = game.playerIds[(game.playerIds.indexOf(cur) + 1) % game.playerIds.length];
 
   const status = warn ? (
     <Banner tone="bust">Could not save game on this device</Banner>
@@ -178,13 +180,15 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
             </div>
             <DartDots thrown={(view.dartNo - 1) as 0 | 1 | 2} />
           </div>
-          <DataTable
-            columns={[nameCol, { key: 'target', label: 'Target', align: 'end' }, dartsCol]}
-            rows={rows(view, false)}
-            rowKey={(r) => r.id}
-            highlightRow={(r) => r.id === cur}
-            onRowClick={(r) => setDetailId(r.id)}
-            compact
+          <PlayerStrip
+            items={game.playerIds.map((id) => ({
+              id,
+              name: nameOf(id),
+              value: targetLabel(view.target[id]),
+              current: id === cur,
+              next: multi && id === nextId,
+            }))}
+            onSelect={setDetailId}
           />
           {sheet}
         </div>
