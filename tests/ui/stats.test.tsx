@@ -63,11 +63,12 @@ describe('Stats', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'X01' }))
 
     // dropdown: open, search, pick
-    fireEvent.click(screen.getByRole('button', { name: 'Player' }))
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search player' }), { target: { value: 'kon' } })
-    expect(screen.getAllByRole('option')).toHaveLength(1)
-    fireEvent.click(screen.getByRole('option', { name: 'Konsti' }))
-    expect(screen.queryByRole('listbox')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Player/ }))
+    const dialog = screen.getByRole('dialog', { name: 'Choose player' })
+    fireEvent.change(within(dialog).getByRole('searchbox', { name: 'Search player' }), { target: { value: 'kon' } })
+    expect(within(dialog).getAllByRole('button', { name: /Konsti|Anna/ })).toHaveLength(1)
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Konsti/ }))
+    expect(screen.queryByRole('dialog')).toBeNull()
     await screen.findByText('70.0')
     expect(api.stats).toHaveBeenCalledWith('p1')
   })

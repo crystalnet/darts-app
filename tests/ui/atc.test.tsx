@@ -40,6 +40,9 @@ const playOut = (g: G): G => {
   return g;
 };
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+/** player row button: its name also holds the throw order and the Me badge */
+const row = (name: string, pressed?: boolean) =>
+  screen.getByRole('button', { name: new RegExp(`^\\d*${name}(Me)?$`), pressed });
 const curName = () => document.querySelector('.atc-game__name')?.textContent;
 const target = () => screen.getByTestId('atc-target').textContent;
 
@@ -57,7 +60,8 @@ describe('AtcSetup', () => {
     const navigate = vi.fn();
     render(<AtcSetup navigate={navigate} />);
     await waitFor(() => expect(api.players).toHaveBeenCalled());
-    fireEvent.click(await screen.findByRole('button', { name: 'Ben' }));
+    await screen.findByText('Ben');
+    fireEvent.click(row('Ben'));
     click('Start');
     expect(navigate).toHaveBeenCalledWith({ name: 'atc-game' });
     const c = loadCurrent();
@@ -67,7 +71,7 @@ describe('AtcSetup', () => {
 
   it('bull-finish toggle reaches 25 in the game', async () => {
     render(<AtcSetup navigate={vi.fn()} />);
-    fireEvent.click(await screen.findByLabelText(/Finish on bull/));
+    fireEvent.click(await screen.findByRole('switch', { name: /Finish on bull/ }));
     click('Start');
     const c = loadCurrent();
     expect(c?.game.settings).toEqual({ bullFinish: true });
@@ -86,20 +90,22 @@ describe('AtcSetup', () => {
 });
 
 describe('AtcSetup with a game in progress', () => {
-  const ASK = 'A game is in progress. Save it and start a new one?';
   const queued = () => vi.mocked(enqueue).mock.calls[0][0];
   const startNew = async () => {
-    await screen.findByRole('button', { name: 'Anna', pressed: true });
+    await screen.findByRole('button', { name: /^1Anna/, pressed: true });
     click('Start');
+    click('Start new game');
   };
 
   it('cancel keeps the old game and stays on setup', async () => {
     seed(addAtcDart(mk(['a']), true));
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const navigate = vi.fn();
     render(<AtcSetup navigate={navigate} />);
-    await startNew();
-    expect(confirm).toHaveBeenCalledWith(ASK);
+    await screen.findByRole('button', { name: /^1Anna/, pressed: true });
+    click('Start');
+    expect(screen.getByRole('dialog', { name: 'Replace the running game?' })).toBeTruthy();
+    click('Cancel');
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(loadCurrent()?.game.id).toBe('g1');
     expect(enqueue).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
@@ -107,7 +113,6 @@ describe('AtcSetup with a game in progress', () => {
 
   it('OK queues the running game as abandoned and starts the new one', async () => {
     seed(addAtcDart(mk(['a', 'b']), true));
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const navigate = vi.fn();
     render(<AtcSetup navigate={navigate} />);
     await startNew();
@@ -121,7 +126,6 @@ describe('AtcSetup with a game in progress', () => {
 
   it('OK queues a completed-but-unsaved game as finished', async () => {
     seed(playOut(mk(['a'])));
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<AtcSetup navigate={vi.fn()} />);
     await startNew();
     expect(queued()).toMatchObject({ id: 'g1', status: 'finished', winnerPlayerId: 'a' });
@@ -129,7 +133,6 @@ describe('AtcSetup with a game in progress', () => {
 
   it('OK with an untouched old game queues nothing', async () => {
     seed(mk(['a']));
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const navigate = vi.fn();
     render(<AtcSetup navigate={navigate} />);
     await startNew();
@@ -139,7 +142,6 @@ describe('AtcSetup with a game in progress', () => {
 
   it('keeps the old game and warns when it cannot be queued', async () => {
     seed(addAtcDart(mk(['a']), true));
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     vi.mocked(enqueue).mockReturnValueOnce(false);
     const navigate = vi.fn();
     render(<AtcSetup navigate={navigate} />);

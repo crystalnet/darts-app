@@ -206,6 +206,10 @@ div.player-row__main {
 button.list-row {
   cursor: pointer;
 }
+.list-row.is-selected {
+  background: var(--sec-c);
+  color: var(--on-sec-c);
+}
 .list-row__text {
   display: flex;
   flex-direction: column;
