@@ -102,3 +102,16 @@ it('ResultPanel renders headline, table and wired buttons', () => {
   expect(onHome).toHaveBeenCalledOnce()
   expect(onUndo).toHaveBeenCalledOnce()
 })
+
+it.each([
+  { type: '121', game: { id: 'n1', settings: { start: 121, dartLimit: null, roundsToWin: 1, soloRounds: 5 }, playerIds: ['a', 'b'], throws: [], startedAt: 'x' } },
+  { type: 'shanghai', game: { id: 'n2', settings: { rounds: 7 }, playerIds: ['a', 'b'], throws: [], startedAt: 'x' } },
+  { type: 'halveit', game: { id: 'n3', settings: { targets: [{ kind: 'bull' }] }, playerIds: ['a', 'b'], throws: [], startedAt: 'x' } },
+] as CurrentGame[])('rematch works for $type', (c) => {
+  const r = rematch(c)
+  expect(r.type).toBe(c.type)
+  expect(r.game.id).not.toBe(c.game.id)
+  expect(r.game.playerIds).toEqual(['b', 'a'])
+  expect(r.game.throws).toEqual([])
+  expect(r.game.settings).toEqual(c.game.settings)
+})

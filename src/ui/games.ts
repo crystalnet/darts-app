@@ -11,13 +11,13 @@ export interface GameMeta {
   available: boolean;
 }
 
-// Home order. 121, Shanghai and Halve-It point at 'home' until Part B adds their screens.
+// Home order. 121, Shanghai and Halve-It stay unavailable until their screens (Task B7) land.
 export const GAMES: GameMeta[] = [
   { key: 'x01', name: 'X01', image: 'img/games/x01.webp', setup: 'x01-setup', game: 'x01-game', available: true },
   { key: 'atc', name: 'Around the Clock', image: 'img/games/atc.webp', setup: 'atc-setup', game: 'atc-game', available: true },
-  { key: '121', name: '121', image: 'img/games/121.webp', setup: 'home', game: 'home', available: false },
-  { key: 'shanghai', name: 'Shanghai', image: 'img/games/shanghai.webp', setup: 'home', game: 'home', available: false },
-  { key: 'halveit', name: 'Halve-It', image: 'img/games/halveit.webp', setup: 'home', game: 'home', available: false },
+  { key: '121', name: '121', image: 'img/games/121.webp', setup: '121-setup', game: '121-game', available: false },
+  { key: 'shanghai', name: 'Shanghai', image: 'img/games/shanghai.webp', setup: 'shanghai-setup', game: 'shanghai-game', available: false },
+  { key: 'halveit', name: 'Halve-It', image: 'img/games/halveit.webp', setup: 'halveit-setup', game: 'halveit-game', available: false },
 ];
 
 export function findGame(key: GameKey): GameMeta {
