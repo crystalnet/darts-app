@@ -182,24 +182,66 @@ describe('X01Game', () => {
     expect(screen.getByTestId('remaining-p1').textContent).toBe('40');
   });
 
-  it('shows a checkout hint', () => {
+  it('shows the aim board and route only on a finish', () => {
     seed(40);
+    const { unmount } = render(<X01Game navigate={vi.fn()} />);
+    expect(screen.getByRole('img', { name: 'Target D20' })).toBeTruthy();
+    expect(screen.getByText('D20')).toBeTruthy();
+    unmount();
+    cleanup();
+    seed(301);
     render(<X01Game navigate={vi.fn()} />);
-    expect(screen.getByText('Checkout: D20')).toBeTruthy();
+    expect(screen.queryByRole('img', { name: /Target/ })).toBeNull();
+    expect(screen.queryByText(/aim/i)).toBeNull();
   });
 
-  it('finishes a leg, shows the result, enqueues once on Save', async () => {
+  it('joins a multi-dart route with a dot', () => {
+    seed(98); // T20 + D19
+    render(<X01Game navigate={vi.fn()} />);
+    expect(screen.getByText('T20 · D19')).toBeTruthy();
+  });
+
+  it('4 players: one big current card, the others in a strip in turn order, next first', () => {
+    seed(301, ['p1', 'p2', 'p3', 'p4']);
+    const { container } = render(<X01Game navigate={vi.fn()} />);
+    expect(container.querySelectorAll('.is-current-card')).toHaveLength(1);
+    const strip = [...container.querySelectorAll('.scoreboard__strip > *')];
+    expect(strip.map((e) => e.getAttribute('data-player'))).toEqual(['p2', 'p3', 'p4']);
+    expect(strip[0].textContent).toContain('next');
+    expect(strip[1].textContent).not.toContain('next');
+    key('20'); key('20'); key('20');
+    const after = [...container.querySelectorAll('.scoreboard__strip > *')];
+    expect(after.map((e) => e.getAttribute('data-player'))).toEqual(['p3', 'p4', 'p1']);
+    expect(after[0].textContent).toContain('next');
+  });
+
+  it('2 players: two cards, no strip', () => {
+    seed(301, ['p1', 'p2']);
+    const { container } = render(<X01Game navigate={vi.fn()} />);
+    expect(container.querySelector('.scoreboard__strip')).toBeNull();
+    expect(container.querySelectorAll('.scoreboard__card')).toHaveLength(2);
+    expect(container.querySelectorAll('.is-current-card')).toHaveLength(1);
+  });
+
+  it('shows this turn\'s darts as chips on the current card', () => {
+    seed(301, ['p1', 'p2']);
+    const { container } = render(<X01Game navigate={vi.fn()} />);
+    key('Triple'); key('20');
+    expect(container.querySelector('[aria-current="true"] .dart-chip')?.textContent).toBe('T20');
+  });
+
+  it('finishes a leg, shows the result, enqueues once on Home', async () => {
     seed(40, ['p1']);
     const navigate = vi.fn();
     render(<StrictMode><X01Game navigate={navigate} /></StrictMode>);
     key('Double');
     key('20');
-    expect(screen.getByText(/Konsti wins/)).toBeTruthy();
+    expect(screen.getByText('Konsti wins')).toBeTruthy();
     // nothing is queued until Save; the game stays resumable
     expect(enqueue).not.toHaveBeenCalled();
     expect(loadCurrent()).not.toBeNull();
-    key('Save');
-    key('Save');
+    key('Home');
+    key('Home');
     expect(enqueue).toHaveBeenCalledTimes(1);
     const q = pending();
     expect(q).toHaveLength(1);
@@ -252,20 +294,62 @@ describe('X01Game', () => {
     render(<X01Game navigate={navigate} />);
     key('Double');
     key('20');
-    key('Save');
+    key('Home');
     expect(navigate).not.toHaveBeenCalled();
     expect(screen.getByText('Could not save game on this device')).toBeTruthy();
     expect(loadCurrent()).not.toBeNull();
   });
 
+  it('Play again saves the result and starts a rematch with rotated players', async () => {
+    seed(40, ['p1', 'p2']);
+    const navigate = vi.fn();
+    render(<X01Game navigate={navigate} />);
+    key('Double'); key('20');
+    expect(screen.getByRole('table')).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'Avg' })).toBeTruthy();
+    key('Play again');
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(enqueue).mock.calls[0][0]).toMatchObject({ id: 'g1', status: 'finished', winnerPlayerId: 'p1' });
+    const cur = loadCurrent();
+    expect(cur?.type === 'x01' && cur.game.id).not.toBe('g1');
+    expect(cur?.type === 'x01' && cur.game.playerIds).toEqual(['p2', 'p1']);
+    expect(cur?.type === 'x01' && cur.game.throws).toEqual([]);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(screen.getByTestId('remaining-p2').textContent).toBe('40');
+  });
+
+  it('the back arrow leaves the game resumable', () => {
+    seed(301);
+    const navigate = vi.fn();
+    render(<X01Game navigate={navigate} />);
+    key('20');
+    key('Back');
+    expect(navigate).toHaveBeenCalledWith({ name: 'home' });
+    expect(loadCurrent()).not.toBeNull();
+    expect(enqueue).not.toHaveBeenCalled();
+  });
+
+  it('quit asks first and does nothing on cancel', () => {
+    seed(301);
+    const navigate = vi.fn();
+    render(<X01Game navigate={navigate} />);
+    key('20');
+    key('Quit');
+    expect(screen.getByRole('dialog', { name: 'Quit this game?' })).toBeTruthy();
+    key('Cancel');
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(loadCurrent()).not.toBeNull();
+  });
+
   it('quit stays on the screen when the abandoned game cannot be queued', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     seed(301);
     vi.mocked(enqueue).mockReturnValueOnce(false);
     const navigate = vi.fn();
     render(<X01Game navigate={navigate} />);
     key('20');
     key('Quit');
+    key('Quit game');
     expect(screen.getByText('Could not save game on this device')).toBeTruthy();
     expect(loadCurrent()).not.toBeNull();
     expect(navigate).not.toHaveBeenCalled();
@@ -284,11 +368,11 @@ describe('X01Game', () => {
 
   it('quit enqueues an abandoned game', () => {
     seed(301);
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const navigate = vi.fn();
     render(<X01Game navigate={navigate} />);
     key('20');
     key('Quit');
+    key('Quit game');
     expect(pending()[0].status).toBe('abandoned');
     expect(loadCurrent()).toBeNull();
     expect(navigate).toHaveBeenCalledWith({ name: 'home' });
@@ -296,10 +380,10 @@ describe('X01Game', () => {
 
   it('quit without any dart thrown queues nothing', () => {
     seed(301);
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const navigate = vi.fn();
     render(<X01Game navigate={navigate} />);
     key('Quit');
+    key('Quit game');
     expect(enqueue).not.toHaveBeenCalled();
     expect(loadCurrent()).toBeNull();
     expect(navigate).toHaveBeenCalledWith({ name: 'home' });

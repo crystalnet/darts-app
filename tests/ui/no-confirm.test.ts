@@ -14,7 +14,6 @@ const usesConfirm = (f: string) => /window\.confirm/.test(code(f))
 
 // Screens still on the old look. The task that migrates one must delete its entry here.
 const PENDING = [
-  'src/ui/screens/X01Game.tsx',
   'src/ui/screens/AtcGame.tsx',
 ]
 

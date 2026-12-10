@@ -1,0 +1,33 @@
+/* X01 players, checkout aim and status row. Tokens only. */
+.scoreboard { display: flex; flex-direction: column; gap: var(--sp-2); }
+.scoreboard--duo { flex-direction: row; }
+.scoreboard--duo .scoreboard__card { flex: 1; min-width: 0; }
+.scoreboard__card {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
+  padding: var(--sp-3); background: var(--sc); border: 2px solid transparent; border-radius: var(--r-m);
+}
+.scoreboard__card[aria-current='true'] { background: var(--current); border-color: var(--primary); color: var(--on-pc); }
+.scoreboard__card.is-bust, .scoreboard__mini.is-bust { border-color: var(--bust); animation: scoreboard-flash var(--dur-emph) 2; }
+.scoreboard__name { color: var(--on-var); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scoreboard__card[aria-current='true'] .scoreboard__name { color: var(--on-pc); }
+.scoreboard__legs { font-size: var(--fs-small); color: var(--sisal); }
+.scoreboard__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); min-height: 2em; }
+
+/* strip of the other players: one row, equal widths, so 5 fit on a phone */
+.scoreboard__strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-1); }
+.scoreboard__mini {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-1); background: var(--sc); border: 2px solid transparent; border-radius: var(--r-m);
+  font-size: var(--fs-small);
+}
+.scoreboard__mini-score { font-family: var(--font-num); font-size: var(--fs-heading); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+@keyframes scoreboard-flash { 50% { background: var(--bust); color: var(--on-error); } }
+
+/* aim board: only on a finish */
+.aim { display: flex; align-items: center; justify-content: center; gap: var(--sp-4); }
+.aim__route { margin: 0; font-family: var(--font-num); font-size: var(--fs-heading); font-weight: 800; color: var(--primary); }
+
+/* X01 game body: players, then aim; status row keeps its height so nothing jumps */
+.x01-main { display: flex; flex-direction: column; gap: var(--sp-3); }
+.x01-status { display: flex; align-items: center; gap: var(--sp-2); min-height: 48px; }
+.x01-status > .banner { flex: 1; }
