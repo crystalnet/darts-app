@@ -70,3 +70,18 @@ describe('design tokens', () => {
     expect(resolve('--board-red')).toBe('#d23a2f')
   })
 })
+
+describe('no hex colours in TypeScript sources', () => {
+  const tsFiles = (dir: string): string[] =>
+    readdirSync(dir).flatMap((n) => {
+      const p = join(dir, n)
+      return statSync(p).isDirectory() ? tsFiles(p) : /\.tsx?$/.test(p) ? [p] : []
+    })
+  // No exclusions: every .ts/.tsx under src/ui must take colours from tokens (CSS variables).
+  it('has no hex colour literals in src/ui/**/*.{ts,tsx}', () => {
+    const offenders = tsFiles(ROOT)
+      .filter((p) => /#[0-9a-f]{3,8}\b/i.test(readFileSync(p, 'utf8')))
+      .map((p) => relative(ROOT, p).replaceAll('\\', '/'))
+    expect(offenders).toEqual([])
+  })
+})

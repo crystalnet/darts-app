@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
 import { api, AuthError } from '../../api/client'
 import type { Player, PlayerStats } from '../../domain/types'
-import TrendChart from '../components/TrendChart'
+import { Chart } from '../ds/components/Chart'
 import type { Navigate } from '../nav'
 import { cachedPlayers, loadPlayers } from '../playersCache'
 import PlayerSelect from '../components/PlayerSelect'
 import '../styles/stats.css'
 
-const ACCENT = '#1fa35c'
-const DANGER = '#e5484d'
 /** Table rows: 20..1 then the bull row (25 / Bull). */
 const ROWS = [...Array.from({ length: 20 }, (_, i) => 20 - i), 25]
 
@@ -67,7 +65,7 @@ function X01Section({ stats }: { stats: PlayerStats['x01'] }) {
             <Tile label="180" value={int(t.c180)} gold />
             <Tile label="Darts / leg" value={fmt(t.avgDartsPerLeg)} />
           </div>
-          <TrendChart
+          <Chart
             kind="line"
             label="3-dart average per game"
             labels={stats.games.map((g) => day(g.startedAt))}
@@ -104,7 +102,7 @@ function AtcSection({ stats }: { stats: PlayerStats['atc'] }) {
             ))}
           </div>
           {done.length > 0 && (
-            <TrendChart
+            <Chart
               kind="line"
               label="Total darts per completed session"
               labels={done.map((g) => day(g.startedAt))}
@@ -112,13 +110,13 @@ function AtcSection({ stats }: { stats: PlayerStats['atc'] }) {
             />
           )}
           {targets.length > 0 && (
-            <TrendChart
+            <Chart
               kind="bar"
               label="Avg darts per target"
               labels={targets.map((t) => (t === 25 ? 'Bull' : String(t)))}
               data={values.map((v) => Math.round(v * 10) / 10)}
               // Targets that cost more darts than the player's mean stand out in red.
-              color={values.map((v) => (v > mean ? DANGER : ACCENT))}
+              color={values.map((v) => (v > mean ? '--bust' : '--primary'))}
             />
           )}
         </>
