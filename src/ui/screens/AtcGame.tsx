@@ -25,7 +25,7 @@ function initial(): AtcGameT | null {
   return c && c.type === 'atc' ? c.game : null;
 }
 
-type Row = { id: string; name: string; target: string; darts: number; result: string };
+type Row = { id: string; name: string; target: string; turns: number; darts: number; result: string };
 
 export default function AtcGame({ navigate }: { navigate: Navigate }) {
   const [game, setGame] = useState<AtcGameT | null>(initial);
@@ -61,6 +61,7 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
     const passed =
       !after.finished && next.throws.length > game.throws.length && after.currentPlayerId !== view.currentPlayerId;
     setPassTo(passed ? after.currentPlayerId : null);
+    setWarn(false);
   };
 
   const home = () => navigate({ name: 'home' });
@@ -75,6 +76,7 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
       setWarn(true);
       return;
     }
+    setWarn(false);
     flush(api.putGame).catch(() => {});
     then();
   };
@@ -104,12 +106,13 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
       id,
       name: nameOf(id),
       target: targetLabel(v.target[id]),
+      turns: v.turns[id],
       darts: v.dartsUsed[id],
       result: finished && v.winnerIds.includes(id) ? (v.winnerIds.length === 1 ? 'Winner' : 'Tie') : '',
     }));
-  const compact = game.playerIds.length > 4;
   const nameCol: Column<Row> = { key: 'name', label: 'Player' };
   const dartsCol: Column<Row> = { key: 'darts', label: 'Darts', align: 'end' };
+  const turnsCol: Column<Row> = { key: 'turns', label: 'Turns', align: 'end' };
 
   if (view.finished) {
     return (
@@ -119,10 +122,9 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
           headline={resultHeadline(view.winnerIds.map(nameOf))}
           table={
             <DataTable
-              columns={[nameCol, dartsCol, { key: 'result', label: 'Result', align: 'end' }]}
+              columns={[nameCol, turnsCol, dartsCol, { key: 'result', label: 'Result', align: 'end' }]}
               rows={rows(view, true)}
               rowKey={(r) => r.id}
-              compact={compact}
             />
           }
           onPlayAgain={playAgain}
@@ -171,7 +173,6 @@ export default function AtcGame({ navigate }: { navigate: Navigate }) {
             rows={rows(view, false)}
             rowKey={(r) => r.id}
             highlightRow={(r) => r.id === cur}
-            compact={compact}
           />
         </div>
       }

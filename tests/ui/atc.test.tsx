@@ -326,6 +326,35 @@ describe('AtcGame', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  it('result table has Player, Turns, Darts, Result columns with values', () => {
+    seed(playOut(mk(['a'])));
+    render(<AtcGame navigate={vi.fn()} />);
+    const heads = screen.getAllByRole('columnheader').map((h) => h.textContent);
+    expect(heads).toEqual(['Player', 'Turns', 'Darts', 'Result']);
+    const cells = [...document.querySelectorAll('tbody tr td')].map((c) => c.textContent);
+    expect(cells).toEqual(['Anna', '7', '20', 'Winner']); // 20 darts = 7 turns of up to 3
+  });
+
+  it('a failed leave shows the warning; a successful Play again clears it', () => {
+    seed(playOut(mk(['a'])));
+    vi.mocked(enqueue).mockReturnValueOnce(false);
+    render(<AtcGame navigate={vi.fn()} />);
+    click('Home');
+    expect(screen.getByText('Could not save game on this device')).toBeTruthy();
+    click('Play again');
+    expect(screen.queryByText('Could not save game on this device')).toBeNull();
+    expect(loadCurrent()?.game.id).not.toBe('g1');
+  });
+
+  it('Play again tapped twice enqueues once', () => {
+    seed(playOut(mk(['a', 'b'])));
+    render(<AtcGame navigate={vi.fn()} />);
+    const btn = screen.getByRole('button', { name: 'Play again' });
+    fireEvent.click(btn);
+    fireEvent.click(btn);
+    expect(enqueue).toHaveBeenCalledTimes(1);
+  });
+
   it('Quit without any dart thrown queues nothing', () => {
     seed(mk(['a']));
     const navigate = vi.fn();

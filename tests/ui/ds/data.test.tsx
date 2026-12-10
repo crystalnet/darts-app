@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach } from 'vitest'
@@ -85,5 +86,14 @@ describe('DataTable', () => {
     const trs = container.querySelectorAll('tbody tr')
     expect(trs[0].classList.contains('is-current')).toBe(false)
     expect(trs[1].classList.contains('is-current')).toBe(true)
+  })
+})
+
+describe('DataTable squeeze', () => {
+  it('rows tighten via a container query on the named game main container', () => {
+    const data = readFileSync('src/ui/ds/components/data.css', 'utf8')
+    const layout = readFileSync('src/ui/ds/components/layouts.css', 'utf8')
+    expect(layout).toMatch(/\.game__main\s*{[^}]*container:\s*game-main\s*\/\s*size/)
+    expect(data).toMatch(/@container game-main \(max-height:[^)]+\)\s*{[^@]*\.datatable__cell/)
   })
 })
