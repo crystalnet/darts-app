@@ -1,0 +1,20 @@
+/* ResultPanel. Tokens only. */
+.ds-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-block: var(--sp-4);
+  color: var(--on-surface);
+}
+.ds-result__headline {
+  margin: 0;
+  font-size: var(--fs-heading);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--sisal);
+}
+.ds-result__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
