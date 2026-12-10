@@ -40,7 +40,7 @@ export default function Home({ navigate }: { navigate: Navigate }) {
         />
       )}
       {GAMES.map((g) => (
-        <GameCard key={g.key} meta={g} onClick={g.available ? () => navigate({ name: g.setup }) : undefined} />
+        <GameCard key={g.key} meta={g} disabled={!g.available} onClick={() => navigate({ name: g.setup })} />
       ))}
       <Button variant="text" onClick={() => setAboutOpen(true)}>
         About

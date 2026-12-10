@@ -194,3 +194,20 @@
   pointer-events: none;
 }
 .app-screen__body { position: relative; }
+.app-screen__top,
+.app-screen__bottom { position: relative; }
+/* 'safe' keeps the top reachable when content is taller than the viewport. */
+.app-screen__body--center {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+.gcard:disabled { cursor: default; }
+.gcard:disabled .gcard__img,
+.gcard:disabled .gcard__title { opacity: 0.45; }
+.gcard__soon {
+  position: absolute;
+  right: var(--sp-4);
+  top: 50%;
+  transform: translateY(-50%);
+}

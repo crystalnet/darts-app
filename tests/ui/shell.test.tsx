@@ -54,17 +54,20 @@ describe('Home', () => {
     const navigate = vi.fn();
     render(<Home navigate={navigate} />);
     const names = GAMES.map((g) => g.name);
-    const found = screen.getAllByRole('button').filter((b) => names.includes(b.textContent ?? ''));
-    expect(found.map((b) => b.textContent)).toEqual(names);
+    const found = screen.getAllByRole('button').filter((b) => names.some((n) => b.textContent?.startsWith(n)));
+    expect(found.map((b) => names.find((n) => b.textContent?.startsWith(n)))).toEqual(names);
     expect(found).toHaveLength(5);
     fireEvent.click(screen.getByRole('button', { name: 'X01' }));
     expect(navigate).toHaveBeenCalledWith({ name: 'x01-setup' });
   });
 
-  it('an unavailable game does not navigate', () => {
+  it('an unavailable game is disabled, marked Soon and does not navigate', () => {
     const navigate = vi.fn();
     render(<Home navigate={navigate} />);
-    fireEvent.click(screen.getByRole('button', { name: '121' }));
+    const card = screen.getByRole('button', { name: /121/ }) as HTMLButtonElement;
+    expect(card.disabled).toBe(true);
+    expect(card.textContent).toContain('Soon');
+    fireEvent.click(card);
     expect(navigate).not.toHaveBeenCalled();
   });
 
@@ -103,6 +106,16 @@ describe('Home', () => {
   it('has no Players button (players are managed in the game setups)', () => {
     render(<Home navigate={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Players' })).toBeNull();
+  });
+});
+
+describe('Login layout', () => {
+  it('Log in is a bottom action tied to the form (Enter submits)', () => {
+    const { container } = render(<Login onLoggedIn={vi.fn()} />);
+    const btn = screen.getByRole('button', { name: 'Log in' });
+    expect(btn.getAttribute('form')).toBe('login-form');
+    expect(container.querySelector('form#login-form')).toBeTruthy();
+    expect(btn.closest('.app-screen__bottom')).toBeTruthy();
   });
 });
 

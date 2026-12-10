@@ -29,8 +29,15 @@ export default function Login({ onLoggedIn }: { onLoggedIn: () => void | Promise
   }
 
   return (
-    <AppScreen>
-      <form onSubmit={submit}>
+    <AppScreen
+      center
+      bottomAction={
+        <Button variant="filled" size="xl" block type="submit" form="login-form" disabled={busy || !pw}>
+          Log in
+        </Button>
+      }
+    >
+      <form id="login-form" onSubmit={submit}>
         <SectionHeading>Darts</SectionHeading>
         <TextInput
           kind="password"
@@ -40,9 +47,6 @@ export default function Login({ onLoggedIn }: { onLoggedIn: () => void | Promise
           onChange={setPw}
           error={error || undefined}
         />
-        <Button variant="filled" size="xl" block type="submit" disabled={busy || !pw}>
-          Log in
-        </Button>
       </form>
     </AppScreen>
   );
