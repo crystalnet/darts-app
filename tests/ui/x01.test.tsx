@@ -43,6 +43,8 @@ function seed(start: number, ids = ['p1'], doubleOut = true): Game {
 }
 
 const key = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+/** player row button: its name also holds the throw order and the Me badge */
+const row = (name: string) => screen.getByRole('button', { name: new RegExp(`^\\d*${name}(Me)?$`) });
 
 beforeEach(() => {
   cleanup();
@@ -57,9 +59,9 @@ describe('X01Setup', () => {
     const navigate = vi.fn();
     render(<X01Setup navigate={navigate} />);
     // "me" is preselected first
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Konsti' }).getAttribute('aria-pressed')).toBe('true'));
-    key('301');
-    fireEvent.click(screen.getByRole('button', { name: 'Anna' }));
+    await waitFor(() => expect(row('Konsti').getAttribute('aria-pressed')).toBe('true'));
+    fireEvent.click(screen.getByRole('radio', { name: '301' }));
+    fireEvent.click(row('Anna'));
     fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
     const cur = loadCurrent();
     expect(cur?.type).toBe('x01');
@@ -71,8 +73,8 @@ describe('X01Setup', () => {
 
   it('validates the custom start score', async () => {
     render(<X01Setup navigate={vi.fn()} />);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Konsti' }).getAttribute('aria-pressed')).toBe('true'));
-    key('Custom');
+    await waitFor(() => expect(row('Konsti').getAttribute('aria-pressed')).toBe('true'));
+    fireEvent.click(screen.getByRole('radio', { name: 'Custom' }));
     const start = screen.getByRole('button', { name: 'Start game' }) as HTMLButtonElement;
     fireEvent.change(screen.getByLabelText('Custom start score'), { target: { value: '1' } });
     expect(start.disabled).toBe(true);
@@ -83,7 +85,6 @@ describe('X01Setup', () => {
 });
 
 describe('X01Setup with a game in progress', () => {
-  const ASK = 'A game is in progress. Save it and start a new one?';
   const queued = () => vi.mocked(enqueue).mock.calls[0][0];
   /** old game g1 with one dart thrown (or checked out when `finish`) */
   const seedOld = (finish = false) => {
@@ -91,17 +92,20 @@ describe('X01Setup with a game in progress', () => {
     saveCurrent({ type: 'x01', game: addX01Dart(g, finish ? { segment: 20, multiplier: 2 } : { segment: 20, multiplier: 1 }) });
   };
   const startNew = async () => {
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Konsti' }).getAttribute('aria-pressed')).toBe('true'));
+    await waitFor(() => expect(row('Konsti').getAttribute('aria-pressed')).toBe('true'));
     key('Start game');
+    key('Start new game');
   };
 
   it('cancel keeps the old game and stays on setup', async () => {
     seedOld();
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const navigate = vi.fn();
     render(<X01Setup navigate={navigate} />);
-    await startNew();
-    expect(confirm).toHaveBeenCalledWith(ASK);
+    await waitFor(() => expect(row('Konsti').getAttribute('aria-pressed')).toBe('true'));
+    key('Start game');
+    expect(screen.getByRole('dialog', { name: 'Replace the running game?' })).toBeTruthy();
+    key('Cancel');
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(loadCurrent()?.game.id).toBe('g1');
     expect(enqueue).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
@@ -109,7 +113,6 @@ describe('X01Setup with a game in progress', () => {
 
   it('OK queues the running game as abandoned and starts the new one', async () => {
     seedOld();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const navigate = vi.fn();
     render(<X01Setup navigate={navigate} />);
     await startNew();
@@ -124,7 +127,6 @@ describe('X01Setup with a game in progress', () => {
 
   it('OK queues a finished-but-unsaved game as finished with its winner', async () => {
     seedOld(true);
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<X01Setup navigate={vi.fn()} />);
     await startNew();
     expect(queued()).toMatchObject({ id: 'g1', status: 'finished', winnerPlayerId: 'p1' });
@@ -132,7 +134,6 @@ describe('X01Setup with a game in progress', () => {
 
   it('OK with an untouched old game queues nothing', async () => {
     seed(301);
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const navigate = vi.fn();
     render(<X01Setup navigate={navigate} />);
     await startNew();
@@ -143,7 +144,6 @@ describe('X01Setup with a game in progress', () => {
 
   it('keeps the old game and warns when it cannot be queued', async () => {
     seedOld();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     vi.mocked(enqueue).mockReturnValueOnce(false);
     const navigate = vi.fn();
     render(<X01Setup navigate={navigate} />);
@@ -259,8 +259,8 @@ describe('X01Game', () => {
   });
 
   it('quit stays on the screen when the abandoned game cannot be queued', () => {
-    seed(301);
     vi.spyOn(window, 'confirm').mockReturnValue(true);
+    seed(301);
     vi.mocked(enqueue).mockReturnValueOnce(false);
     const navigate = vi.fn();
     render(<X01Game navigate={navigate} />);

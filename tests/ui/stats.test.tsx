@@ -56,7 +56,7 @@ describe('Stats', () => {
 
     // dropdown: open, search, pick
     fireEvent.click(screen.getByRole('button', { name: 'Player' }))
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search player' }), { target: { value: 'kon' } })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search player' }), { target: { value: 'kon' } })
     expect(screen.getAllByRole('option')).toHaveLength(1)
     fireEvent.click(screen.getByRole('option', { name: 'Konsti' }))
     expect(screen.queryByRole('listbox')).toBeNull()

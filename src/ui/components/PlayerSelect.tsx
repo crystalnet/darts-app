@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Player } from '../../domain/types';
+import { TextInput } from '../ds/atoms';
 
 /** Dropdown for one player: shows the selection, opens a searchable list. */
 export default function PlayerSelect({ players, value, onChange }: {
@@ -45,13 +46,13 @@ export default function PlayerSelect({ players, value, onChange }: {
       </button>
       {open && (
         <div className="pselect__panel">
-          <input
-            className="input"
-            aria-label="Search player"
+          <TextInput
+            kind="search"
+            label="Search player"
             placeholder="Search player"
             autoComplete="off"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={setQuery}
           />
           <ul className="pselect__list" role="listbox" aria-label="Players">
             {shown.map((p) => (

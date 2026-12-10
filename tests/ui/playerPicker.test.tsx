@@ -35,12 +35,14 @@ const all: Player[] = [
 ];
 
 const btn = (name: string) => screen.getByRole('button', { name });
-const pressed = (name: string) => btn(name).getAttribute('aria-pressed') === 'true';
+/** player row button: its name also holds the throw order and the Me badge */
+const row = (name: string) => screen.getByRole('button', { name: new RegExp(`^\\d*${name}(Me)?$`) });
+const pressed = (name: string) => row(name).getAttribute('aria-pressed') === 'true';
 const find = () => screen.getByLabelText('Find or add player');
 const type = (v: string) => fireEvent.change(find(), { target: { value: v } });
 /** player names in the list, top to bottom */
 const rows = () =>
-  Array.from(document.querySelectorAll('.picker__player .picker__name')).map((e) => e.textContent);
+  Array.from(document.querySelectorAll('.player-row__name')).map((e) => e.textContent);
 const loaded = () => waitFor(() => expect(api.players).toHaveBeenCalled());
 
 beforeEach(() => {
@@ -77,8 +79,8 @@ describe('PlayerPicker list', () => {
     render(<X01Setup navigate={vi.fn()} />);
     await screen.findByText('Carla');
     expect(pressed('Carla') && pressed('Ben')).toBe(true);
-    fireEvent.click(btn('Carla')); // deselect
-    fireEvent.click(btn('Carla')); // reselect -> now after Ben
+    fireEvent.click(row('Carla')); // deselect
+    fireEvent.click(row('Carla')); // reselect -> now after Ben
     expect(pressed('Carla')).toBe(true);
     fireEvent.click(btn('Start game'));
     expect(loadCurrent()?.game.playerIds).toEqual(['b', 'c']);
@@ -91,7 +93,7 @@ describe('PlayerPicker list', () => {
     vi.mocked(api.players).mockResolvedValue(many);
     render(<AtcSetup navigate={vi.fn()} />);
     await screen.findByText('P6');
-    many.forEach((p) => fireEvent.click(btn(p.name)));
+    many.forEach((p) => fireEvent.click(row(p.name)));
     expect(pressed('P5')).toBe(true);
     expect(pressed('P6')).toBe(false);
   });
@@ -105,7 +107,7 @@ describe('Find or add player', () => {
     await waitFor(() => expect(rows()).toEqual(['Anna']));
     type('IR');
     expect(rows()).toEqual(['Dirk']);
-    fireEvent.click(btn('Dirk'));
+    fireEvent.click(row('Dirk'));
     expect((find() as HTMLInputElement).value).toBe('');
     expect(rows()).toEqual(['Anna', 'Dirk']);
     expect(pressed('Dirk')).toBe(true);
@@ -126,7 +128,7 @@ describe('Find or add player', () => {
     await screen.findByText('Dirk');
     type(' Eve ');
     fireEvent.click(btn("Add 'Eve'"));
-    await screen.findByRole('button', { name: 'Eve', pressed: true });
+    await screen.findByRole('button', { name: /^2Eve$/, pressed: true });
     const sent = vi.mocked(api.addPlayer).mock.calls[0][0];
     expect(sent).toMatchObject({ name: 'Eve' });
     expect(sent.id).toMatch(/^[0-9a-f-]{36}$/);
@@ -151,7 +153,7 @@ describe('Find or add player', () => {
     expect((btn('Start game') as HTMLButtonElement).disabled).toBe(true);
     type('Konsti');
     fireEvent.click(btn("Add 'Konsti'"));
-    await screen.findByRole('button', { name: 'Konsti', pressed: true });
+    await screen.findByRole('button', { name: /^1KonstiMe$/, pressed: true });
     expect(JSON.parse(localStorage.getItem('darts.players')!)).toEqual([
       expect.objectContaining({ name: 'Konsti', isMe: true }),
     ]);
@@ -165,7 +167,7 @@ describe('Find or add player', () => {
     type('Zed');
     fireEvent.click(btn("Add 'Zed'"));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Name already taken – pick it from the list');
-    expect(screen.queryByRole('button', { name: 'Zed' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^\d*Zed(Me)?$/ })).toBeNull();
   });
 
   it('a network error shows a generic message; AuthError goes to login', async () => {
@@ -188,7 +190,7 @@ describe('Find or add player', () => {
     const form = find().closest('form')!;
     fireEvent.submit(form);
     fireEvent.submit(form);
-    await screen.findByRole('button', { name: 'Dup' });
+    await screen.findByRole('button', { name: /^\d*Dup(Me)?$/ });
     expect(api.addPlayer).toHaveBeenCalledTimes(1);
   });
 });
@@ -198,9 +200,9 @@ describe('Edit player', () => {
     render(<AtcSetup navigate={vi.fn()} />);
     await screen.findByText('Ben');
     fireEvent.click(btn('Edit Ben'));
-    fireEvent.change(screen.getByLabelText('Player name'), { target: { value: ' Benny ' } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Player name" }), { target: { value: ' Benny ' } });
     fireEvent.click(btn('Save'));
-    await screen.findByRole('button', { name: 'Benny' });
+    await screen.findByRole('button', { name: /^Benny$/ });
     expect(api.updatePlayer).toHaveBeenCalledWith('b', { name: 'Benny' });
   });
 
@@ -208,36 +210,38 @@ describe('Edit player', () => {
     render(<AtcSetup navigate={vi.fn()} />);
     await screen.findByText('Ben');
     fireEvent.click(btn('Edit Ben'));
-    fireEvent.change(screen.getByLabelText('Player name'), { target: { value: 'anna' } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Player name" }), { target: { value: 'anna' } });
     fireEvent.click(btn('Save'));
-    expect(screen.getByRole('alert').textContent).toBe('Name already taken – pick it from the list');
+    expect(within(screen.getByRole('dialog')).getByRole('alert').textContent).toBe('Name already taken – pick it from the list');
     expect(api.updatePlayer).not.toHaveBeenCalled();
 
+    // Save stays disabled until the first (local) rejection settles
+    await waitFor(() => expect((btn('Save') as HTMLButtonElement).disabled).toBe(false));
     vi.mocked(api.updatePlayer).mockRejectedValueOnce(new ApiError(409, 'x'));
-    fireEvent.change(screen.getByLabelText('Player name'), { target: { value: 'Other' } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Player name" }), { target: { value: 'Other' } });
     fireEvent.click(btn('Save'));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Name already taken – pick it from the list'));
-    expect(screen.getByLabelText('Player name')).toBeTruthy(); // editor stays open
+    await waitFor(() => expect(api.updatePlayer).toHaveBeenCalledTimes(1)); // the 409 was consumed
+    await waitFor(() => expect(within(screen.getByRole('dialog')).getByRole('alert').textContent).toBe('Name already taken – pick it from the list'));
+    expect(screen.getByRole("textbox", { name: "Player name" })).toBeTruthy(); // editor stays open
   });
 
   it('"This is me" marks the player exclusively', async () => {
     render(<AtcSetup navigate={vi.fn()} />);
     await screen.findByText('Ben');
     fireEvent.click(btn('Edit Ben'));
-    fireEvent.click(btn('This is me'));
-    await waitFor(() => expect(btn('This is me').getAttribute('aria-pressed')).toBe('true'));
+    fireEvent.click(screen.getByRole('switch', { name: 'This is me' }));
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'This is me' }).getAttribute('aria-checked')).toBe('true'));
     expect(api.updatePlayer).toHaveBeenCalledWith('b', { isMe: true });
     const cached = JSON.parse(localStorage.getItem('darts.players')!) as Player[];
     expect(cached.filter((p) => p.isMe).map((p) => p.id)).toEqual(['b']);
     fireEvent.click(btn('Cancel'));
     fireEvent.click(btn('Edit Anna'));
-    expect(btn('This is me').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('switch', { name: 'This is me' }).getAttribute('aria-checked')).toBe('false');
   });
 
   it('edit buttons are labelled per player', async () => {
     render(<AtcSetup navigate={vi.fn()} />);
     await screen.findByText('Dirk');
-    const list = screen.getByRole('list');
-    expect(within(list).getAllByRole('button', { name: /^Edit / })).toHaveLength(4);
+    expect(screen.getAllByRole('button', { name: /^Edit / })).toHaveLength(4);
   });
 });
