@@ -11,7 +11,7 @@ let seq = 0;
 function game(darts: DartRow[], o: Partial<GameDarts> = {}): GameDarts {
   return {
     gameId: `g${seq++}`, type: 'x01', status: 'finished', startedAt: '2026-01-01T00:00:00Z',
-    winnerPlayerId: P, doubleOut: true, bullFinish: false, darts, ...o,
+    winnerPlayerId: P, doubleOut: true, bullFinish: false, settings: {}, darts, ...o,
   };
 }
 const abandoned = { status: 'abandoned' } as const;
@@ -158,40 +158,48 @@ describe('atc', () => {
   }
   it('completed game: totalDarts, dartsPerTarget, best = min', () => {
     const s = playerStats([atc({ startedAt: '2026-01-01T00:00:00Z' }, 2), atc({ startedAt: '2026-01-02T00:00:00Z' })]);
-    expect(s.atc.games.map((g) => g.totalDarts)).toEqual([22, 20]);
-    expect(s.atc.games[0].dartsPerTarget[1]).toBe(3);
-    expect(s.atc.best).toBe(20);
+    expect(s.atc.any.games.map((g) => g.totalDarts)).toEqual([22, 20]);
+    expect(s.atc.any.games[0].dartsPerTarget[1]).toBe(3);
+    expect(s.atc.any.best).toBe(20);
   });
   it('incomplete game: totalDarts null, no best, still in avgDartsPerTarget', () => {
     const g = atc(abandoned);
     g.darts = g.darts.slice(0, 5);
     const s = playerStats([g]);
-    expect(s.atc.games[0].totalDarts).toBeNull();
-    expect(s.atc.best).toBeNull();
-    expect(Object.keys(s.atc.games[0].dartsPerTarget)).toEqual(['1', '2', '3', '4', '5']);
-    expect(s.atc.avgDartsPerTarget[5]).toBe(1);
-    expect(s.atc.avgDartsPerTarget[6]).toBeUndefined();
+    expect(s.atc.any.games[0].totalDarts).toBeNull();
+    expect(s.atc.any.best).toBeNull();
+    expect(Object.keys(s.atc.any.games[0].dartsPerTarget)).toEqual(['1', '2', '3', '4', '5']);
+    expect(s.atc.any.avgDartsPerTarget[5]).toBe(1);
+    expect(s.atc.any.avgDartsPerTarget[6]).toBeUndefined();
   });
   it('bullFinish requires 25', () => {
-    expect(playerStats([atc({ bullFinish: true })]).atc.games[0].totalDarts).toBeNull();
-    expect(playerStats([atc({}, 0, true)]).atc.games[0].totalDarts).toBe(21);
+    expect(playerStats([atc({ bullFinish: true })]).atc.any.games[0].totalDarts).toBeNull();
+    expect(playerStats([atc({}, 0, true)]).atc.any.games[0].totalDarts).toBe(21);
   });
   it('avgDartsPerTarget averaged across sessions', () => {
     const s = playerStats([atc({}, 2), atc()]); // target 1: 3 and 1 darts
-    expect(s.atc.avgDartsPerTarget[1]).toBe(2);
-    expect(s.atc.avgDartsPerTarget[2]).toBe(1);
+    expect(s.atc.any.avgDartsPerTarget[1]).toBe(2);
+    expect(s.atc.any.avgDartsPerTarget[2]).toBe(1);
   });
   it('hitRateByDart: hit share for 1st/2nd/3rd dart of a turn, across sessions', () => {
     // 2 leading misses land on dart 1 and 2 of turn 1; the other 20 darts all hit
     const s = playerStats([atc({}, 2)]);
-    expect(s.atc.hitRateByDart[0]).toBeCloseTo(7 / 8);
-    expect(s.atc.hitRateByDart[1]).toBeCloseTo(6 / 7);
-    expect(s.atc.hitRateByDart[2]).toBe(1);
-    expect(playerStats([]).atc.hitRateByDart).toEqual([null, null, null]);
+    expect(s.atc.any.hitRateByDart[0]).toBeCloseTo(7 / 8);
+    expect(s.atc.any.hitRateByDart[1]).toBeCloseTo(6 / 7);
+    expect(s.atc.any.hitRateByDart[2]).toBe(1);
+    expect(playerStats([]).atc.any.hitRateByDart).toEqual([null, null, null]);
+  });
+  it('groups by ring: any and double keep separate bests', () => {
+    const s = playerStats([atc({ startedAt: '2026-01-01T00:00:00Z' }, 2), atc({ startedAt: '2026-01-02T00:00:00Z', settings: { ring: 'double' } }, 5)]);
+    expect(s.atc.any.best).toBe(22);
+    expect(s.atc.double.best).toBe(25);
+    expect(s.atc.double.games).toHaveLength(1);
+    expect(s.atc.triple.games).toEqual([]);
+    expect(s.atc.triple.best).toBeNull();
   });
   it('target never hit has no dartsPerTarget entry', () => {
     const g = atc(abandoned);
     g.darts = [row({ turn: 1, dartNo: 1, segment: 1, multiplier: 0, remainingBefore: null })];
-    expect(playerStats([g]).atc.games[0].dartsPerTarget).toEqual({});
+    expect(playerStats([g]).atc.any.games[0].dartsPerTarget).toEqual({});
   });
 });

@@ -1,6 +1,9 @@
 import { dartLabel } from './darts';
+import { newGameStats } from './statsGames';
 import type {
   AtcGameStats,
+  AtcRing,
+  AtcStatsBlock,
   DartRow,
   GameDarts,
   PlayerStats,
@@ -133,36 +136,46 @@ export function playerStats(games: GameDarts[]): PlayerStats {
     avgDartsPerLeg: legDarts.length ? mean(legDarts) : null,
   };
 
-  const atc = atcGames.map(atcGame);
-  const perTarget = new Map<number, number[]>();
-  for (const a of atc) {
-    for (const [t, n] of Object.entries(a.dartsPerTarget)) {
-      const list = perTarget.get(Number(t)) ?? [];
-      list.push(n);
-      perTarget.set(Number(t), list);
+  const atcBlock = (list: GameDarts[]): AtcStatsBlock => {
+    const atc = list.map(atcGame);
+    const perTarget = new Map<number, number[]>();
+    for (const a of atc) {
+      for (const [t, n] of Object.entries(a.dartsPerTarget)) {
+        const ns = perTarget.get(Number(t)) ?? [];
+        ns.push(n);
+        perTarget.set(Number(t), ns);
+      }
     }
-  }
-  const avgDartsPerTarget: Record<number, number> = {};
-  for (const [t, list] of perTarget) avgDartsPerTarget[t] = mean(list);
-  // ATC dart: multiplier > 0 = hit on the current target
-  const thrown = [0, 0, 0];
-  const hitCount = [0, 0, 0];
-  for (const g of atcGames) {
-    for (const d of g.darts) {
-      thrown[d.dartNo - 1]++;
-      if (d.multiplier > 0) hitCount[d.dartNo - 1]++;
+    const avgDartsPerTarget: Record<number, number> = {};
+    for (const [t, ns] of perTarget) avgDartsPerTarget[t] = mean(ns);
+    // ATC dart: multiplier > 0 = hit on the current target
+    const thrown = [0, 0, 0];
+    const hitCount = [0, 0, 0];
+    for (const g of list) {
+      for (const d of g.darts) {
+        thrown[d.dartNo - 1]++;
+        if (d.multiplier > 0) hitCount[d.dartNo - 1]++;
+      }
     }
-  }
-  const rate = (i: number) => (thrown[i] ? hitCount[i] / thrown[i] : null);
-  const hitRateByDart: [number | null, number | null, number | null] = [rate(0), rate(1), rate(2)];
+    const rate = (i: number) => (thrown[i] ? hitCount[i] / thrown[i] : null);
+    const hitRateByDart: [number | null, number | null, number | null] = [rate(0), rate(1), rate(2)];
 
-  const bests = atc
-    .filter((_, i) => atcGames[i].status === 'finished')
-    .map((a) => a.totalDarts)
-    .filter((n): n is number => n !== null);
+    const bests = atc
+      .filter((_, i) => list[i].status === 'finished')
+      .map((a) => a.totalDarts)
+      .filter((n): n is number => n !== null);
+
+    return { games: atc, best: bests.length ? Math.min(...bests) : null, avgDartsPerTarget, hitRateByDart };
+  };
+  const ringOf = (g: GameDarts): AtcRing => (g.settings.ring === 'double' || g.settings.ring === 'triple' ? g.settings.ring : 'any');
 
   return {
     x01: { games: accs.map((a) => a.stats), totals, segmentHits },
-    atc: { games: atc, best: bests.length ? Math.min(...bests) : null, avgDartsPerTarget, hitRateByDart },
+    atc: {
+      any: atcBlock(atcGames.filter((g) => ringOf(g) === 'any')),
+      double: atcBlock(atcGames.filter((g) => ringOf(g) === 'double')),
+      triple: atcBlock(atcGames.filter((g) => ringOf(g) === 'triple')),
+    },
+    ...newGameStats(sorted),
   };
 }

@@ -3,6 +3,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import m1 from '../../migrations/0001_init.sql?raw'
 import m2 from '../../migrations/0002_unique_player_names.sql?raw'
+import m3 from '../../migrations/0003_game_types.sql?raw'
 
 export type FakeStmt = {
   sql: string
@@ -17,6 +18,7 @@ export function fakeD1() {
   const db = new DatabaseSync(':memory:')
   db.exec(m1)
   db.exec(m2)
+  db.exec(m3)
   const stmt = (sql: string, args: unknown[] = []): FakeStmt => ({
     sql,
     bind: (...a) => stmt(sql, a),

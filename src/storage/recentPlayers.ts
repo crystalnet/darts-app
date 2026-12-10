@@ -1,7 +1,8 @@
 // Per game type: who played recently (most recent first) and the last lineup (throw order).
 // Updated when a game is started; drives the setup screens' player list and preselection.
 
-export type GameType = 'x01' | 'atc';
+import type { GameType } from '../domain/types';
+export type { GameType };
 export type Recent = { recent: string[]; last: string[] };
 
 const MAX = 8;

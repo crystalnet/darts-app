@@ -21,10 +21,13 @@ export const onRequestPut: PagesFunction<Env, 'id'> = async ({ request, env, par
     db.prepare('DELETE FROM games WHERE id = ?').bind(g.id),
     db
       .prepare(
-        `INSERT INTO games (id, type, status, settings_json, started_at, finished_at, winner_player_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO games (id, type, status, settings_json, started_at, finished_at, winner_player_id, tied_player_ids)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       )
-      .bind(g.id, g.type, g.status, JSON.stringify(g.settings), g.startedAt, g.finishedAt, g.winnerPlayerId),
+      .bind(
+        g.id, g.type, g.status, JSON.stringify(g.settings), g.startedAt, g.finishedAt, g.winnerPlayerId,
+        g.tiedPlayerIds ? JSON.stringify(g.tiedPlayerIds) : null,
+      ),
     ...g.playerIds.map((pid, ord) =>
       db.prepare('INSERT INTO game_players (game_id, player_id, ord) VALUES (?, ?, ?)').bind(g.id, pid, ord),
     ),

@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
+import { Button, SectionHeading, TextInput } from '../ds/atoms';
+import { Banner, EmptyNote, PlayerRow, SettingRow } from '../ds/molecules';
+import { EditSheet } from '../ds/components/EditSheet';
 import { api, ApiError, AuthError } from '../../api/client';
 import type { Player } from '../../domain/types';
 import { loadRecent, type GameType } from '../../storage/recentPlayers';
@@ -37,7 +40,7 @@ export default function PlayerPicker({ type, selected, setSelected, navigate }: 
   const [extra, setExtra] = useState<string[]>([]); // picked via search/add this visit: stay listed
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
-  const [editing, setEditing] = useState<{ id: string; name: string; error: string } | null>(null);
+  const [editing, setEditing] = useState<{ id: string; error: string } | null>(null);
   const busy = useRef(false);
   const hasHistory = recent.length > 0;
 
@@ -127,15 +130,16 @@ export default function PlayerPicker({ type, selected, setSelected, navigate }: 
     }, setError);
   }
 
-  function saveEdit() {
+  async function saveEdit(value: string) {
     if (!editing) return;
     const { id } = editing;
-    const name = editing.name.trim();
+    const name = value.trim();
     const fail = (msg: string) => setEditing((ed) => ed && { ...ed, error: msg });
-    if (!name) return;
+    fail('');
+    if (!name) return fail('Enter a name');
     if (players.some((p) => p.id !== id && norm(p.name) === norm(name))) return fail(TAKEN);
     if (name === players.find((p) => p.id === id)?.name) return setEditing(null);
-    void run(async () => {
+    await run(async () => {
       await api.updatePlayer(id, { name });
       update((prev) => prev.map((p) => (p.id === id ? { ...p, name } : p)));
       setEditing(null);
@@ -160,82 +164,61 @@ export default function PlayerPicker({ type, selected, setSelected, navigate }: 
       ? [...new Set([...recent, ...extra, ...selected])].flatMap((id) => byId.get(id) ?? [])
       : players;
 
+  const editingPlayer = editing ? byId.get(editing.id) : undefined;
+
   return (
-    <section className="card picker">
-      <h2 className="picker__h">Players (throw order, up to {MAX_PLAYERS})</h2>
-      <form className="picker__find" onSubmit={add}>
-        <input
-          className="input"
-          aria-label="Find or add player"
+    <section className="picker">
+      <SectionHeading>Players (throw order, up to {MAX_PLAYERS})</SectionHeading>
+      <form onSubmit={add}>
+        <TextInput
+          kind="search"
+          label="Find or add player"
           placeholder="Find or add player"
           autoComplete="off"
           value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
+          onChange={(v) => {
+            setQuery(v);
             setError('');
           }}
         />
       </form>
-      {taken && <p className="picker__note">{TAKEN}</p>}
+      {taken && <EmptyNote>{TAKEN}</EmptyNote>}
       {q && !taken && (
-        <button className="btn btn--primary picker__add" onClick={() => add()}>
+        <Button variant="tonal" block onClick={() => add()}>
           Add &apos;{query.trim()}&apos;
-        </button>
+        </Button>
       )}
-      {error && <p className="error" role="alert">{error}</p>}
-      {players.length === 0 && loaded && !q && <p className="picker__note">No players yet. Type a name to add one.</p>}
-      <ul className="list picker__list">
+      {error && <Banner tone="bust">{error}</Banner>}
+      {players.length === 0 && loaded && !q && <EmptyNote>No players yet. Type a name to add one.</EmptyNote>}
+      <div className="picker__list">
         {shown.map((p) => {
-          if (editing?.id === p.id) {
-            return (
-              <li key={p.id} className="picker__editor">
-                <input
-                  className="input"
-                  aria-label="Player name"
-                  value={editing.name}
-                  onChange={(e) => setEditing({ ...editing, name: e.target.value, error: '' })}
-                  autoFocus
-                />
-                <div className="picker__editor-actions">
-                  <button
-                    className={`btn picker__me${p.isMe ? ' is-on' : ''}`}
-                    aria-pressed={p.isMe}
-                    onClick={() => !p.isMe && markMe(p.id)}
-                  >
-                    This is me
-                  </button>
-                  <button className="btn btn--ghost" onClick={() => setEditing(null)}>Cancel</button>
-                  <button className="btn btn--primary" onClick={saveEdit} disabled={!editing.name.trim()}>
-                    Save
-                  </button>
-                </div>
-                {editing.error && <p className="error" role="alert">{editing.error}</p>}
-              </li>
-            );
-          }
           const idx = selected.indexOf(p.id);
           return (
-            <li key={p.id} className="picker__row">
-              <button
-                className={`btn picker__player${idx >= 0 ? ' is-on' : ''}`}
-                aria-pressed={idx >= 0}
-                onClick={() => (q ? pick(p.id) : toggle(p.id))}
-              >
-                <span className="picker__order" aria-hidden="true">{idx >= 0 ? idx + 1 : ''}</span>
-                <span className="picker__name">{p.name}</span>
-                {p.isMe && <span className="picker__badge" aria-hidden="true">me</span>}
-              </button>
-              <button
-                className="btn picker__edit"
-                aria-label={`Edit ${p.name}`}
-                onClick={() => setEditing({ id: p.id, name: p.name, error: '' })}
-              >
-                ✎
-              </button>
-            </li>
+            <PlayerRow
+              key={p.id}
+              order={idx >= 0 ? idx + 1 : undefined}
+              name={p.name}
+              isMe={p.isMe}
+              selected={idx >= 0}
+              onClick={() => (q ? pick(p.id) : toggle(p.id))}
+              onEdit={() => setEditing({ id: p.id, error: '' })}
+            />
           );
         })}
-      </ul>
+      </div>
+      <EditSheet
+        open={!!editingPlayer}
+        title="Player name"
+        initial={editingPlayer?.name ?? ''}
+        error={editing?.error || undefined}
+        onSave={saveEdit}
+        onCancel={() => setEditing(null)}
+        extra={
+          editingPlayer && (
+            <SettingRow label="This is me" checked={editingPlayer.isMe} onChange={(on) => on && markMe(editingPlayer.id)} />
+          )
+        }
+      />
     </section>
   );
 }

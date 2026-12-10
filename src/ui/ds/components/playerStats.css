@@ -1,0 +1,44 @@
+/* PlayerStatsSheet. Tokens only. */
+.psheet__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-group);
+  margin: 0;
+}
+.psheet__fact { margin: 0; }
+.psheet__label { color: var(--on-var); font-size: var(--fs-caption); }
+.psheet__value {
+  margin: 0;
+  font-family: var(--font-num);
+  font-size: var(--fs-title);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.psheet__heading {
+  margin: var(--space-section) 0 var(--space-tight);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--on-var);
+}
+.psheet__empty { margin: var(--space-section) 0 0; color: var(--on-var); }
+/* long legs scroll inside the sheet, the sheet itself stays put */
+.psheet__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+.psheet__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-group);
+  padding: var(--space-tight) 0;
+  border-bottom: 1px solid var(--outline-var);
+  font-variant-numeric: tabular-nums;
+}
+.psheet__rowlabel { min-width: 4.5em; color: var(--on-var); font-size: var(--fs-small); }
+.psheet__chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); flex: 1; min-width: 0; }
+.psheet__rowvalue { margin-inline-start: auto; font-weight: 500; }
+.psheet__aside { min-width: 3em; text-align: end; color: var(--on-var); }
+.psheet__row--bust .psheet__rowvalue { color: var(--bust); }

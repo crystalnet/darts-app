@@ -10,7 +10,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       // registered in src/main.tsx so the app can also check for updates
       injectRegister: false,
-      includeAssets: ['icons/*.png', 'icons/*.svg'],
+      includeAssets: ['icons/*.png', 'icons/*.svg', 'img/games/*.webp'],
       manifest: {
         name: 'Darts Tracker',
         short_name: 'Darts',
@@ -29,6 +29,8 @@ export default defineConfig({
         // waits until every app instance is closed (never, for a PWA kept in memory).
         skipWaiting: true,
         clientsClaim: true,
+        // precache the game images and bundled font files too (offline use)
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}'],
         navigateFallbackDenylist: [/^\/api\//],
       },
     }),

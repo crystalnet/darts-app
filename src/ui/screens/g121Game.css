@@ -1,0 +1,40 @@
+/* 121 game screen. Tokens only. The aim board shrinks first (CheckoutAim), strip items stay tap-sized. */
+.g121 {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-tight);
+}
+.g121__who {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-tight);
+}
+.g121__name {
+  font-size: var(--fs-title);
+  font-weight: 700;
+}
+.g121__info {
+  color: var(--on-var);
+  font-size: var(--fs-small);
+}
+/* The aim slot takes the height left over (capped); the board hides below 120px, the route text stays. */
+.g121 {
+  justify-content: center;
+}
+.g121__aim {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: calc(var(--tap) * 3);
+  container: g121board / size;
+}
+.g121__aim > * {
+  height: 100%;
+}
+@container g121board (max-height: 119px) {
+  .g121__aim .dartboard {
+    display: none;
+  }
+}

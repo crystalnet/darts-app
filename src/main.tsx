@@ -1,6 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
+import '@fontsource/roboto/400.css'
+import '@fontsource/roboto/500.css'
+import '@fontsource-variable/roboto-flex'
+import './ui/ds/tokens.css'
+import './ui/ds/base.css'
 import { App } from './ui/App'
 
 // autoUpdate SW: the browser only checks for a new version on navigation, so an

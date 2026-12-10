@@ -1,0 +1,7 @@
+/* Checkout aim board: shown only on a finish. Tokens only. */
+/* The board takes whatever height is left below the scoreboard in game-main (no step thresholds). */
+.game__main > .ds-stack { height: 100%; }
+.game__main > .ds-stack > .scoreboard { flex: none; }
+.aim { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; gap: var(--space-screen); }
+.aim__route { margin: 0; font-family: var(--font-num); font-size: var(--fs-heading); font-weight: 800; color: var(--primary); }
+.aim .dartboard { height: 100%; width: auto; max-height: 160px; aspect-ratio: 1; }

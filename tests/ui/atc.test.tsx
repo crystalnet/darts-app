@@ -13,6 +13,12 @@ vi.mock('../../src/storage/outbox', async (orig) => {
   return { ...m, enqueue: vi.fn(m.enqueue) };
 });
 
+// real storage, wrapped in a spy so a test can make the rematch save fail
+vi.mock('../../src/storage/localGame', async (orig) => {
+  const m = await orig<typeof import('../../src/storage/localGame')>();
+  return { ...m, saveCurrent: vi.fn(m.saveCurrent) };
+});
+
 import { api, AuthError } from '../../src/api/client';
 import AtcSetup from '../../src/ui/screens/AtcSetup';
 import AtcGame from '../../src/ui/screens/AtcGame';
@@ -40,6 +46,9 @@ const playOut = (g: G): G => {
   return g;
 };
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+/** player row button: its name also holds the throw order and the Me badge */
+const row = (name: string, pressed?: boolean) =>
+  screen.getByRole('button', { name: new RegExp(`^\\d*${name}(Me)?$`), pressed });
 const curName = () => document.querySelector('.atc-game__name')?.textContent;
 const target = () => screen.getByTestId('atc-target').textContent;
 
@@ -57,7 +66,8 @@ describe('AtcSetup', () => {
     const navigate = vi.fn();
     render(<AtcSetup navigate={navigate} />);
     await waitFor(() => expect(api.players).toHaveBeenCalled());
-    fireEvent.click(await screen.findByRole('button', { name: 'Ben' }));
+    await screen.findByText('Ben');
+    fireEvent.click(row('Ben'));
     click('Start');
     expect(navigate).toHaveBeenCalledWith({ name: 'atc-game' });
     const c = loadCurrent();
@@ -67,7 +77,7 @@ describe('AtcSetup', () => {
 
   it('bull-finish toggle reaches 25 in the game', async () => {
     render(<AtcSetup navigate={vi.fn()} />);
-    fireEvent.click(await screen.findByLabelText(/Finish on bull/));
+    fireEvent.click(await screen.findByRole('switch', { name: /Finish on bull/ }));
     click('Start');
     const c = loadCurrent();
     expect(c?.game.settings).toEqual({ bullFinish: true });
@@ -75,6 +85,18 @@ describe('AtcSetup', () => {
     render(<AtcGame navigate={vi.fn()} />);
     for (let i = 0; i < 20; i++) click('Hit');
     expect(target()).toBe('Bull');
+  });
+
+  it('Doubles starts a game with ring double and lights the double ring', async () => {
+    render(<AtcSetup navigate={vi.fn()} />);
+    await screen.findByText('Ben');
+    fireEvent.click(screen.getByRole('radio', { name: 'Doubles' }));
+    click('Start');
+    expect(loadCurrent()?.game.settings).toEqual({ bullFinish: false, ring: 'double' });
+    cleanup();
+    render(<AtcGame navigate={vi.fn()} />);
+    expect(screen.getByRole('img', { name: 'Target D1' })).toBeTruthy();
+    expect(screen.getByText('1 to 20 · Doubles')).toBeTruthy();
   });
 
   it('navigates to login on AuthError', async () => {
@@ -86,20 +108,22 @@ describe('AtcSetup', () => {
 });
 
 describe('AtcSetup with a game in progress', () => {
-  const ASK = 'A game is in progress. Save it and start a new one?';
   const queued = () => vi.mocked(enqueue).mock.calls[0][0];
   const startNew = async () => {
-    await screen.findByRole('button', { name: 'Anna', pressed: true });
+    await screen.findByRole('button', { name: /^1Anna/, pressed: true });
     click('Start');
+    click('Start new game');
   };
 
   it('cancel keeps the old game and stays on setup', async () => {
     seed(addAtcDart(mk(['a']), true));
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const navigate = vi.fn();
     render(<AtcSetup navigate={navigate} />);
-    await startNew();
-    expect(confirm).toHaveBeenCalledWith(ASK);
+    await screen.findByRole('button', { name: /^1Anna/, pressed: true });
+    click('Start');
+    expect(screen.getByRole('dialog', { name: 'Replace the running game?' })).toBeTruthy();
+    click('Cancel');
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(loadCurrent()?.game.id).toBe('g1');
     expect(enqueue).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
@@ -107,7 +131,6 @@ describe('AtcSetup with a game in progress', () => {
 
   it('OK queues the running game as abandoned and starts the new one', async () => {
     seed(addAtcDart(mk(['a', 'b']), true));
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const navigate = vi.fn();
     render(<AtcSetup navigate={navigate} />);
     await startNew();
@@ -121,7 +144,6 @@ describe('AtcSetup with a game in progress', () => {
 
   it('OK queues a completed-but-unsaved game as finished', async () => {
     seed(playOut(mk(['a'])));
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<AtcSetup navigate={vi.fn()} />);
     await startNew();
     expect(queued()).toMatchObject({ id: 'g1', status: 'finished', winnerPlayerId: 'a' });
@@ -129,7 +151,6 @@ describe('AtcSetup with a game in progress', () => {
 
   it('OK with an untouched old game queues nothing', async () => {
     seed(mk(['a']));
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const navigate = vi.fn();
     render(<AtcSetup navigate={navigate} />);
     await startNew();
@@ -139,7 +160,6 @@ describe('AtcSetup with a game in progress', () => {
 
   it('keeps the old game and warns when it cannot be queued', async () => {
     seed(addAtcDart(mk(['a']), true));
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     vi.mocked(enqueue).mockReturnValueOnce(false);
     const navigate = vi.fn();
     render(<AtcSetup navigate={navigate} />);
@@ -151,6 +171,8 @@ describe('AtcSetup with a game in progress', () => {
 });
 
 describe('AtcGame', () => {
+  const home = { name: 'home' };
+
   it('advances target, passes turn after 3 darts, undo restores', () => {
     seed(mk(['a', 'b']));
     render(<AtcGame navigate={vi.fn()} />);
@@ -168,13 +190,39 @@ describe('AtcGame', () => {
     expect(curName()).toBe('Anna');
   });
 
+  it('lights the current target on the board (bull = both bulls)', () => {
+    seed(mk(['a'], true));
+    render(<AtcGame navigate={vi.fn()} />);
+    expect(screen.getByRole('img', { name: 'Target 1' })).toBeTruthy();
+    for (let i = 0; i < 20; i++) click('Hit');
+    expect(screen.getByRole('img', { name: 'Target SB' })).toBeTruthy();
+  });
+
   it('redirects home when there is no atc game', async () => {
     const navigate = vi.fn();
     render(<AtcGame navigate={navigate} />);
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith({ name: 'home' }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith(home));
   });
 
-  it('solo finish: Save enqueues the finished payload exactly once (StrictMode)', () => {
+  it('a game seeded without extra settings (v1: only bullFinish) resumes and plays', () => {
+    seed({ ...mk(['a']), settings: { bullFinish: false } });
+    render(<AtcGame navigate={vi.fn()} />);
+    expect(target()).toBe('1');
+    click('Hit');
+    expect(target()).toBe('2');
+  });
+
+  it('back goes home and the game stays resumable', () => {
+    seed(addAtcDart(mk(['a']), true));
+    const navigate = vi.fn();
+    render(<AtcGame navigate={navigate} />);
+    click('Back');
+    expect(navigate).toHaveBeenCalledWith(home);
+    expect(loadCurrent()?.game.id).toBe('g1');
+    expect(enqueue).not.toHaveBeenCalled();
+  });
+
+  it('finish shows the result; Home saves it exactly once even when tapped twice (StrictMode)', () => {
     seed(mk(['a']));
     const navigate = vi.fn();
     render(
@@ -184,11 +232,11 @@ describe('AtcGame', () => {
     );
     for (let i = 0; i < 20; i++) click('Hit');
     expect(screen.getByText('Anna wins')).toBeTruthy();
-    // nothing enqueued before Save; game kept for reload
+    // nothing enqueued before leaving; game kept for reload
     expect(enqueue).not.toHaveBeenCalled();
     expect(loadCurrent()).not.toBeNull();
-    click('Save');
-    click('Save'); // double tap must not double-enqueue
+    click('Home');
+    click('Home');
     expect(enqueue).toHaveBeenCalledTimes(1);
     const [p] = pending();
     expect(p.status).toBe('finished');
@@ -196,7 +244,17 @@ describe('AtcGame', () => {
     expect(p.darts).toHaveLength(20);
     expect(p.settings).toEqual({ bullFinish: false });
     expect(loadCurrent()).toBeNull();
-    expect(navigate).toHaveBeenCalledWith({ name: 'home' });
+    expect(navigate).toHaveBeenCalledWith(home);
+  });
+
+  it('back on the result saves it too', () => {
+    seed(playOut(mk(['a'])));
+    const navigate = vi.fn();
+    render(<AtcGame navigate={navigate} />);
+    click('Back');
+    expect(pending()[0].status).toBe('finished');
+    expect(loadCurrent()).toBeNull();
+    expect(navigate).toHaveBeenCalledWith(home);
   });
 
   it('a reload on the result screen shows it again; Undo last dart returns to the game', () => {
@@ -209,61 +267,132 @@ describe('AtcGame', () => {
     expect(enqueue).not.toHaveBeenCalled();
   });
 
-  it('shows Tie when both finish on the same dart count', () => {
+  it('shows a tie headline when both finish on the same dart count', () => {
     seed(playOut(mk(['a', 'b'])));
     render(<AtcGame navigate={vi.fn()} />);
-    expect(screen.getByText('Tie')).toBeTruthy();
-    click('Save');
+    expect(screen.getByText('Anna and Ben tie')).toBeTruthy();
+    click('Home');
     expect(pending()[0].winnerPlayerId).toBeNull();
   });
 
-  it('keeps the game and warns when Save cannot persist', () => {
+  it('Play again saves the result and starts a rematch with rotated players', () => {
+    seed(playOut(mk(['a', 'b'])));
+    const navigate = vi.fn();
+    render(<AtcGame navigate={navigate} />);
+    click('Play again');
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(pending()[0]).toMatchObject({ id: 'g1', status: 'finished' });
+    const c = loadCurrent();
+    expect(c?.type).toBe('atc');
+    expect(c?.game.id).not.toBe('g1');
+    expect(c?.game.playerIds).toEqual(['b', 'a']);
+    expect(c?.game.throws).toEqual([]);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(curName()).toBe('Ben');
+  });
+
+  it('keeps the game and warns when leaving the result cannot persist', () => {
     seed(playOut(mk(['a'])));
     vi.mocked(enqueue).mockReturnValueOnce(false);
     const navigate = vi.fn();
     render(<AtcGame navigate={navigate} />);
-    click('Save');
+    click('Home');
     expect(screen.getByText('Could not save game on this device')).toBeTruthy();
     expect(loadCurrent()).not.toBeNull();
     expect(navigate).not.toHaveBeenCalled();
-    click('Save'); // retry works
+    click('Home'); // retry works
     expect(loadCurrent()).toBeNull();
-    expect(navigate).toHaveBeenCalledWith({ name: 'home' });
+    expect(navigate).toHaveBeenCalledWith(home);
   });
 
-  it('Quit enqueues an abandoned payload, clears current and goes home', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+  it('Quit asks first; Cancel keeps the game', () => {
     seed(mk(['a', 'b']));
     const navigate = vi.fn();
     render(<AtcGame navigate={navigate} />);
     click('Hit');
     click('Quit');
+    expect(screen.getByRole('dialog', { name: 'Quit this game?' })).toBeTruthy();
+    click('Cancel');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(loadCurrent()).not.toBeNull();
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('confirming Quit enqueues an abandoned payload, clears current and goes home', () => {
+    seed(mk(['a', 'b']));
+    const navigate = vi.fn();
+    render(<AtcGame navigate={navigate} />);
+    click('Hit');
+    click('Quit');
+    click('Quit game');
     expect(pending()[0].status).toBe('abandoned');
     expect(loadCurrent()).toBeNull();
-    expect(navigate).toHaveBeenCalledWith({ name: 'home' });
+    expect(navigate).toHaveBeenCalledWith(home);
   });
 
   it('Quit keeps the game and warns when enqueue fails', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     vi.mocked(enqueue).mockReturnValueOnce(false);
     seed(mk(['a']));
     const navigate = vi.fn();
     render(<AtcGame navigate={navigate} />);
     click('Miss');
     click('Quit');
+    click('Quit game');
     expect(screen.getByText('Could not save game on this device')).toBeTruthy();
     expect(loadCurrent()).not.toBeNull();
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  it('result table has Player, Turns, Darts, Result columns with values', () => {
+    seed(playOut(mk(['a'])));
+    render(<AtcGame navigate={vi.fn()} />);
+    const heads = screen.getAllByRole('columnheader').map((h) => h.textContent);
+    expect(heads).toEqual(['Player', 'Turns', 'Darts', 'Result']);
+    const cells = [...document.querySelectorAll('tbody tr td')].map((c) => c.textContent);
+    expect(cells).toEqual(['Anna', '7', '20', 'Winner']); // 20 darts = 7 turns of up to 3
+    // winner row is tinted like the X01 result table
+    expect(document.querySelector('tbody tr')!.className).toContain('datatable__row--current');
+  });
+
+  it('a failed leave shows the warning; a successful Play again clears it', () => {
+    seed(playOut(mk(['a'])));
+    vi.mocked(enqueue).mockReturnValueOnce(false);
+    render(<AtcGame navigate={vi.fn()} />);
+    click('Home');
+    expect(screen.getByText('Could not save game on this device')).toBeTruthy();
+    click('Play again');
+    expect(screen.queryByText('Could not save game on this device')).toBeNull();
+    expect(loadCurrent()?.game.id).not.toBe('g1');
+  });
+
+  it('Play again tapped twice enqueues once', () => {
+    seed(playOut(mk(['a', 'b'])));
+    render(<AtcGame navigate={vi.fn()} />);
+    const btn = screen.getByRole('button', { name: 'Play again' });
+    fireEvent.click(btn);
+    fireEvent.click(btn);
+    expect(enqueue).toHaveBeenCalledTimes(1);
+  });
+
   it('Quit without any dart thrown queues nothing', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     seed(mk(['a']));
     const navigate = vi.fn();
     render(<AtcGame navigate={navigate} />);
     click('Quit');
+    click('Quit game');
     expect(enqueue).not.toHaveBeenCalled();
     expect(loadCurrent()).toBeNull();
-    expect(navigate).toHaveBeenCalledWith({ name: 'home' });
+    expect(navigate).toHaveBeenCalledWith(home);
+  });
+
+  it('Play again stays on the saved result with a warning when the rematch cannot be stored', () => {
+    seed(playOut(mk(['a', 'b'])));
+    render(<AtcGame navigate={vi.fn()} />);
+    vi.mocked(saveCurrent).mockImplementation(() => undefined as never); // storage refuses
+    click('Play again');
+    expect(screen.getByText('Could not save game on this device')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play again' })).toBeTruthy(); // still on the result
+    expect(loadCurrent()).toBeNull();
   });
 });

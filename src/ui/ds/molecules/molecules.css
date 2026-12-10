@@ -1,0 +1,253 @@
+/* Molecules. Tokens only. Every tappable element >= var(--tap). */
+.ds-topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-tight);
+  min-height: var(--tap);
+}
+.ds-topbar--large { padding-top: var(--space-section); margin-bottom: var(--space-section); }
+.ds-topbar--large .ds-topbar__title { font-size: var(--fs-heading); font-weight: 700; }
+/* two-line title: game on top, rules muted below; fits the 56px bar */
+.ds-topbar__titles { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.ds-topbar__titles .ds-topbar__title { flex: none; line-height: 1.2; }
+.ds-topbar__subtitle { margin: 0; font-size: var(--fs-small); line-height: 1.2; color: var(--on-var); }
+.ds-topbar__side {
+  min-width: var(--tap);
+  display: flex;
+}
+.ds-topbar__side--end {
+  justify-content: flex-end;
+}
+.ds-topbar__title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 500;
+  color: var(--on-surface);
+}
+
+.mfield__label {
+  font-size: var(--fs-small);
+  color: var(--on-var);
+  margin-bottom: var(--space-tight);
+}
+.mfield__error {
+  font-size: var(--fs-small);
+  color: var(--error);
+  margin-top: var(--sp-1);
+}
+
+.segmented {
+  display: flex;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  background: var(--sc);
+  border: 1px solid var(--outline-var);
+  border-radius: var(--r-full);
+}
+.segmented__opt,
+.modpills__pill {
+  flex: 1;
+  min-height: var(--tap);
+  border: 1px solid transparent;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.segmented__opt.is-selected,
+.modpills__pill.is-selected {
+  background: var(--sec-c);
+  color: var(--on-sec-c);
+}
+.segmented__opt:focus-visible,
+.modpills__pill:focus-visible,
+.player-row__main:focus-visible,
+.list-row:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.modpills {
+  display: flex;
+  gap: var(--space-tight);
+}
+.modpills__pill {
+  border-color: var(--outline);
+}
+.modpills__pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-group);
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.setting-row:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.setting-row__label {
+  font-size: var(--fs-body);
+  color: var(--on-surface);
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-tight);
+  min-height: var(--tap);
+  padding: 0 var(--space-group);
+  background: var(--sc);
+  border-radius: var(--r-m);
+}
+.player-row.is-selected {
+  background: var(--sec-c);
+  color: var(--on-sec-c);
+}
+.player-row__main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-group);
+  min-height: var(--tap);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+div.player-row__main {
+  cursor: default;
+}
+.player-row__order {
+  min-width: var(--sp-5);
+  color: var(--on-var);
+  font-family: var(--font-num);
+}
+.player-row__name {
+  font-size: var(--fs-body);
+}
+
+.stat-tile {
+  min-width: 0;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--space-group) var(--space-screen);
+  background: var(--sc);
+  border-radius: var(--r-m);
+}
+/* The tile is the size container: the number scales down to fit its width, never truncated.
+   ~3.7em is the widest value ("100.0%"), so 20cqi keeps it inside the tile's content box. */
+.stat-tile .big-number {
+  display: block;
+  font-size: clamp(var(--fs-title), 20cqi, var(--fs-display));
+  white-space: nowrap;
+}
+.stat-tile__label {
+  font-size: var(--fs-small);
+  color: var(--on-var);
+}
+
+.dart-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-1) var(--space-group);
+  border-radius: var(--r-full);
+  background: var(--sc-high);
+  color: var(--on-surface);
+  font-family: var(--font-num);
+  font-size: var(--fs-small);
+}
+
+.banner {
+  padding: var(--space-group) var(--space-screen);
+  border-radius: var(--r-m);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  background: var(--sc-high);
+  color: var(--on-surface);
+}
+.banner--bust {
+  background: var(--bust);
+  color: var(--surface);
+}
+.banner--pass {
+  background: var(--sec-c);
+  color: var(--on-sec-c);
+}
+.banner--checkout {
+  background: var(--pc);
+  color: var(--on-pc);
+}
+
+.empty-note {
+  margin: var(--space-section) 0;
+  text-align: center;
+  color: var(--on-var);
+  font-size: var(--fs-body);
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-group);
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-tight) var(--space-screen);
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--sc);
+  color: var(--on-surface);
+  font: inherit;
+  text-align: left;
+}
+button.list-row {
+  cursor: pointer;
+}
+.list-row.is-selected {
+  background: var(--sec-c);
+  color: var(--on-sec-c);
+}
+.list-row__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.list-row__title {
+  font-size: var(--fs-body);
+}
+.list-row__meta {
+  font-size: var(--fs-small);
+  color: var(--on-var);
+}
+.list-row__trailing {
+  color: var(--on-var);
+  font-family: var(--font-num);
+}
+
+/* Vertical stack of game parts, and the status row above them (keeps its height so nothing jumps) */
+.ds-stack { display: flex; flex-direction: column; gap: var(--space-group); }
+.ds-statusrow { display: flex; align-items: center; gap: var(--space-tight); min-height: 48px; }
+.ds-statusrow > .banner { flex: 1; }
+
+/* Hero: centred big title with a one-line lead (Login) */
+.ds-hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-tight); text-align: center; margin-bottom: var(--space-section); }
+.ds-hero__title { margin: 0; font-family: var(--font-num); font-size: var(--fs-display); font-weight: 800; line-height: 1; color: var(--on-surface); }
+.ds-hero__lead { margin: 0; font-size: var(--fs-body); color: var(--on-var); }

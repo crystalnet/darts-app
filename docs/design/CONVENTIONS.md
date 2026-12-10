@@ -1,0 +1,67 @@
+# Design conventions
+
+These are binding for every screen and component. Full reasoning: `docs/superpowers/specs/2026-12-09-v1.1-design-system-design.md`. Visual reference: `docs/design/m3-reference.html`.
+
+## The system
+- **Look:** Material 3 structure (dark), coloured with the dartboard: black, red `--board-red`, green `--board-green`, sisal `--sisal`.
+- **Tokens:** every value lives in `src/ui/ds/tokens.css`. Raw values (`--c-*`) form layer 1; semantic roles (`--primary`, `--error`, `--hit`, `--miss` …) form layer 2. Components use **roles only**.
+- **Building blocks** live in `src/ui/ds/`:
+  - `atoms/` (buttons, inputs, icons …)
+  - `molecules/` (top bar, segmented, pills …)
+  - `components/` (sheets, dartboard, data table, dart input …)
+  - `templates/` (AppScreen, SetupLayout, GameLayout)
+- **Screens** (`src/ui/screens/`) compose `ds/` parts. They never build their own buttons, inputs, tables or colours.
+- **Missing a part?** Add it to `ds/` at the right level and reuse it. Don't make a one-off in a screen.
+
+## Rules
+- **Icons are functions, images are identities.**
+  - Icons go on actions only where they add meaning: Undo, back, close, edit, show password, bottom nav.
+  - No icons on Hit/Miss (the colour says it), game cards or headings.
+  - Games and headers get a photo: green duotone, from `public/img/games/`.
+- **Selection = tonal fill.** No checkmarks.
+- **No subtitles without real information.**
+- **The aim board only where it helps:** ATC always shows the lit target. X01 and 121 show it only at checkout, with numbered markers.
+
+## Symmetry and text
+- **Prefer symmetry and symmetrical alignment.** Repeated items share one structure with reserved slots (empty slots keep their height, e.g. the "Next" badge slot), so names, values and sub lines sit on the same baselines. Centre-aligned content in cards; equal widths in rows.
+- **Sentence case for all UI text:** first letter capital, rest lower case, except proper names and abbreviations (X01, ATC, T20/D12). Enforced by `tests/ui/ds/sentence-case.test.ts`.
+- **Rules in the title:** a game's title carries its rule summary (`301 · Double out · Leg 1`, no chips); the info button next to it opens "How to play", text generated from the settings in `src/domain/rules.ts`.
+- **One player strip** (`PlayerStrip`, props `{ id, name, value, sub?, current?, next?, flash? }`) for X01. ATC lists its players in a tappable table.
+
+## Spacing
+Four semantic tokens on the 4/8/12/16/24 scale. Use them for every `gap`, `padding`, `margin`:
+- `--space-screen` (16px): the screen's side padding.
+- `--space-section` (24px): between blocks (scoreboard to aim board to keys, heading to list).
+- `--space-group` (12px): inside a block, e.g. between cards in a list.
+- `--space-tight` (8px): key grids, chips, badges.
+`--sp-1` (4px, hairline steps) only inside `ds/` CSS, never in screen CSS; `--sp-2..6` only inside `ds/atoms/`. No raw lengths of any unit, also not in `var()` fallbacks. Game frames separate bar, status, main and input with `--space-section`. The no-scroll rule wins over spacing; keys keep `--tap`.
+
+## Information architecture
+Main screen shows the main info (what's left, average if room). Details live one tap away in a sheet: tapping a player card (or a result row) opens `PlayerStatsSheet`, read-only; input is blocked while it is open.
+
+## Placement: things are always where you expect them
+| Action | Where | How |
+|---|---|---|
+| Back | top left | ← icon button |
+| Quit a running game | top right | red text button → confirm sheet → saved as abandoned |
+| ← in a game | top left | goes Home; the game stays resumable |
+| Main action (Start, Play again, Log in) | bottom, full width | one per screen |
+| Undo | directly below the input pad | tonal button with undo icon |
+| Confirm before destroying | bottom sheet | never `window.confirm` |
+| Save | only in edit sheets | everything else saves automatically |
+| Bottom nav (Play · Stats · History) | bottom | only on Home, Stats and History |
+| Selecting | — | 2–5 choices: segmented; many: list with search; several: rows with fill |
+
+## Layout limits
+- Tap sizes: 56 standard, 72 main action, 60 keys, 104 Hit/Miss (min 88 under squeeze).
+- **No game screen scrolls with 6 players on 412×915.** If space runs out, shrink in this order: aim board, then compact player rows, then keys.
+
+## How this is enforced
+Tests fail the build when:
+- a hex colour appears outside `tokens.css`
+- a `var(--…)` is used that `tokens.css` doesn't define
+- `window.confirm` or `alert` appears in `src/`
+- a `gap`/`padding`/`margin` in `src/ui/**/*.css` uses a raw length instead of a spacing token
+- a screen in `src/ui/screens/` uses a raw `<button>`, `<input>`, `<select>`, `<table>`, an inline colour or size style, or imports CSS that isn't token-only
+
+The component tests also pin the placement rules (Quit red + confirm, Undo after the input, no icons on Hit/Miss, no checkmarks on selection).

@@ -9,6 +9,7 @@ interface Row {
   startedAt: string
   winnerPlayerId: string | null
   playerIds: string | null
+  tiedJson: string | null
 }
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
@@ -17,20 +18,32 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   // Subquery keeps players in seating order (ord) inside group_concat.
   const { results } = await env.DB.prepare(
     `SELECT g.id, g.type, g.status, g.started_at AS startedAt, g.winner_player_id AS winnerPlayerId,
+            g.tied_player_ids AS tiedJson,
             (SELECT group_concat(player_id, ',') FROM
                (SELECT player_id FROM game_players WHERE game_id = g.id ORDER BY ord)) AS playerIds
      FROM games g ORDER BY g.started_at DESC LIMIT ?`,
   )
     .bind(limit)
     .all<Row>()
-  const out: GameSummary[] = results.map((r) => ({ ...r, playerIds: r.playerIds ? r.playerIds.split(',') : [] }))
+  const out: GameSummary[] = results.map(({ tiedJson, ...r }) => {
+    const g: GameSummary = { ...r, playerIds: r.playerIds ? r.playerIds.split(',') : [] }
+    if (tiedJson) {
+      try {
+        g.tiedPlayerIds = JSON.parse(tiedJson)
+      } catch {
+        // malformed stored ties: treat as not stored
+      }
+    }
+    return g
+  })
   await addAtcTies(env, out)
   return json(out)
 }
 
-// A finished ATC game without a sole winner is a tie; derive the tied players from dart totals.
+// Fallback for old ATC rows stored before ties were persisted: a finished ATC game without a sole
+// winner and without stored ties is a tie; derive the tied players from dart totals.
 async function addAtcTies(env: Env, games: GameSummary[]): Promise<void> {
-  const ties = games.filter((g) => g.type === 'atc' && g.status === 'finished' && !g.winnerPlayerId)
+  const ties = games.filter((g) => g.type === 'atc' && g.status === 'finished' && !g.winnerPlayerId && !g.tiedPlayerIds)
   if (ties.length === 0) return
   // One placeholder per game: the list is capped at 500 rows, D1 allows 100 bound params per statement.
   const totals = new Map<string, AtcPlayerTotals[]>()

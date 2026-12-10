@@ -54,8 +54,12 @@ export interface X01View {
 }
 
 // ---- Around the Clock ----
+/** Which ring a hit must land in: anywhere on the number, only the double, or only the triple. */
+export type AtcRing = 'any' | 'double' | 'triple';
 export interface AtcSettings {
   bullFinish: boolean;
+  /** omitted = 'any' (older games) */
+  ring?: AtcRing;
 }
 export interface AtcThrow {
   playerId: string;
@@ -84,7 +88,7 @@ export interface AtcView {
 }
 
 // ---- Wire format (API + outbox) ----
-export type GameType = 'x01' | 'atc';
+export type GameType = 'x01' | 'atc' | '121' | 'shanghai' | 'halveit';
 export type GameStatus = 'finished' | 'abandoned';
 export interface DartRow {
   leg: number;
@@ -102,12 +106,14 @@ export interface GamePayload {
   id: string;
   type: GameType;
   status: GameStatus;
-  settings: X01Settings | AtcSettings;
+  settings: X01Settings | AtcSettings | Record<string, unknown>;
   playerIds: string[];
   startedAt: string;
   finishedAt: string;
-  /** null on ATC tie or abandoned game */
+  /** null on a tie or abandoned game */
   winnerPlayerId: string | null;
+  /** Finished game without a sole winner: the tied players. Subset of playerIds. */
+  tiedPlayerIds?: string[];
   darts: DartRow[];
 }
 export interface Player {
@@ -122,7 +128,7 @@ export interface GameSummary {
   startedAt: string;
   winnerPlayerId: string | null;
   playerIds: string[];
-  /** Finished ATC games without a sole winner: the tied players (seating order). */
+  /** Finished games without a sole winner: the tied players (stored; derived for old ATC rows). */
   tiedPlayerIds?: string[];
 }
 
@@ -137,6 +143,8 @@ export interface GameDarts {
   doubleOut: boolean;
   /** from the game's settings; false for X01 */
   bullFinish: boolean;
+  /** the game's parsed settings ({} if malformed) */
+  settings: Record<string, unknown>;
   /** this player's darts only */
   darts: DartRow[];
 }
@@ -160,6 +168,42 @@ export interface AtcGameStats {
   totalDarts: number | null;
   dartsPerTarget: Record<number, number>;
 }
+export interface AtcStatsBlock {
+  games: AtcGameStats[];
+  best: number | null;
+  avgDartsPerTarget: Record<number, number>;
+  /** share of hits for the 1st, 2nd and 3rd dart of a turn; null if never thrown */
+  hitRateByDart: [number | null, number | null, number | null];
+}
+export type G121LimitKey = '9' | '12' | '15' | 'off';
+export interface G121GameStats {
+  gameId: string;
+  startedAt: string;
+  /** highest start score of a round this player checked out, null if none */
+  highestCheckout: number | null;
+  rounds: number;
+  checkouts: number;
+}
+export interface G121StatsBlock {
+  games: G121GameStats[];
+  /** highest checkout over finished games */
+  best: number | null;
+  /** checkouts / rounds over finished games */
+  successRate: number | null;
+  /** darts thrown in checked-out rounds / checkouts, all games */
+  avgDartsPerCheckout: number | null;
+}
+export interface ShanghaiGameStats {
+  gameId: string;
+  startedAt: string;
+  total: number;
+  shanghai: boolean;
+}
+export interface HalveItGameStats {
+  gameId: string;
+  startedAt: string;
+  total: number;
+}
 export interface PlayerStats {
   x01: {
     games: X01GameStats[];
@@ -170,11 +214,15 @@ export interface PlayerStats {
     /** keyed by dartLabel, e.g. "T20", "D16", "5", "Bull", "Miss" */
     segmentHits: Record<string, number>;
   };
-  atc: {
-    games: AtcGameStats[];
+  /** games grouped by ring mode */
+  atc: Record<AtcRing, AtcStatsBlock>;
+  /** 121 grouped by dart limit ('off' = no limit); finished games only in games/best/successRate */
+  g121: Record<G121LimitKey, G121StatsBlock>;
+  shanghai: { games: ShanghaiGameStats[]; best: number | null; shanghais: number };
+  halveit: {
+    games: HalveItGameStats[];
     best: number | null;
-    avgDartsPerTarget: Record<number, number>;
-    /** share of hits for the 1st, 2nd and 3rd dart of a turn; null if never thrown */
-    hitRateByDart: [number | null, number | null, number | null];
+    /** per round index: share of darts that scored; null if never thrown */
+    hitRateByRound: (number | null)[];
   };
 }

@@ -23,6 +23,19 @@ describe('parseGamePayload', () => {
     expect(parseGamePayload(atc())).not.toBeNull()
     expect(parseGamePayload(x01({ darts: [dart({ segment: 25, multiplier: 2, score: 50 })] }))).not.toBeNull()
   })
+  it('accepts each new game type and old payloads without tiedPlayerIds', () => {
+    for (const type of ['121', 'shanghai', 'halveit']) {
+      expect(parseGamePayload(x01({ type, settings: {} }))).not.toBeNull()
+    }
+    expect(parseGamePayload(x01())?.tiedPlayerIds).toBeUndefined()
+    expect(parseGamePayload(x01({ type: 'cricket' }))).toBeNull()
+  })
+  it('validates tiedPlayerIds as a subset of playerIds', () => {
+    expect(parseGamePayload(x01({ winnerPlayerId: null, tiedPlayerIds: ['p1', 'p2'] }))?.tiedPlayerIds).toEqual(['p1', 'p2'])
+    expect(parseGamePayload(x01({ tiedPlayerIds: ['p1', 'zz'] }))).toBeNull()
+    expect(parseGamePayload(x01({ tiedPlayerIds: 'p1' }))).toBeNull()
+    expect(parseGamePayload(x01({ tiedPlayerIds: ['p1', 'p1'] }))).toBeNull()
+  })
   it.each([
     ['non-object', null],
     ['missing id', x01({ id: undefined })],
@@ -58,5 +71,13 @@ describe('parseGamePayload', () => {
       dart({ segment: 25, multiplier: 0, score: 0, remainingBefore: null }),
     ]
     expect(parseGamePayload(x01({ darts: rows }))).not.toBeNull()
+  })
+  it('bounds leg and turn to 1..1000 and the dart count to 5000', () => {
+    expect(parseGamePayload(x01({ darts: [dart({ leg: 1000, turn: 1000 })] }))).not.toBeNull()
+    expect(parseGamePayload(x01({ darts: [dart({ leg: 1001 })] }))).toBeNull()
+    expect(parseGamePayload(x01({ darts: [dart({ turn: 1001 })] }))).toBeNull()
+    expect(parseGamePayload(x01({ darts: [dart({ leg: 1e9 })] }))).toBeNull()
+    expect(parseGamePayload(x01({ darts: Array.from({ length: 5000 }, () => dart()) }))).not.toBeNull()
+    expect(parseGamePayload(x01({ darts: Array.from({ length: 5001 }, () => dart()) }))).toBeNull()
   })
 })

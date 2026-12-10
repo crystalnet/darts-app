@@ -49,20 +49,85 @@ describe('Login', () => {
 });
 
 describe('Home', () => {
-  it('shows resume banner only when a current game exists', () => {
-    const { unmount } = render(<Home navigate={vi.fn()} />);
-    expect(screen.queryByText(/Resume game/)).toBeNull();
-    unmount();
-    localStorage.setItem('darts.current', JSON.stringify({ type: 'atc', game: {} }));
+  it('shows 5 game cards in GAMES order; X01 opens its setup', async () => {
+    const { GAMES } = await import('../../src/ui/games');
     const navigate = vi.fn();
     render(<Home navigate={navigate} />);
-    fireEvent.click(screen.getByText(/Resume game/));
+    const names = GAMES.map((g) => g.name);
+    const found = screen.getAllByRole('button').filter((b) => names.some((n) => b.textContent?.startsWith(n)));
+    expect(found.map((b) => names.find((n) => b.textContent?.startsWith(n)))).toEqual(names);
+    expect(found).toHaveLength(5);
+    fireEvent.click(screen.getByRole('button', { name: 'X01' }));
+    expect(navigate).toHaveBeenCalledWith({ name: 'x01-setup' });
+  });
+
+  // the "Soon" behaviour of an unavailable game is covered in home-soon.test.tsx (with a mocked GAMES)
+
+  it('shows Resume only when a current game exists and resumes the right screen', () => {
+    const { unmount } = render(<Home navigate={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Resume game' })).toBeNull();
+    unmount();
+    localStorage.setItem('darts.current', JSON.stringify({ type: 'atc', game: { id: 'g', startedAt: 'x', playerIds: ['a'], throws: [], settings: { bullFinish: false } } }));
+    const navigate = vi.fn();
+    render(<Home navigate={navigate} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Resume game' }));
     expect(navigate).toHaveBeenCalledWith({ name: 'atc-game' });
+  });
+
+  it('an unknown stored game type renders no Resume card and does not crash', () => {
+    localStorage.setItem('darts.current', JSON.stringify({ type: 'mystery', game: {} }));
+    render(<Home navigate={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Resume game' })).toBeNull();
+  });
+
+  it('About opens a dialog with the photo credits', () => {
+    render(<Home navigate={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'About' }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.textContent).toContain('Diliff');
+    expect(dialog.textContent).toContain('CC BY 3.0');
+  });
+
+  it('bottom nav Stats navigates to stats', () => {
+    const navigate = vi.fn();
+    render(<Home navigate={navigate} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Stats' }));
+    expect(navigate).toHaveBeenCalledWith({ name: 'stats' });
   });
 
   it('has no Players button (players are managed in the game setups)', () => {
     render(<Home navigate={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Players' })).toBeNull();
+  });
+});
+
+describe('A16 Home and Login copy', () => {
+  it('Home has the large title "Darts games" and spaced game cards', () => {
+    const { container } = render(<Home navigate={vi.fn()} />);
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(h1.textContent).toBe('Darts games');
+    expect(container.querySelector('.ds-topbar--large')).toBeTruthy();
+    // cards sit inside a Stack so --space-group separates them
+    expect(screen.getByRole('button', { name: 'X01' }).closest('.ds-stack')).toBeTruthy();
+  });
+
+  it('Login is a proper page: dartboard backdrop, Darts title, prompt line, password field', () => {
+    const { container } = render(<Login onLoggedIn={vi.fn()} />);
+    expect(container.querySelector('.app-screen__backdrop svg')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Darts');
+    expect(screen.getByText('Enter the password to continue')).toBeTruthy();
+    expect(screen.getByLabelText('Password')).toBeTruthy();
+    expect(container.querySelector('.app-screen__body--center')).toBeTruthy();
+  });
+});
+
+describe('Login layout', () => {
+  it('Log in is a bottom action tied to the form (Enter submits)', () => {
+    const { container } = render(<Login onLoggedIn={vi.fn()} />);
+    const btn = screen.getByRole('button', { name: 'Log in' });
+    expect(btn.getAttribute('form')).toBe('login-form');
+    expect(container.querySelector('form#login-form')).toBeTruthy();
+    expect(btn.closest('.app-screen__bottom')).toBeTruthy();
   });
 });
 

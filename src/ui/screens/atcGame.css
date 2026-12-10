@@ -1,0 +1,57 @@
+/* ATC game screen. Tokens only. The board shrinks first when space runs out; the table rows stay tap-sized. */
+.atc-game {
+  container-type: size;
+  container-name: atcgame;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-tight);
+}
+.atc-game__board {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+/* the board sizes by the space left; where that is under 120px (5-6 players) it is hidden, target and table stay */
+.atc-game__board { container: board / size; }
+@container board (max-height: 119px) {
+  .atc-game__board > svg { display: none; }
+}
+.atc-game__board > svg {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1;
+}
+/* the table keeps its full row heights (rows are tap targets); the board above gives way */
+.atc-game__table {
+  flex: none;
+}
+.atc-game__who {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-tight);
+}
+.atc-game__name {
+  font-size: var(--fs-title);
+  font-weight: 700;
+}
+.atc-game__target {
+  transition: color var(--dur-emph);
+}
+.atc-game__target.is-hit {
+  color: var(--hit);
+}
+/* short main area (many players on a small phone): name, target and dots share one row, board capped */
+@container atcgame (max-height: 520px) {
+  .atc-game__board {
+    max-height: 30cqh;
+  }
+  .atc-game__who {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--space-group);
+  }
+}

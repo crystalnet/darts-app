@@ -80,6 +80,20 @@ check "darts count unchanged after 2 PUTs" 2 "$DARTS"
 STATS=$(curl -s "${C[@]}" "$BASE/api/stats/p1")
 check "stats x01 avg > 0" true "$(echo "$STATS" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).x01.totals.threeDartAvg>0))')"
 check "stats unknown player" 404 "$(code "${C[@]}" "$BASE/api/stats/nobody")"
+
+# New game types (migration 0003): one game each, the Shanghai one a stored tie.
+D='"darts":[{"leg":1,"playerId":"p1","turn":1,"dartNo":1,"segment":20,"multiplier":1,"score":20,"isBust":false,"remainingBefore":121}]'
+G121='{"id":"n1","type":"121","status":"finished","settings":{"start":121,"dartLimit":9,"roundsToWin":3,"soloRounds":10},"playerIds":["p1","p2"],"startedAt":"2026-01-02T10:00:00Z","finishedAt":"2026-01-02T10:20:00Z","winnerPlayerId":"p1",'"$D"'}'
+GSH='{"id":"n2","type":"shanghai","status":"finished","settings":{"rounds":7},"playerIds":["p1","p2"],"startedAt":"2026-01-03T10:00:00Z","finishedAt":"2026-01-03T10:20:00Z","winnerPlayerId":null,"tiedPlayerIds":["p1","p2"],'"$D"'}'
+GHI='{"id":"n3","type":"halveit","status":"finished","settings":{"targets":[{"kind":"number","n":20}]},"playerIds":["p1"],"startedAt":"2026-01-04T10:00:00Z","finishedAt":"2026-01-04T10:20:00Z","winnerPlayerId":"p1",'"$D"'}'
+check "put 121 game" 200 "$(code "${C[@]}" -X PUT -d "$G121" "$BASE/api/games/n1")"
+check "put shanghai tie" 200 "$(code "${C[@]}" -X PUT -d "$GSH" "$BASE/api/games/n2")"
+check "put halve-it game" 200 "$(code "${C[@]}" -X PUT -d "$GHI" "$BASE/api/games/n3")"
+LIST=$(curl -s "${C[@]}" "$BASE/api/games?limit=50")
+check "new types listed" "halveit,shanghai,121,x01" "$(echo "$LIST" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).map(g=>g.type).join(",")))')"
+check "shanghai tie returned" '["p1","p2"]' "$(echo "$LIST" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.stringify(JSON.parse(s).find(g=>g.id==="n2").tiedPlayerIds)))')"
+check "stats has new sections" true "$(curl -s "${C[@]}" "$BASE/api/stats/p1" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const j=JSON.parse(s);console.log(Boolean(j.g121&&j.shanghai&&j.halveit)||Object.keys(j).join("|"))})')"
+for g in n1 n2 n3; do code "${C[@]}" -X DELETE "$BASE/api/games/$g" > /dev/null; done
 check "delete game" 204 "$(code "${C[@]}" -X DELETE "$BASE/api/games/g1")"
 check "game gone" '[]' "$(curl -s "${C[@]}" "$BASE/api/games")"
 DARTS=$(npx wrangler d1 execute darts --local --persist-to "$PERSIST" --json --command 'SELECT COUNT(*) AS n FROM darts' 2>/dev/null | grep -o '"n": *[0-9]*' | grep -o '[0-9]*$')
