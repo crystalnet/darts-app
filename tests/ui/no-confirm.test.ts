@@ -16,8 +16,6 @@ const usesConfirm = (f: string) => /window\.confirm/.test(code(f))
 const PENDING = [
   'src/ui/screens/X01Game.tsx',
   'src/ui/screens/AtcGame.tsx',
-  'src/ui/screens/X01Setup.tsx',
-  'src/ui/screens/AtcSetup.tsx',
 ]
 
 it('no window.confirm anywhere under src/ (destructive actions use ConfirmSheet)', () => {
