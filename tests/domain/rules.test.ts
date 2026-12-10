@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { atcRulesSummary, atcRulesText, x01RulesSummary, x01RulesText, x01Title } from '../../src/domain/rules'
+import { shanghaiRulesSummary, shanghaiRulesText, shanghaiTitle } from '../../src/domain/rules'
 
 describe('x01 rules', () => {
   const so = { start: 301, doubleIn: false, doubleOut: false, legsToWin: 1 }
@@ -47,5 +48,19 @@ describe('atc rules', () => {
   it('with bull finish', () => {
     expect(atcRulesSummary({ bullFinish: true })).toBe('1 to 20, bull')
     expect(atcRulesText({ bullFinish: true })).toContain('Hit the numbers 1 to 20 in order, then the bull.')
+  })
+})
+
+describe('shanghai rules', () => {
+  it('title and summary', () => {
+    expect(shanghaiTitle(3)).toBe('Shanghai · Round 3')
+    expect(shanghaiRulesSummary({ rounds: 7 })).toBe('7 rounds')
+    expect(shanghaiRulesSummary({ rounds: 20 })).toBe('20 rounds')
+  })
+  it('text', () => {
+    expect(shanghaiRulesText({ rounds: 7 })).toBe(
+      'Play 7 rounds. In round N only the number N scores: a single, double or triple counts once, twice or three times N. ' +
+        'A single, a double and a triple of the number in one turn is a Shanghai and wins at once. Otherwise the highest total wins.',
+    )
   })
 })
