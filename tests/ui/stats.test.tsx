@@ -47,12 +47,20 @@ describe('Stats', () => {
     expect(screen.getAllByText('–').length).toBeGreaterThan(0) // null darts/leg
     const t20 = screen.getByRole('cell', { name: '20' }).parentElement!
     expect(within(t20).getAllByRole('cell')[3].textContent).toBe('7')
-    expect(screen.getAllByTestId('line')).toHaveLength(2)
+    expect(screen.getAllByTestId('line')).toHaveLength(1)
+    expect(screen.queryByTestId('bar')).toBeNull()
+    expect(screen.queryByText('Best (darts)')).toBeNull()
+    // ATC section only after selecting the game filter
+    fireEvent.click(screen.getByRole('radio', { name: 'Around the Clock' }))
+    expect(screen.queryByText('Misses: 9')).toBeNull()
     expect(screen.getByTestId('bar')).toBeTruthy()
+    expect(screen.getAllByTestId('line')).toHaveLength(1)
     // ATC hit rate per dart of the turn; never-thrown dart shows a dash
     expect(screen.getByText('1st dart').nextSibling?.textContent).toBe('50%')
     expect(screen.getByText('2nd dart').nextSibling?.textContent).toBe('25%')
     expect(screen.getByText('3rd dart').nextSibling?.textContent).toBe('–')
+
+    fireEvent.click(screen.getByRole('radio', { name: 'X01' }))
 
     // dropdown: open, search, pick
     fireEvent.click(screen.getByRole('button', { name: /Player/ }))
