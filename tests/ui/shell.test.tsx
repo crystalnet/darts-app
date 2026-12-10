@@ -75,7 +75,7 @@ describe('Home', () => {
     const { unmount } = render(<Home navigate={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Resume game' })).toBeNull();
     unmount();
-    localStorage.setItem('darts.current', JSON.stringify({ type: 'atc', game: {} }));
+    localStorage.setItem('darts.current', JSON.stringify({ type: 'atc', game: { id: 'g', startedAt: 'x', playerIds: ['a'], throws: [], settings: { bullFinish: false } } }));
     const navigate = vi.fn();
     render(<Home navigate={navigate} />);
     fireEvent.click(screen.getByRole('button', { name: 'Resume game' }));
