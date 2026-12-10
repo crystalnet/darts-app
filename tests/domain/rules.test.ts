@@ -6,10 +6,10 @@ describe('x01 rules', () => {
   const dO = { ...so, doubleOut: true }
   const both = { start: 501, doubleIn: true, doubleOut: true, legsToWin: 2 }
 
-  it('title line 1: the start, with the leg of the best-of count only for several legs', () => {
+  it('title line 1: the start, with the leg number only for several legs', () => {
     expect(x01Title(dO, 1)).toBe('301')
-    expect(x01Title(both, 2)).toBe('501 · Leg 2 of 3')
-    expect(x01Title({ ...so, legsToWin: 3 }, 1)).toBe('301 · Leg 1 of 5')
+    expect(x01Title(both, 2)).toBe('501 · Leg 2')
+    expect(x01Title({ ...so, legsToWin: 3 }, 1)).toBe('301 · Leg 1')
   })
 
   it('title line 2: Double in / Double out as set, else Straight out', () => {

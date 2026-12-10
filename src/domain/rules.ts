@@ -5,9 +5,9 @@ import type { AtcSettings, X01Settings } from './types';
  * "How to play" sheet (text). Pure functions; a new game type adds its own pair.
  */
 
-/** Line 1 of the game title: `301`, with `· Leg 2 of 3` (best-of count) only when several legs are played. */
+/** Line 1 of the game title: `301`, with `· Leg 2` only when several legs are played. */
 export function x01Title(s: X01Settings, leg: number): string {
-  return s.legsToWin > 1 ? `${s.start} · Leg ${leg} of ${s.legsToWin * 2 - 1}` : String(s.start);
+  return s.legsToWin > 1 ? `${s.start} · Leg ${leg}` : String(s.start);
 }
 
 /** Line 2 of the game title: how the game is finished, e.g. `Double in · Double out` or `Straight out`. */
