@@ -1,5 +1,6 @@
-import { dartLabel } from '../../domain/darts';
-import type { X01Game, X01View } from '../../domain/types';
+import { dartLabel } from '../../../domain/darts';
+import './data.css';
+import type { X01Game, X01View } from '../../../domain/types';
 
 interface Props {
   game: X01Game;
@@ -14,7 +15,7 @@ interface Props {
  * 1-2 players get the large layout; 3+ switch to a compact grid so everything
  * fits on screen without scrolling.
  */
-export default function Scoreboard({ game, view, nameOf, bustPlayerId }: Props) {
+export function Scoreboard({ game, view, nameOf, bustPlayerId }: Props) {
   const multiLeg = game.settings.legsToWin > 1;
   const layout = game.playerIds.length <= 2 ? 'scoreboard--big' : 'scoreboard--grid';
   return (
