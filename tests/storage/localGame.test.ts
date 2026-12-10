@@ -29,3 +29,15 @@ describe('localGame', () => {
     expect(loadCurrent()).toBeNull();
   });
 });
+
+describe('localGame new types', () => {
+  const base = { id: 'n1', playerIds: ['a'], throws: [], startedAt: '2026-01-01T00:00:00.000Z' };
+  it.each([
+    { type: '121', game: { ...base, settings: { start: 121, dartLimit: null, roundsToWin: 1, soloRounds: 5 } } },
+    { type: 'shanghai', game: { ...base, settings: { rounds: 7 } } },
+    { type: 'halveit', game: { ...base, settings: { targets: [{ kind: 'bull' }] } } },
+  ] as CurrentGame[])('roundtrips $type', (c) => {
+    saveCurrent(c);
+    expect(loadCurrent()).toEqual(c);
+  });
+});

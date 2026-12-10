@@ -1,5 +1,8 @@
 import { deriveAtc } from '../domain/atc';
-import { atcToPayload, x01ToPayload } from '../domain/game';
+import { atcToPayload, g121ToPayload, halveItToPayload, shanghaiToPayload, x01ToPayload } from '../domain/game';
+import { derive121 } from '../domain/game121';
+import { deriveHalveIt } from '../domain/halveIt';
+import { deriveShanghai } from '../domain/shanghai';
 import { deriveX01 } from '../domain/x01';
 import type { CurrentGame } from '../storage/localGame';
 import { enqueue } from '../storage/outbox';
@@ -17,5 +20,14 @@ export function finishCurrent(c: CurrentGame): boolean {
       finished && winnerId ? x01ToPayload(c.game, 'finished', winnerId) : x01ToPayload(c.game, 'abandoned', null),
     );
   }
-  return enqueue(atcToPayload(c.game, deriveAtc(c.game).finished ? 'finished' : 'abandoned'));
+  switch (c.type) {
+    case 'atc':
+      return enqueue(atcToPayload(c.game, deriveAtc(c.game).finished ? 'finished' : 'abandoned'));
+    case '121':
+      return enqueue(g121ToPayload(c.game, derive121(c.game).finished ? 'finished' : 'abandoned'));
+    case 'shanghai':
+      return enqueue(shanghaiToPayload(c.game, deriveShanghai(c.game).finished ? 'finished' : 'abandoned'));
+    case 'halveit':
+      return enqueue(halveItToPayload(c.game, deriveHalveIt(c.game).finished ? 'finished' : 'abandoned'));
+  }
 }

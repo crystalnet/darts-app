@@ -1,5 +1,8 @@
 // Wire format converters for API + outbox.
 import { deriveAtc } from './atc';
+import { derive121, type G121Game } from './game121';
+import { deriveHalveIt, hitsTarget, type HalveItGame } from './halveIt';
+import { deriveShanghai, type ShanghaiGame } from './shanghai';
 import type { AtcGame, DartRow, GamePayload, X01Game } from './types';
 
 export type { DartRow, GamePayload };
@@ -57,6 +60,95 @@ export function atcToPayload(g: AtcGame, status: GamePayload['status']): GamePay
     startedAt: g.startedAt,
     finishedAt: new Date().toISOString(),
     winnerPlayerId,
+    ...(status === 'finished' && winnerIds.length > 1 ? { tiedPlayerIds: winnerIds } : {}),
+    darts,
+  };
+}
+
+// ---- 121, Shanghai, Halve-It ----
+
+/** Sole winner -> winnerPlayerId; two or more -> tiedPlayerIds; abandoned -> neither. */
+function outcome(status: GamePayload['status'], winnerIds: string[]) {
+  const finished = status === 'finished';
+  return {
+    winnerPlayerId: finished && winnerIds.length === 1 ? winnerIds[0] : null,
+    ...(finished && winnerIds.length > 1 ? { tiedPlayerIds: winnerIds } : {}),
+  };
+}
+
+export function g121ToPayload(g: G121Game, status: GamePayload['status']): GamePayload {
+  const darts: DartRow[] = g.throws.map((t) => ({
+    leg: t.round,
+    playerId: t.playerId,
+    turn: t.turn,
+    dartNo: t.dartNo,
+    segment: t.dart.segment,
+    multiplier: t.dart.multiplier,
+    score: t.score,
+    isBust: t.isBust,
+    remainingBefore: t.remainingBefore,
+  }));
+  return {
+    id: g.id,
+    type: '121',
+    status,
+    settings: { ...g.settings },
+    playerIds: g.playerIds,
+    startedAt: g.startedAt,
+    finishedAt: new Date().toISOString(),
+    ...outcome(status, derive121(g).winnerIds),
+    darts,
+  };
+}
+
+export function shanghaiToPayload(g: ShanghaiGame, status: GamePayload['status']): GamePayload {
+  const darts: DartRow[] = g.throws.map((t) => ({
+    leg: t.round,
+    playerId: t.playerId,
+    turn: t.round,
+    dartNo: t.dartNo,
+    // a miss has no number on the wire: {0,0}
+    segment: t.multiplier === 0 ? 0 : t.round,
+    multiplier: t.multiplier,
+    score: t.round * t.multiplier,
+    isBust: false,
+    remainingBefore: null,
+  }));
+  return {
+    id: g.id,
+    type: 'shanghai',
+    status,
+    settings: { ...g.settings },
+    playerIds: g.playerIds,
+    startedAt: g.startedAt,
+    finishedAt: new Date().toISOString(),
+    ...outcome(status, deriveShanghai(g).winnerIds),
+    darts,
+  };
+}
+
+export function halveItToPayload(g: HalveItGame, status: GamePayload['status']): GamePayload {
+  const darts: DartRow[] = g.throws.map((t) => ({
+    leg: t.round,
+    playerId: t.playerId,
+    turn: t.round,
+    dartNo: t.dartNo,
+    segment: t.dart.segment,
+    multiplier: t.dart.multiplier,
+    // only darts on the round's target count
+    score: hitsTarget(g.settings.targets[t.round - 1], t.dart) ? t.dart.segment * t.dart.multiplier : 0,
+    isBust: false,
+    remainingBefore: null,
+  }));
+  return {
+    id: g.id,
+    type: 'halveit',
+    status,
+    settings: { targets: g.settings.targets },
+    playerIds: g.playerIds,
+    startedAt: g.startedAt,
+    finishedAt: new Date().toISOString(),
+    ...outcome(status, deriveHalveIt(g).winnerIds),
     darts,
   };
 }
