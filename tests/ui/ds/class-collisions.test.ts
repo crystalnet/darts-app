@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 
-// ds and legacy CSS are global; a shared class name would merge both rule sets.
+// ds CSS and screen CSS are all global; a shared class name would merge both rule sets.
 const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((f) => {
     const p = join(dir, f)
@@ -16,11 +16,11 @@ const classesOf = (file: string): Set<string> => {
   return new Set([...selectors.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]))
 }
 
-it('no class selector in ds CSS is also defined in legacy CSS under src/ui', () => {
+it('no class selector in ds CSS is also defined in non-ds CSS under src/ui (screens)', () => {
   const all = walk('src/ui')
   const ds = all.filter((f) => f.startsWith('src/ui/ds/'))
   const legacy = all.filter((f) => !f.startsWith('src/ui/ds/'))
   const legacyClasses = new Set(legacy.flatMap((f) => [...classesOf(f)]))
-  const clashes = ds.flatMap((f) => [...classesOf(f)].filter((c) => legacyClasses.has(c)).map((c) => `${c} (${f})`))
+  const clashes = ds.flatMap((f) => [...classesOf(f)].filter((c) => legacyClasses.has(c)).map((c) => `.${c} is a ds class (${f}) but a screen stylesheet also defines it; rename the screen class`))
   expect(clashes).toEqual([])
 })

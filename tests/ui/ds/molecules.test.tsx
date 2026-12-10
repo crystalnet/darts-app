@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Banner, DartChip, EmptyNote, Field, ListRow, ModPills, PlayerRow, Segmented, SettingRow, StatTile, TopBar } from '../../../src/ui/ds/molecules'
+import { Banner, DartChip, EmptyNote, Field, ListRow, ModPills, PlayerRow, Segmented, SettingRow, Stack, StatTile, StatusRow, TopBar } from '../../../src/ui/ds/molecules'
 
 afterEach(cleanup)
 
@@ -144,5 +144,20 @@ describe('molecules', () => {
     expect(screen.queryByRole('status')).toBeNull()
     rerender(<EmptyNote loading>Loading</EmptyNote>)
     expect(screen.getByRole('status').getAttribute('aria-busy')).toBe('true')
+  })
+
+  it('Stack and StatusRow render their children inside the ds wrapper', () => {
+    const { container } = render(
+      <Stack>
+        <StatusRow>
+          <span>Double out</span>
+        </StatusRow>
+        <p>Below</p>
+      </Stack>,
+    )
+    const stack = container.querySelector('.ds-stack')!
+    expect(stack.textContent).toBe('Double outBelow')
+    expect(stack.querySelector('.ds-statusrow')!.textContent).toBe('Double out')
+    expect(stack.children).toHaveLength(2)
   })
 })

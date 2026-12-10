@@ -1,4 +1,13 @@
-/* Global base: page colours, font, safe areas, reduced motion. Tokens come from tokens.css. */
+/* Global base: resets, page colours, font, safe areas, reduced motion. Tokens come from tokens.css. */
+* { box-sizing: border-box; }
+html,
+body,
+#root { height: 100%; }
+body {
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
 html,
 body {
   margin: 0;

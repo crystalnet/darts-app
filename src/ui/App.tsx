@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import './styles.css';
 import { api } from '../api/client';
 import { flush } from '../storage/outbox';
 import { isLoggedIn } from '../storage/session';

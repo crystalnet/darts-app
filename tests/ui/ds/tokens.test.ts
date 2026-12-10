@@ -16,42 +16,33 @@ const files: Record<string, string> = Object.fromEntries(
 )
 const TOKENS = 'ds/tokens.css'
 const tokens = files[TOKENS]
-// Legacy stylesheets, removed in A15.
-const isLegacy = (p: string) => p === 'styles.css' || p.startsWith('styles/')
 const defs = (src: string) => new Set([...src.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))
 
 describe('design tokens', () => {
   it('defines every var() it uses', () => {
     const tokenDefs = defs(tokens)
-    // Legacy files share vars declared across the legacy set until A15 removes them.
-    const legacyDefs = new Set(
-      Object.entries(files)
-        .filter(([p]) => isLegacy(p))
-        .flatMap(([, src]) => [...defs(src)]),
-    )
     const missing: string[] = []
     for (const [p, src] of Object.entries(files)) {
       const local = defs(src)
       for (const m of src.matchAll(/var\(\s*(--[\w-]+)/g)) {
-        const ok = tokenDefs.has(m[1]) || local.has(m[1]) || (isLegacy(p) && legacyDefs.has(m[1]))
-        if (!ok) missing.push(`${p}: ${m[1]}`)
+        if (!tokenDefs.has(m[1]) && !local.has(m[1])) missing.push(`${p}: ${m[1]} (define it in ds/tokens.css)`)
       }
     }
     expect(missing).toEqual([])
   })
 
-  it('legacy files do not redefine any tokens.css variable', () => {
-    // styles.css loads after tokens.css, so a clash would shadow the new value at runtime.
+  it('only tokens.css defines global :root variables', () => {
+    // Screen CSS loads after tokens.css; a redefinition would shadow the token at runtime.
     const tokenDefs = defs(tokens)
     const clashes = Object.entries(files)
-      .filter(([p]) => isLegacy(p))
+      .filter(([p]) => p !== TOKENS && p !== 'ds/base.css') // base.css overrides --dur-* for reduced motion on purpose
       .flatMap(([p, src]) => [...defs(src)].filter((v) => tokenDefs.has(v)).map((v) => `${p}: ${v}`))
     expect(clashes).toEqual([])
   })
 
   it('has no hex colours outside tokens.css', () => {
     const offenders = Object.entries(files)
-      .filter(([p, src]) => p !== TOKENS && !isLegacy(p) && /#[0-9a-f]{3,8}\b/i.test(src))
+      .filter(([p, src]) => p !== TOKENS && /#[0-9a-f]{3,8}\b/i.test(src))
       .map(([p]) => p)
     expect(offenders).toEqual([])
   })
