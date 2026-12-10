@@ -30,6 +30,21 @@ export function x01RulesText(s: X01Settings): string {
     .join(' ');
 }
 
+export function shanghaiTitle(round: number): string {
+  return `Shanghai · Round ${round}`;
+}
+
+export function shanghaiRulesSummary(s: { rounds: number }): string {
+  return `${s.rounds} rounds`;
+}
+
+export function shanghaiRulesText(s: { rounds: number }): string {
+  return (
+    `Play ${s.rounds} rounds. In round N only the number N scores: a single, double or triple counts once, twice or three times N. ` +
+    'A single, a double and a triple of the number in one turn is a Shanghai and wins at once. Otherwise the highest total wins.'
+  );
+}
+
 const RING_NAME = { double: 'Doubles', triple: 'Triples' } as const;
 
 /** Line 2 of the ATC title, e.g. `1 to 20, bull · Triples`. */

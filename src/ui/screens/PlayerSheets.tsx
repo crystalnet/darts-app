@@ -1,4 +1,5 @@
-import { atcPlayerDetail, x01PlayerDetail } from '../../domain/playerDetail';
+import { atcPlayerDetail, shanghaiPlayerDetail, x01PlayerDetail } from '../../domain/playerDetail';
+import type { ShanghaiGame } from '../../domain/shanghai';
 import type { AtcGame, X01Game } from '../../domain/types';
 import { PlayerStatsSheet } from '../ds/components/PlayerStatsSheet';
 
@@ -56,6 +57,25 @@ export function AtcPlayerSheet({ game, id, name, onClose }: { game: AtcGame; id:
         value: t.darts,
         aside: t.done ? 'Hit' : 'Open',
       }))}
+    />
+  );
+}
+
+/** Details of one Shanghai player, read-only. */
+export function ShanghaiPlayerSheet({ game, id, name, onClose }: { game: ShanghaiGame; id: string; name: string; onClose: () => void }) {
+  const d = shanghaiPlayerDetail(game, id);
+  return (
+    <PlayerStatsSheet
+      open
+      onClose={onClose}
+      name={name}
+      facts={[
+        { label: 'Total', value: d.total },
+        { label: 'Shanghais', value: d.shanghais },
+      ]}
+      listTitle="Score per round"
+      empty="No darts yet"
+      rows={d.rounds.map((r) => ({ key: String(r.round), label: `Round ${r.round}`, value: r.score }))}
     />
   );
 }
