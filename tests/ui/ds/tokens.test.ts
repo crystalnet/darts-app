@@ -88,10 +88,12 @@ describe('layout CSS pins (jsdom cannot compute layout)', () => {
   it('base.css sets color-scheme: dark so native scrollbars match the theme', () => {
     expect(files['ds/base.css']).toMatch(/color-scheme:\s*dark/)
   })
-  it('stat tiles can shrink: minmax(0, 1fr) columns, min-width 0, ellipsis on the number', () => {
+  it('stat tiles can shrink: minmax(0, 1fr) columns, min-width 0, number scales by container width', () => {
     expect(files['screens/stats.css']).toMatch(/\.stats__tiles\s*\{[^}]*minmax\(0,\s*1fr\)/)
     expect(files['ds/molecules/molecules.css']).toMatch(/\.stat-tile\s*\{[^}]*min-width:\s*0/)
-    expect(files['ds/molecules/molecules.css']).toMatch(/\.stat-tile \.big-number\s*\{[^}]*text-overflow:\s*ellipsis/)
+    expect(files['ds/molecules/molecules.css']).toMatch(/\.stat-tile\s*\{[^}]*container-type:\s*inline-size/)
+    expect(files['ds/molecules/molecules.css']).toMatch(/\.stat-tile \.big-number\s*\{[^}]*font-size:\s*clamp\([^;]*cqi/)
+    expect(files['ds/molecules/molecules.css']).not.toMatch(/text-overflow:\s*ellipsis/) // a number is never truncated
   })
   it('checkout aim board sizes by the space left, with no container-query step thresholds', () => {
     const aim = files['ds/components/checkout-aim.css']
