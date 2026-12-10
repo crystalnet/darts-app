@@ -12,6 +12,8 @@ import AtcGame from './screens/AtcGame';
 import ComingSoon from './screens/ComingSoon';
 import G121Setup from './screens/G121Setup';
 import G121Game from './screens/G121Game';
+import ShanghaiSetup from './screens/ShanghaiSetup';
+import ShanghaiGame from './screens/ShanghaiGame';
 import Stats from './screens/Stats';
 import History from './screens/History';
 
@@ -69,8 +71,9 @@ export function App() {
     case '121-game':
       return <G121Game navigate={navigate} />;
     case 'shanghai-setup':
+      return <ShanghaiSetup navigate={navigate} />;
     case 'shanghai-game':
-      return <ComingSoon gameKey="shanghai" navigate={navigate} />;
+      return <ShanghaiGame navigate={navigate} />;
     case 'halveit-setup':
     case 'halveit-game':
       return <ComingSoon gameKey="halveit" navigate={navigate} />;

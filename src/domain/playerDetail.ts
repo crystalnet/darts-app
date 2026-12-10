@@ -3,7 +3,8 @@ import { deriveAtc } from './atc';
 import { derive121, type G121Game } from './game121';
 import { playerStats } from './stats';
 import { deriveX01 } from './x01';
-import type { AtcGame, Dart, DartRow, GameDarts, X01Game, X01View } from './types';
+import { deriveShanghai, type ShanghaiGame } from './shanghai';
+import type { AtcGame, Dart, DartRow, GameDarts, Multiplier, X01Game, X01View } from './types';
 
 /** One turn of a player, in throw order. A bust turn scores 0 and leaves the score unchanged. */
 export interface X01TurnDetail {
@@ -166,4 +167,24 @@ export function atcPlayerDetail(g: AtcGame, playerId: string): AtcPlayerDetail {
     hitRate: mine.length ? hits / mine.length : null,
     perTarget: [...per.values()],
   };
+}
+
+export interface ShanghaiPlayerDetail {
+  playerId: string;
+  total: number;
+  /** turns holding a single, a double and a triple (the game ends on the first) */
+  shanghais: number;
+  /** score per round the player has thrown in, in order */
+  rounds: { round: number; score: number }[];
+}
+
+export function shanghaiPlayerDetail(g: ShanghaiGame, playerId: string): ShanghaiPlayerDetail {
+  const byRound = new Map<number, number[]>();
+  for (const t of g.throws) {
+    if (t.playerId !== playerId) continue;
+    byRound.set(t.round, [...(byRound.get(t.round) ?? []), t.multiplier]);
+  }
+  const rounds = [...byRound].map(([round, ms]) => ({ round, score: round * ms.reduce((a, m) => a + m, 0) }));
+  const shanghais = [...byRound.values()].filter((ms) => ms.length === 3 && [1, 2, 3].every((m) => ms.includes(m as Multiplier))).length;
+  return { playerId, total: deriveShanghai(g).totals[playerId], shanghais, rounds };
 }

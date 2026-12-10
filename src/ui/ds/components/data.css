@@ -55,3 +55,6 @@
 }
 .datatable td.datatable__cell--btn { padding: 0; }
 .datatable__row--click:focus-within { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+/* ShanghaiPad: four keys in one row, same key look as DartInput */
+.shanghaipad { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-tight); }

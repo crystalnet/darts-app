@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { addAtcDart } from '../../src/domain/atc';
 import { atcPlayerDetail, x01PlayerDetail } from '../../src/domain/playerDetail';
 import { addX01Dart } from '../../src/domain/x01';
+import { addShanghaiDart, type ShanghaiGame } from '../../src/domain/shanghai';
+import { shanghaiPlayerDetail } from '../../src/domain/playerDetail';
 import type { AtcGame, Dart, X01Game } from '../../src/domain/types';
 
 const S = (n: number): Dart => ({ segment: n, multiplier: 1 });
@@ -97,5 +99,17 @@ describe('atcPlayerDetail', () => {
   it('a player without darts: no rate, empty list', () => {
     const d = atcPlayerDetail(atc(), 'b');
     expect(d).toMatchObject({ target: 1, dartsThrown: 0, hits: 0, hitRate: null, perTarget: [] });
+  });
+});
+
+describe('shanghaiPlayerDetail', () => {
+  it('totals, per-round scores and Shanghais', () => {
+    let g: ShanghaiGame = { id: 'g', settings: { rounds: 7 }, playerIds: ['a', 'b'], throws: [], startedAt: 't' };
+    for (const m of [1, 0, 0, 0, 0, 0, 2, 3, 0] as const) g = addShanghaiDart(g, m); // a r1: 1; b r1: 0; a r2: 2*(2+3)=10
+    const d = shanghaiPlayerDetail(g, 'a');
+    expect(d).toEqual({ playerId: 'a', total: 11, shanghais: 0, rounds: [{ round: 1, score: 1 }, { round: 2, score: 10 }] });
+    expect(shanghaiPlayerDetail(g, 'b').rounds).toEqual([{ round: 1, score: 0 }]);
+    for (const m of [0, 0, 0, 1, 2, 3] as const) g = addShanghaiDart(g, m); // b r2 nothing; a r3 S D T
+    expect(shanghaiPlayerDetail(g, 'a').shanghais).toBe(1);
   });
 });
