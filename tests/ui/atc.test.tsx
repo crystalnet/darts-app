@@ -333,6 +333,8 @@ describe('AtcGame', () => {
     expect(heads).toEqual(['Player', 'Turns', 'Darts', 'Result']);
     const cells = [...document.querySelectorAll('tbody tr td')].map((c) => c.textContent);
     expect(cells).toEqual(['Anna', '7', '20', 'Winner']); // 20 darts = 7 turns of up to 3
+    // winner row is tinted like the X01 result table
+    expect(document.querySelector('tbody tr')!.className).toContain('datatable__row--current');
   });
 
   it('a failed leave shows the warning; a successful Play again clears it', () => {

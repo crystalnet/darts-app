@@ -137,12 +137,21 @@ div.player-row__main {
 }
 
 .stat-tile {
+  min-width: 0;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
   padding: var(--sp-3) var(--sp-4);
   background: var(--sc);
   border-radius: var(--r-m);
+}
+/* The tile is the size container: the number scales down to fit its width, never truncated.
+   ~3.7em is the widest value ("100.0%"), so 20cqi keeps it inside the tile's content box. */
+.stat-tile .big-number {
+  display: block;
+  font-size: clamp(var(--fs-title), 20cqi, var(--fs-display));
+  white-space: nowrap;
 }
 .stat-tile__label {
   font-size: var(--fs-small);

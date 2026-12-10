@@ -16,42 +16,40 @@ const files: Record<string, string> = Object.fromEntries(
 )
 const TOKENS = 'ds/tokens.css'
 const tokens = files[TOKENS]
-// Legacy stylesheets, removed in A15.
-const isLegacy = (p: string) => p === 'styles.css' || p.startsWith('styles/')
 const defs = (src: string) => new Set([...src.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))
+
+// base.css may zero --dur-* inside a prefers-reduced-motion block; anything else it redefines is a clash.
+const withoutReducedMotionDurations = (src: string) =>
+  src.replace(/@media\s*\(prefers-reduced-motion[^)]*\)\s*\{[\s\S]*?\n\}/g, (block) =>
+    block.replace(/--dur-[\w-]+\s*:[^;]*;/g, ''),
+  )
 
 describe('design tokens', () => {
   it('defines every var() it uses', () => {
     const tokenDefs = defs(tokens)
-    // Legacy files share vars declared across the legacy set until A15 removes them.
-    const legacyDefs = new Set(
-      Object.entries(files)
-        .filter(([p]) => isLegacy(p))
-        .flatMap(([, src]) => [...defs(src)]),
-    )
     const missing: string[] = []
     for (const [p, src] of Object.entries(files)) {
       const local = defs(src)
       for (const m of src.matchAll(/var\(\s*(--[\w-]+)/g)) {
-        const ok = tokenDefs.has(m[1]) || local.has(m[1]) || (isLegacy(p) && legacyDefs.has(m[1]))
-        if (!ok) missing.push(`${p}: ${m[1]}`)
+        if (!tokenDefs.has(m[1]) && !local.has(m[1])) missing.push(`${p}: ${m[1]} (define it in ds/tokens.css)`)
       }
     }
     expect(missing).toEqual([])
   })
 
-  it('legacy files do not redefine any tokens.css variable', () => {
-    // styles.css loads after tokens.css, so a clash would shadow the new value at runtime.
+  it('only tokens.css defines global :root variables', () => {
+    // Screen CSS loads after tokens.css; a redefinition would shadow the token at runtime.
     const tokenDefs = defs(tokens)
     const clashes = Object.entries(files)
-      .filter(([p]) => isLegacy(p))
+      .filter(([p]) => p !== TOKENS)
+      .map(([p, src]) => [p, p === 'ds/base.css' ? withoutReducedMotionDurations(src) : src] as const)
       .flatMap(([p, src]) => [...defs(src)].filter((v) => tokenDefs.has(v)).map((v) => `${p}: ${v}`))
     expect(clashes).toEqual([])
   })
 
   it('has no hex colours outside tokens.css', () => {
     const offenders = Object.entries(files)
-      .filter(([p, src]) => p !== TOKENS && !isLegacy(p) && /#[0-9a-f]{3,8}\b/i.test(src))
+      .filter(([p, src]) => p !== TOKENS && /#[0-9a-f]{3,8}\b/i.test(src))
       .map(([p]) => p)
     expect(offenders).toEqual([])
   })
@@ -83,5 +81,24 @@ describe('no hex colours in TypeScript sources', () => {
       .filter((p) => /#[0-9a-f]{3,8}\b/i.test(readFileSync(p, 'utf8')))
       .map((p) => relative(ROOT, p).replaceAll('\\', '/'))
     expect(offenders).toEqual([])
+  })
+})
+
+describe('layout CSS pins (jsdom cannot compute layout)', () => {
+  it('base.css sets color-scheme: dark so native scrollbars match the theme', () => {
+    expect(files['ds/base.css']).toMatch(/color-scheme:\s*dark/)
+  })
+  it('stat tiles can shrink: minmax(0, 1fr) columns, min-width 0, number scales by container width', () => {
+    expect(files['screens/stats.css']).toMatch(/\.stats__tiles\s*\{[^}]*minmax\(0,\s*1fr\)/)
+    expect(files['ds/molecules/molecules.css']).toMatch(/\.stat-tile\s*\{[^}]*min-width:\s*0/)
+    expect(files['ds/molecules/molecules.css']).toMatch(/\.stat-tile\s*\{[^}]*container-type:\s*inline-size/)
+    expect(files['ds/molecules/molecules.css']).toMatch(/\.stat-tile \.big-number\s*\{[^}]*font-size:\s*clamp\([^;]*cqi/)
+    expect(files['ds/molecules/molecules.css']).not.toMatch(/text-overflow:\s*ellipsis/) // a number is never truncated
+  })
+  it('checkout aim board sizes by the space left, with no container-query step thresholds', () => {
+    const aim = files['ds/components/checkout-aim.css']
+    expect(aim).not.toMatch(/@container/)
+    expect(aim).toMatch(/\.aim\s*\{[^}]*flex:\s*1 1 0/)
+    expect(aim).toMatch(/\.aim \.dartboard\s*\{[^}]*height:\s*100%/)
   })
 })
