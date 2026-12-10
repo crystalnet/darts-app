@@ -11,9 +11,15 @@ it('the Halve-It board takes the free space and hides its svg under 120px', () =
   expect(css).toMatch(/@container hboard \(max-height:\s*119px\)\s*\{[^}]*\.halveit-game__board > svg\s*\{[^}]*display:\s*none/)
 })
 
-it('when the board goes away the main block centres, and the label steps down on narrow screens', () => {
-  expect(css).toMatch(/@container halveitgame \(max-height:\s*\d+px\)\s*\{[^}]*\.halveit-game\s*\{[^}]*justify-content:\s*center[^}]*\}[^}]*\.halveit-game__board\s*\{[^}]*display:\s*none/)
+it('the board is never removed by a height rule: only its svg hides, the label steps down on narrow screens', () => {
+  expect(css).not.toMatch(/@container halveitgame \(max-height/)
+  expect(css).not.toMatch(/\.halveit-game__board\s*\{[^}]*display:\s*none/)
   expect(css).toMatch(/@container halveitgame \(max-width:\s*\d+px\)\s*\{[^}]*\.big-number\s*\{[^}]*font-size/)
+})
+
+it('name, label, dots and strip keep their size so the board absorbs the free space', () => {
+  expect(css).toMatch(/\.halveit-game__who\s*\{[^}]*flex:\s*none/)
+  expect(css).toMatch(/\.halveit-game__strip\s*\{[^}]*flex:\s*none/)
 })
 
 it('the current player block is one centred column, not a row', () => {

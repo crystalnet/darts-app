@@ -39,16 +39,6 @@
 .halveit-game__strip {
   flex: none;
 }
-/* Too little room for a board of 120px+: it goes away completely, and name, target and strip centre
-   vertically instead of leaving a gap above. The svg rule above is the exact fallback. */
-@container halveitgame (max-height: 420px) {
-  .halveit-game {
-    justify-content: center;
-  }
-  .halveit-game__board {
-    display: none;
-  }
-}
 /* "Any double" in the display size must fit on a narrow phone: step the label down */
 @container halveitgame (max-width: 360px) {
   .halveit-game__target .big-number {
