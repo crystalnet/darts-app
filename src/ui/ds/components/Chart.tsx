@@ -39,7 +39,7 @@ export function Chart({ kind, labels, data, color, label }: Props) {
     plugins: { legend: { display: false } },
     scales: {
       x: { ticks: { color: MUTED }, grid: { display: false } },
-      y: { ticks: { color: MUTED }, grid: { color: GRID }, beginAtZero: kind === 'bar' },
+      y: { ticks: { color: MUTED }, grid: { color: GRID }, beginAtZero: true },
     },
   }
   return (

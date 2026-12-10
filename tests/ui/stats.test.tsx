@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 
 vi.mock('react-chartjs-2', () => ({
   Line: (p: { data: { labels: string[] } }) => <canvas data-testid="line" data-labels={p.data.labels.join(',')} />,
-  Bar: () => <canvas data-testid="bar" />,
+  Bar: (p: { data: { labels: string[] } }) => <canvas data-testid="bar" data-labels={p.data.labels.join(',')} />,
 }))
 vi.mock('../../src/api/client', () => {
   class AuthError extends Error {}
@@ -78,6 +78,32 @@ describe('Stats', () => {
     expect(screen.getByText('Success rate').nextSibling?.textContent).toBe('0%')
     fireEvent.click(screen.getByRole('radio', { name: 'No limit' }))
     expect(screen.getByText('No 121 games with this limit yet')).toBeTruthy()
+  })
+
+  it('re-picks the default 121 limit when the player changes', async () => {
+    vi.mocked(api.stats).mockImplementation(async (id) => {
+      const p = payload(60)
+      if (id === 'p1') {
+        // Konsti plays the 12-dart limit only
+        p.g121['12'].games = [...p.g121['9'].games]
+        p.g121['9'].games = []
+      }
+      return p
+    })
+    render(<Stats navigate={vi.fn()} />)
+    await screen.findByText('60.0')
+    pickGame('121')
+    expect(screen.getByRole('radio', { name: '9 darts' }).getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: /Player/ }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Choose player' })).getByRole('button', { name: /^Konsti/ }))
+    await waitFor(() => expect(screen.getByRole('radio', { name: '12 darts' }).getAttribute('aria-checked')).toBe('true'))
+  })
+
+  it('Halve-It bar chart omits rounds nobody threw', async () => {
+    render(<Stats navigate={vi.fn()} />)
+    await screen.findByText('55.6')
+    pickGame('Halve-It')
+    expect(screen.getByTestId('bar').getAttribute('data-labels')).toBe('R1')
   })
 
   it('Shanghai and Halve-It sections', async () => {

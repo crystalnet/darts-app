@@ -6,7 +6,8 @@ import { day, int } from './format'
 
 export default function HalveItSection({ stats }: { stats: PlayerStats['halveit'] }) {
   if (stats.games.length === 0) return <EmptyNote>No Halve-It games yet</EmptyNote>
-  const rates = stats.hitRateByRound
+  // rounds nobody threw (null) are left out rather than plotted as 0%
+  const rounds = stats.hitRateByRound.flatMap((r, i) => (r == null ? [] : [{ label: `R${i + 1}`, pct: Math.round(r * 100) }]))
   return (
     <>
       <div className="stats__tiles">
@@ -23,8 +24,8 @@ export default function HalveItSection({ stats }: { stats: PlayerStats['halveit'
       <Chart
         kind="bar"
         label="Hit rate by round (%)"
-        labels={rates.map((_, i) => `R${i + 1}`)}
-        data={rates.map((r) => (r == null ? 0 : Math.round(r * 100)))}
+        labels={rounds.map((r) => r.label)}
+        data={rounds.map((r) => r.pct)}
       />
     </>
   )

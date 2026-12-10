@@ -60,11 +60,11 @@ export default function Stats({ navigate }: { navigate: Navigate }) {
         <GamePicker value={game} onChange={setGame} />
         {error && <EmptyNote>{error}</EmptyNote>}
         {!error && playerId && !stats && <EmptyNote loading>Loading…</EmptyNote>}
-        {stats && game === 'x01' && <X01Section stats={stats.x01} />}
-        {stats && game === 'atc' && <AtcSection all={stats.atc} />}
-        {stats && game === '121' && <G121Section all={stats.g121} />}
-        {stats && game === 'shanghai' && <ShanghaiSection stats={stats.shanghai} />}
-        {stats && game === 'halveit' && <HalveItSection stats={stats.halveit} />}
+        {stats && game === 'x01' && <X01Section key={playerId} stats={stats.x01} />}
+        {stats && game === 'atc' && <AtcSection key={playerId} all={stats.atc} />}
+        {stats && game === '121' && <G121Section key={playerId} all={stats.g121} />}
+        {stats && game === 'shanghai' && <ShanghaiSection key={playerId} stats={stats.shanghai} />}
+        {stats && game === 'halveit' && <HalveItSection key={playerId} stats={stats.halveit} />}
       </div>
     </AppScreen>
   )
