@@ -10,7 +10,7 @@ import { cachedPlayers } from '../playersCache';
 import type { Navigate } from '../nav';
 import { rematch, resultHeadline, saveFinished } from '../result';
 import { Badge } from '../ds/atoms';
-import { Banner } from '../ds/molecules';
+import { Banner, Stack, StatusRow, TopBar } from '../ds/molecules';
 import { CheckoutAim } from '../ds/components/CheckoutAim';
 import { DartInput } from '../ds/components/DartInput';
 import { DataTable } from '../ds/components/DataTable';
@@ -103,6 +103,7 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
       return false;
     }
     submitted.current = true;
+    setSaveFailed(false);
     void flush(api.putGame).catch(() => undefined);
     return true;
   };
@@ -112,11 +113,16 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   };
 
   const playAgain = () => {
-    const c = { type: 'x01', game } as const;
+    const finishedGame = { type: 'x01', game } as const;
     if (!saveResult()) return;
-    const next = rematch(c);
-    if (next.type !== 'x01') return;
+    const next = rematch(finishedGame);
     saveCurrent(next);
+    if (loadCurrent()?.game.id !== next.game.id) {
+      // storage refused the rematch: stay on the saved result instead of playing an unsaved game
+      submitted.current = false;
+      setSaveFailed(true);
+      return;
+    }
     submitted.current = false;
     clearFlash();
     setGame(next.game);
@@ -137,7 +143,14 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   if (finished) {
     const rows = gameAverages(game).map((s) => ({ ...s, name: nameOf(s.id), legs: view.legsWon[s.id] }));
     return (
-      <AppScreen top={saveFailed && <Banner tone="bust">Could not save game on this device</Banner>}>
+      <AppScreen
+        top={
+          <>
+            <TopBar title={`${game.settings.start} · Leg ${view.leg}`} onBack={goHome} />
+            {saveFailed && <Banner tone="bust">Could not save game on this device</Banner>}
+          </>
+        }
+      >
         <ResultPanel
           headline={resultHeadline([nameOf(view.winnerId ?? '')])}
           table={
@@ -167,7 +180,6 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
   // the aim board only helps on a finish
   const route =
     remaining <= 170 && !notIn ? suggestCheckout(remaining, (4 - view.dartNo) as 1 | 2 | 3, doubleOut) : null;
-  const players = game.playerIds.length;
 
   return (
     <GameLayout
@@ -175,21 +187,20 @@ export default function X01Game({ navigate }: { navigate: Navigate }) {
       onBack={() => navigate({ name: 'home' })}
       onQuit={quit}
       status={
-        <div className="x01-status">
+        <StatusRow>
           {doubleIn && <Badge>DI</Badge>}
           {doubleOut && <Badge>DO</Badge>}
           {bustId ? <Banner tone="bust">BUST</Banner> : notice && <Banner tone="pass">{notice}</Banner>}
           {saveFailed && <Banner tone="bust">Could not save game on this device</Banner>}
-        </div>
+        </StatusRow>
       }
       main={
-        <div className="x01-main">
+        <Stack>
           <Scoreboard game={game} view={view} nameOf={nameOf} bustPlayerId={bustId} />
-          {/* shrink the board first when 4-6 players leave little room */}
-          {route && <CheckoutAim route={route} size={players <= 3 ? 130 : players <= 5 ? 104 : 88} />}
-        </div>
+          {route && <CheckoutAim route={route} />}
+        </Stack>
       }
-      input={<DartInput onDart={onDart} compact={players >= 6} />}
+      input={<DartInput onDart={onDart} />}
       onUndo={onUndo}
       canUndo={game.throws.length > 0}
     />

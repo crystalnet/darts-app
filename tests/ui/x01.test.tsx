@@ -318,6 +318,39 @@ describe('X01Game', () => {
     expect(screen.getByTestId('remaining-p2').textContent).toBe('40');
   });
 
+  it('the back arrow on the result saves once and goes home', () => {
+    seed(40, ['p1']);
+    const navigate = vi.fn();
+    render(<X01Game navigate={navigate} />);
+    key('Double'); key('20');
+    key('Back');
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(enqueue).mock.calls[0][0]).toMatchObject({ id: 'g1', status: 'finished', winnerPlayerId: 'p1' });
+    expect(loadCurrent()).toBeNull();
+    expect(navigate).toHaveBeenCalledWith({ name: 'home' });
+  });
+
+  it('a failed save shows the banner, a later successful Play again clears it', () => {
+    seed(40, ['p1', 'p2']);
+    vi.mocked(enqueue).mockReturnValueOnce(false);
+    render(<X01Game navigate={vi.fn()} />);
+    key('Double'); key('20');
+    key('Home');
+    expect(screen.getByText('Could not save game on this device')).toBeTruthy();
+    key('Play again');
+    expect(screen.queryByText('Could not save game on this device')).toBeNull();
+    expect(screen.getByTestId('remaining-p2').textContent).toBe('40');
+  });
+
+  it('marks the multi-player current card with aria-current', () => {
+    seed(301, ['p1', 'p2', 'p3']);
+    const { container } = render(<X01Game navigate={vi.fn()} />);
+    const cur = container.querySelectorAll('[aria-current="true"]');
+    expect(cur).toHaveLength(1);
+    expect(cur[0].classList.contains('is-current-card')).toBe(true);
+    expect(cur[0].textContent).toContain('Konsti');
+  });
+
   it('the back arrow leaves the game resumable', () => {
     seed(301);
     const navigate = vi.fn();

@@ -23,11 +23,11 @@
 .scoreboard__mini-score { font-family: var(--font-num); font-size: var(--fs-heading); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 @keyframes scoreboard-flash { 50% { background: var(--bust); color: var(--on-error); } }
 
-/* aim board: only on a finish */
-.aim { display: flex; align-items: center; justify-content: center; gap: var(--sp-4); }
-.aim__route { margin: 0; font-family: var(--font-num); font-size: var(--fs-heading); font-weight: 800; color: var(--primary); }
-
-/* X01 game body: players, then aim; status row keeps its height so nothing jumps */
-.x01-main { display: flex; flex-direction: column; gap: var(--sp-3); }
-.x01-status { display: flex; align-items: center; gap: var(--sp-2); min-height: 48px; }
-.x01-status > .banner { flex: 1; }
+/* Shrink order when game-main runs out of height: aim board first (checkout-aim.css), then player rows. */
+@container game-main (max-height: 420px) {
+  .scoreboard .big-number--huge { font-size: var(--fs-display); }
+  .scoreboard__card { padding: var(--sp-2); gap: 0; }
+  .scoreboard__chips { min-height: 1.6em; }
+  .scoreboard__mini { padding: var(--sp-1); gap: 0; }
+  .scoreboard__mini-score { font-size: var(--fs-title); }
+}

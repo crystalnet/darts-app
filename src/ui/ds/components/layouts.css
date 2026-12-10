@@ -160,6 +160,8 @@
   overflow: hidden;
   background: var(--surface);
   color: var(--on-surface);
+  /* named so the keys (outside main) can compact on short screens */
+  container: game / size;
 }
 .game__bar,
 .game__status,
@@ -174,6 +176,8 @@
 .game__main {
   flex: 1;
   min-height: 0;
+  /* named so ds parts (e.g. DataTable rows) can tighten when the main area runs out of height */
+  container: game-main / size;
 }
 .game__input {
   display: flex;

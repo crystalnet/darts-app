@@ -25,6 +25,10 @@
 .dartkey:active:not(:disabled) { background: var(--sc-highest); }
 .dartkey:disabled { opacity: 0.38; cursor: default; }
 .dartinput--compact .dartkey { min-height: var(--tap); }
+/* Last in the shrink order: short screens get compact keys (the keys sit outside game-main, so query the game frame). */
+@container game (max-height: 720px) {
+  .dartkey { min-height: var(--tap); }
+}
 
 /* HitMissPad */
 .hitmiss { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
@@ -36,3 +40,9 @@
 .hitmiss__btn--hit { background: var(--hit); }
 .hitmiss__btn--miss { background: var(--miss); }
 .hitmiss__btn:disabled { opacity: 0.38; cursor: default; }
+
+/* Inside a game screen: rows tighten only when main runs out of height (the board shrinks first). */
+@container game-main (max-height: 480px) {
+  .datatable { font-size: var(--fs-small); }
+  .datatable__cell { padding: var(--sp-1) var(--sp-2); }
+}
