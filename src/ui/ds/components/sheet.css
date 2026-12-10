@@ -12,7 +12,7 @@
   width: 100%;
   max-width: var(--content-max);
   box-sizing: border-box;
-  padding: var(--sp-5);
+  padding: var(--space-section);
   background: var(--sc-high);
   color: var(--on-surface);
   border-radius: var(--r-l) var(--r-l) 0 0;
@@ -22,20 +22,20 @@
   outline: none;
 }
 .sheet__title {
-  margin: 0 0 var(--sp-3);
+  margin: 0 0 var(--space-group);
   font-size: var(--fs-title);
   font-weight: 500;
 }
 .sheet__body {
-  margin: 0 0 var(--sp-5);
+  margin: 0 0 var(--space-section);
   color: var(--on-var);
   font-size: var(--fs-body);
 }
 .sheet__actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--sp-2);
-  margin-top: var(--sp-5);
+  gap: var(--space-tight);
+  margin-top: var(--space-section);
 }
 @keyframes sheet-in {
   from {

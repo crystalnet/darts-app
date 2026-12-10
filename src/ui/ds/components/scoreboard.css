@@ -1,10 +1,10 @@
 /* X01 players, checkout aim and status row. Tokens only. */
-.scoreboard { display: flex; flex-direction: column; gap: var(--sp-2); }
+.scoreboard { display: flex; flex-direction: column; gap: var(--space-tight); }
 .scoreboard--duo { flex-direction: row; }
 .scoreboard--duo .scoreboard__card { flex: 1; min-width: 0; }
 .scoreboard__card {
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
-  padding: var(--sp-3); background: var(--sc); border: 2px solid transparent; border-radius: var(--r-m);
+  padding: var(--space-group); background: var(--sc); border: 2px solid transparent; border-radius: var(--r-m);
 }
 .scoreboard__card[aria-current='true'] { background: var(--current); border-color: var(--primary); color: var(--on-pc); }
 .scoreboard__card.is-bust, .scoreboard__mini.is-bust { border-color: var(--bust); animation: scoreboard-flash var(--dur-emph) 2; }
@@ -17,7 +17,7 @@
 .scoreboard__strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-1); }
 .scoreboard__mini {
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
-  padding: var(--sp-2) var(--sp-1); background: var(--sc); border: 2px solid transparent; border-radius: var(--r-m);
+  padding: var(--space-tight) var(--sp-1); background: var(--sc); border: 2px solid transparent; border-radius: var(--r-m);
   font-size: var(--fs-small);
 }
 .scoreboard__mini-score { font-family: var(--font-num); font-size: var(--fs-heading); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -26,7 +26,7 @@
 /* Shrink order when game-main runs out of height: aim board first (checkout-aim.css), then player rows. */
 @container game-main (max-height: 420px) {
   .scoreboard .big-number--huge { font-size: var(--fs-display); }
-  .scoreboard__card { padding: var(--sp-2); gap: 0; }
+  .scoreboard__card { padding: var(--space-tight); gap: 0; }
   .scoreboard__chips { min-height: 1.6em; }
   .scoreboard__mini { padding: var(--sp-1); gap: 0; }
   .scoreboard__mini-score { font-size: var(--fs-title); }

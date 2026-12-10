@@ -109,6 +109,26 @@ describe('Home', () => {
   });
 });
 
+describe('A16 Home and Login copy', () => {
+  it('Home has the large title "Darts games" and spaced game cards', () => {
+    const { container } = render(<Home navigate={vi.fn()} />);
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(h1.textContent).toBe('Darts games');
+    expect(container.querySelector('.ds-topbar--large')).toBeTruthy();
+    // cards sit inside a Stack so --space-group separates them
+    expect(screen.getByRole('button', { name: 'X01' }).closest('.ds-stack')).toBeTruthy();
+  });
+
+  it('Login is a proper page: dartboard backdrop, Darts title, prompt line, password field', () => {
+    const { container } = render(<Login onLoggedIn={vi.fn()} />);
+    expect(container.querySelector('.app-screen__backdrop svg')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Darts');
+    expect(screen.getByText('Enter the password to continue')).toBeTruthy();
+    expect(screen.getByLabelText('Password')).toBeTruthy();
+    expect(container.querySelector('.app-screen__body--center')).toBeTruthy();
+  });
+});
+
 describe('Login layout', () => {
   it('Log in is a bottom action tied to the form (Enter submits)', () => {
     const { container } = render(<Login onLoggedIn={vi.fn()} />);

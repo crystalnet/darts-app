@@ -68,6 +68,11 @@
   --sp-4: 16px;
   --sp-5: 24px;
   --sp-6: 40px;
+  /* Semantic spacing: use these in screens and ds CSS (see CONVENTIONS.md "Spacing") */
+  --space-screen: var(--sp-4); /* screen side padding */
+  --space-section: var(--sp-5); /* between blocks */
+  --space-group: var(--sp-3); /* inside a block, e.g. between cards in a list */
+  --space-tight: var(--sp-2); /* key grids, chips, badges */
 
   /* Tap sizes */
   --tap: 56px;

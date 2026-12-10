@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { IconButton } from '../atoms'
 
-export function TopBar({ title, onBack, action }: { title: string; onBack?: () => void; action?: ReactNode }) {
+/** large: screen title on Home (heading size instead of bar size). */
+export function TopBar({ title, onBack, action, large }: { title: string; onBack?: () => void; action?: ReactNode; large?: boolean }) {
   return (
-    <header className="ds-topbar">
+    <header className={`ds-topbar${large ? ' ds-topbar--large' : ''}`}>
       {/* no empty side column without a back button: the title starts at the normal left padding */}
       {onBack && (
         <div className="ds-topbar__side">

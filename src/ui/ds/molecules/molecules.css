@@ -2,9 +2,10 @@
 .ds-topbar {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--space-tight);
   min-height: var(--tap);
 }
+.ds-topbar--large .ds-topbar__title { font-size: var(--fs-heading); font-weight: 700; }
 .ds-topbar__side {
   min-width: var(--tap);
   display: flex;
@@ -23,7 +24,7 @@
 .mfield__label {
   font-size: var(--fs-small);
   color: var(--on-var);
-  margin-bottom: var(--sp-2);
+  margin-bottom: var(--space-tight);
 }
 .mfield__error {
   font-size: var(--fs-small);
@@ -65,7 +66,7 @@
 }
 .modpills {
   display: flex;
-  gap: var(--sp-2);
+  gap: var(--space-tight);
 }
 .modpills__pill {
   border-color: var(--outline);
@@ -79,7 +80,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-3);
+  gap: var(--space-group);
   width: 100%;
   min-height: var(--tap);
   padding: 0;
@@ -101,9 +102,9 @@
 .player-row {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--space-tight);
   min-height: var(--tap);
-  padding: 0 var(--sp-3);
+  padding: 0 var(--space-group);
   background: var(--sc);
   border-radius: var(--r-m);
 }
@@ -115,7 +116,7 @@
   flex: 1;
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: var(--space-group);
   min-height: var(--tap);
   border: 0;
   background: transparent;
@@ -142,7 +143,7 @@ div.player-row__main {
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
-  padding: var(--sp-3) var(--sp-4);
+  padding: var(--space-group) var(--space-screen);
   background: var(--sc);
   border-radius: var(--r-m);
 }
@@ -161,7 +162,7 @@ div.player-row__main {
 .dart-chip {
   display: inline-flex;
   align-items: center;
-  padding: var(--sp-1) var(--sp-3);
+  padding: var(--sp-1) var(--space-group);
   border-radius: var(--r-full);
   background: var(--sc-high);
   color: var(--on-surface);
@@ -170,7 +171,7 @@ div.player-row__main {
 }
 
 .banner {
-  padding: var(--sp-3) var(--sp-4);
+  padding: var(--space-group) var(--space-screen);
   border-radius: var(--r-m);
   font-size: var(--fs-body);
   font-weight: 500;
@@ -191,7 +192,7 @@ div.player-row__main {
 }
 
 .empty-note {
-  margin: var(--sp-5) 0;
+  margin: var(--space-section) 0;
   text-align: center;
   color: var(--on-var);
   font-size: var(--fs-body);
@@ -201,10 +202,10 @@ div.player-row__main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-3);
+  gap: var(--space-group);
   width: 100%;
   min-height: var(--tap);
-  padding: var(--sp-2) var(--sp-4);
+  padding: var(--space-tight) var(--space-screen);
   border: 0;
   border-radius: var(--r-m);
   background: var(--sc);
@@ -237,6 +238,11 @@ button.list-row {
 }
 
 /* Vertical stack of game parts, and the status row above them (keeps its height so nothing jumps) */
-.ds-stack { display: flex; flex-direction: column; gap: var(--sp-3); }
-.ds-statusrow { display: flex; align-items: center; gap: var(--sp-2); min-height: 48px; }
+.ds-stack { display: flex; flex-direction: column; gap: var(--space-group); }
+.ds-statusrow { display: flex; align-items: center; gap: var(--space-tight); min-height: 48px; }
 .ds-statusrow > .banner { flex: 1; }
+
+/* Hero: centred big title with a one-line lead (Login) */
+.ds-hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-tight); text-align: center; margin-bottom: var(--space-section); }
+.ds-hero__title { margin: 0; font-family: var(--font-num); font-size: var(--fs-display); font-weight: 800; line-height: 1; color: var(--on-surface); }
+.ds-hero__lead { margin: 0; font-size: var(--fs-body); color: var(--on-var); }
