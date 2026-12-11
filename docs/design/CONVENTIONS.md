@@ -20,6 +20,7 @@ These are binding for every screen and component. Full reasoning: `docs/superpow
   - Games and headers get a photo: green duotone, from `public/img/games/`.
 - **Selection = tonal fill.** No checkmarks.
 - **No subtitles without real information.**
+- **No redundancy.** Each piece of information appears once per screen. Show it twice only for a stated reason, and write the reason down where the screen is specced.
 - **The aim board only where it helps:** ATC always shows the lit target. X01 and 121 show it only at checkout, with numbered markers.
 
 ## Symmetry and text
