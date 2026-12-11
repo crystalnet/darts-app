@@ -75,7 +75,7 @@ Each item is defined once. Words in quotes are what the user sees; section 6 set
 | I20 | Final turns | Is this my last turn, what do I need? (thrower) | ATC: once someone finishes, the others get turns up to the same count; fewest darts wins ("Anna finished in 48 darts. Final turn") · Sh, HI: "Final round" · others – | G |
 | I21 | Events | What just happened? (all) | **Penalty:** "Bust" (X01, 121), "Halved" (HI) · **Success:** "Leg won" (X01), "Checkout" (121), "Shanghai" (Sh), "Finished" (ATC) · **Highlight:** "180" (X01, tentative) · **Info:** "No checkout" (121 round ends) · **Problem:** "Could not save" (see I28) | G, D |
 | I22 | Turn history | What did this player throw, turn by turn? (any) | Per player, all turns of all legs/rounds: darts, total, penalty mark | G |
-| I23 | Player summary | How is this player doing overall? (any) | I12, darts thrown, I14, best turn ("Best turn"), I17 where it exists | G |
+| I23 | Player summary | How is this player doing overall? (any) | I12, darts thrown, I14, best turn ("Best turn"), I17 where it exists · X01 also "First 9 average" (the first 3 turns of each leg) | G |
 | I24 | Result | Who won, how did I do? (all) | Outcome "Anna wins", "Anna and Ben tie" (ATC, Sh, HI only), or "Abandoned" · end reason "Shanghai" (Sh) · each player's final I12 · solo: X01 darts and average · ATC darts used · 121 checkouts of N and highest target · Sh total, or "Shanghai in round n" · HI total | G |
 | I25 | Result vs personal | Was that good for me? (thrower) | "New best", or difference to I15 | P |
 | I26 | Rules | How does this work with these settings? (any) | All | S |
