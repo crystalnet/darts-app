@@ -60,7 +60,7 @@ Each item is defined once. Words in quotes are what the user sees; section 6 set
 | I4 | Next player | When am I up? (other players) | All, multiplayer only: "Next" | G |
 | I5 | Aim figure | What do I aim at, what do I need? (thrower) | X01 "Remaining", or "Needs a double" before doubling in · ATC "Target" (1–20, "Bull") · 121 "Remaining" (from the round target, I18) · Sh the round number · HI "Target" (a number, "Any double", "Any triple", "Bull") | G |
 | I6 | Checkout route | Which darts finish? (thrower) | X01, 121 when a finish is possible with the darts left; the darts themselves are the words ("T20 D16") · others – | G |
-| I7 | This turn's darts | Did that dart register? (scorer) | X01, 121, HI segment and ring ("T20", "S5", "Miss") · Sh "S", "D", "T", "Miss" · ATC "Hit", "Miss" | G |
+| I7 | This turn's darts | Did that dart register? Which dart is next? (scorer) | Each entered dart, and which of the 3 comes next: X01, 121, HI segment and ring ("T20", "S5", "Miss") · Sh "S", "D", "T", "Miss" · ATC "Hit", "Miss" | G |
 | I8 | Turn score | What does this turn give so far? (thrower) | X01, 121 points (X01 before doubling in: 0) · Sh points · HI points on target · ATC hits | G |
 | I9 | Turn status | Am I still in danger / still in with a chance? (thrower) | HI: target hit yet this turn ("Safe") · Sh: which of S, D, T are still missing for a Shanghai · others – | G |
 | I10 | Darts left | How many darts do I have? (thrower) | All: in this turn · 121 also in the round when limited ("6 darts left") | G |
@@ -137,7 +137,7 @@ The moment tables below list only what changes on top of this set.
 ● I7 This turn's darts. ○ I8 Turn score · I9 / I6 updated.
 
 ### M6 A turn ends (thrower)
-● I11 Last turn. Rule: if the turn ended with an event (I21), the event is the last turn ("Bust", "Halved", "Checkout").
+● I11 Last turn, together with its darts (I7): the scorer's confirmation that the whole turn was entered correctly. It stays the primary item for a moment before M7. Rule: if the turn ended with an event (I21), the event is the last turn ("Bust", "Halved", "Checkout").
 ○ I12 the player's new standing.
 
 ### M7 Handover (next thrower, scorer)

@@ -12,6 +12,7 @@ Builds on `docs/design/information-architecture.md` (what is shown, when, to who
 - **Home:** resume shows progress and the word "Resume".
 - **Stats:** one recipe for all games; filter by comparison group (IA I1); ATC default follows the data.
 - **Words:** apply IA section 6 everywhere.
+- **Turn feedback (Konsti):** which dart of the turn is next must be clear at all times. After the 3rd dart (or a turn-ending dart) the finished turn's darts and total stay up for a few seconds, then a transition makes the move to the next turn visible. Purpose: confirmation that everything was entered correctly.
 
 ## Found in the v1.1 audits, to address in the design
 Copies of the audits and IA reviews: `.superpowers/ui-revamp/audits/` (git-ignored, on this machine).
