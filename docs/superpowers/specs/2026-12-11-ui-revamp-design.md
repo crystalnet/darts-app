@@ -1,6 +1,6 @@
 # UI revamp: system design
 
-**Status:** system level, draft for review. Each piece (section 9) gets its own detailed spec and plan before it is built.
+**Status:** system level, draft for review. **[call]** marks decisions made by Claude after the builder check, to be checked by Konsti. Each piece (section 9) gets its own detailed spec and plan before it is built.
 **Builds on:** `docs/design/information-architecture.md` (the IA: what is shown, when, to whom, under which name; item IDs `I…`, moments `M…`). This doc decides how: structure, parts, behaviour, data and order.
 
 ## 1. Intent
@@ -34,18 +34,19 @@ The centre of the design. Today each `*Game.tsx` reads its own domain view and d
 
 | Field | IA | Content |
 |---|---|---|
-| `title`, `progress` | I1, I2 | game name + settings line; "Round 4 of 7" / "Leg 2" / none |
+| `title`, `progress` | I1, I2, I18 | game name + settings line; "Round 4 of 7" / "Leg 2" / none; 121 adds the round target ("Target 123") |
 | `current` | I3 | player id and name (multiplayer) |
 | `aim` | I5 | `{ value, label }`, e.g. `141` "Remaining", `7` "Target", `Any double` |
 | `aimHelp` | I6, I9, I20 | one of: checkout route, turn status, final turns; or none |
 | `form` | I14 | `{ label, value }`, e.g. "Average" 42.3 |
 | `reference` | I15 / I16 | text vs your usual or pace; empty until the profile exists (piece 4) |
-| `turn` | I7, I8, I10 | 3 dart slots (label or empty), index of the next dart, turn total |
+| `turn` | I7, I8, I10 | 3 dart slots (label or empty), index of the next dart, turn total; 121 with a dart limit also darts left in the round |
 | `lastTurn` | I11 | for the current player: text and kind (normal, penalty, success) |
 | `standings` | I12, I4, I11, I17 | per player: name, value, last turn, legs/rounds won, current, next |
 | `board` | aim board | what to light, or none |
 | `pad` | I7 input | `full`, `hitMiss`, or `numberRings` (single/double/triple/miss of one number) |
-| `finished` | → M12 | the result, see section 6 |
+| `finishedTurn` | I11, M6 | the turn that just ended: player, darts, total, event; drives the hold (section 5) |
+| `finished` | → M12 | the result, see section 8 |
 
 2. **Adapters** (new, one per game, `src/domain/play/<game>.ts`): pure functions `toPlayModel(game, names, profile?)`. They are the only place that knows the game. Written test-first, like the domain rules.
 3. **Events** (new, `src/domain/play/events.ts`): `eventsFor(before, after)` compares the game before and after a dart and returns `GameEvent[]` with a kind (penalty, success, highlight, info, problem), a text, the player and, for highlights, a level (beginner, advanced, personal). Pure and tested; replaces the per-screen bust/halved/leg flags.
@@ -65,7 +66,7 @@ The centre of the design. Today each `*Game.tsx` reads its own domain view and d
 | I7 input | `DartPad` family: one key style; `full`, `hitMiss`, `numberRings` | changed (`ShanghaiPad` renamed by shape) |
 | I22, I23, I39 | `PlayerSheet`: summary facts, form-over-the-game chart, turn list | changed (one skeleton, one file location) |
 | I24, I25, celebration | `ResultLayout`: headline, vs personal, standings table with one column spine, actions | new (replaces `ResultPanel` + five hand-built tables) |
-| I21 problem, I28 | `SaveFailedBanner`: one text, one place per template | new |
+| I21 problem, I28 | On the play screen: `EventLine` (problem kind). On setup and result: `SaveFailedBanner`, one text, one place per template | new |
 | I37 | `ProfileSheet` | new (piece 4) |
 | I34, I24 past | History row opens the past game's `ResultLayout` | changed (piece 5) |
 | I31, I30, I32 | Stats section recipe: tiles, trend chart, detail | changed (piece 5) |
@@ -76,8 +77,10 @@ Shared helpers: one `format` module (averages, percentages, target labels, playe
 
 - **Dart marker:** `TurnDarts` always shows which of the 3 darts is next; entered darts show what they hit.
 - **Turn confirmation:** when a turn ends (3rd dart, bust, checkout, halving), the finished turn's darts and total stay in `TurnDarts` and `EventLine` for a hold time (token `--dur-turn-hold`, start value 2 s, to tune on the phone). Then a short transition shows the change to the next player.
+- **During the hold the screen belongs to the finished thrower:** header (name, aim figure after the turn, form), strip marker and aim slot stay on them; then the transition moves everything to the next player. A game-ending turn holds the same way, then the result appears. **[call]**
+- **Leg and round ends (M8):** the turn hold plus a success or info event ("Leg won", "Checkout", "No checkout"), followed by an info event naming who starts the next leg or round (I19). Nothing more. **[call]**
 - **Input never waits:** entering a dart during the hold ends it at once and the dart counts for the next turn. Undo during the hold reopens the finished turn.
-- **Events:** one slot, one look per kind (colour role + text), one message time (token `--dur-message`). The next dart or Undo clears it; then the slot falls back to the last turn. Penalty also pulses the player's strip tile once. Highlights show their level: personal and advanced read stronger than beginner.
+- **Events:** one slot, one look per kind (colour role + text), one message time (token `--dur-message`). The next dart or Undo clears it; then the slot falls back to the last turn. A problem ("Could not save") is the exception: it takes the same slot and stays until the game is saved, so the play screen needs no extra banner space. **[call]** Penalty also pulses the player's strip tile once. Highlights show their level: personal and advanced read stronger than beginner.
 - **Nothing jumps:** every slot keeps its height when empty.
 - **End of game:** the result enters with one celebration (winner, final scores, new personal bests). It respects reduced motion and never delays Undo, Play again or Home.
 - **Reduced motion:** all transitions and the celebration become instant; holds and message times stay (they carry information, not decoration).
@@ -96,6 +99,7 @@ Shared helpers: one `format` module (averages, percentages, target labels, playe
 - **Play model and events:** derived on the phone from the game, as today. No storage change.
 - **Player profile (piece 4):** one profile per player, a section per game (IA I37), always available on the phone, including offline. Konsti suggested recomputing it on the server after each synced game. Two ways, to decide in the piece 4 spec: a stored profile updated when a game is saved (fast reads, needs a migration), or computed on request from the existing stats code and cached on the phone (no migration, slower request). In both, the phone keeps the last profile.
 - **History drill-down (piece 5):** needs a way to fetch one past game with its darts; today the API has no `GET /api/games/:id`.
+- **Past data availability (I29):** piece 4 tracks which games the phone's profile is missing (not yet synced) and whether it is offline; pieces 4 and 5 show it where the IA asks (M3b, M14, M16). **[call]**
 
 ## 8. Other screens
 
