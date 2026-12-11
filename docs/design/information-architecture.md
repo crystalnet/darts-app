@@ -256,10 +256,6 @@ Left out on purpose: a separate players screen (players are managed in setup).
 3. **Settled:** highlights are I38: every beginner level, the advanced levels when they happen, and personal bests.
 4. **X01 defining setting:** start score only, or start score plus double in/out? Today Stats pools all X01 games.
 
-## Later (not in this revamp)
-
-- Highlights matched to the player's level (beginner / advanced, from their average), instead of one fixed set for everyone.
-
 ## 9. Carried from the v1.1 review
 
 Setup title and "Start" (6) · Off / No limit (6) · Sessions / Games (6) · solo "Anna wins" (I24 solo meanings) · last turn total (I11, "always" set) · several bust treatments (M9) · ATC stats default filter (M16 defining setting).
