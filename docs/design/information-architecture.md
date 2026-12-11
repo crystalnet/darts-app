@@ -10,7 +10,7 @@
 - Every item has a source; anything that needs past games says so.
 
 **Priority marks:** ● primary · ○ secondary · ↓ on request · – not relevant or does not exist.
-**Sources:** **G** the running game · **S** its settings · **D** this device (local saves, sync queue) · **P** the player's past games (on the server today, so they need a connection).
+**Sources:** **G** the running game · **S** its settings · **D** this device (local saves, sync queue) · **R** the player's profile: figures from past games, recomputed on the server after each synced game and kept on the phone, so always available (offline it lacks games not yet synced) · **P** the full record of past games (server, needs a connection).
 **Games:** X01 · ATC (Around the Clock) · 121 · Sh (Shanghai) · HI (Halve-It).
 
 ## 1. People
@@ -31,6 +31,7 @@ Context: one phone. The thrower looks at it between darts, or a helper scores. O
 | M1 | Open the app | scorer |
 | M2 | Choose a game | scorer |
 | M3 | Set up: settings, players, throw order | scorer |
+| M3b | Look at a player's profile (while picking players) | scorer, any |
 | M4 | Aim: before each dart | thrower |
 | M5 | A dart is entered (or undone) | scorer |
 | M6 | A turn ends | thrower |
@@ -67,8 +68,8 @@ Each item is defined once. Words in quotes are what the user sees; section 6 set
 | I12 | Standing | Where does each player stand? (other players, thrower) | X01 "Remaining" · ATC current "Target", or "Finished in n darts" · 121 "Remaining" this round (the round is a race) · Sh, HI "Total" | G |
 | I13 | Place | Who is winning, by how much? (all) | Follows from I12 (and I17 in X01 multi-leg, 121); multiplayer only | G |
 | I14 | Game form | Am I on form this game? (thrower) | X01 "Average" (3-dart, this game) · 121 "Checkouts" (n of rounds played) · ATC, Sh, HI "Hit rate" (darts on the target ÷ darts thrown) | G |
-| I15 | Your usual | Is that good for me? (thrower) | I14 in the same unit, averaged over your past games of the same defining setting. Shown for the current thrower, solo and multiplayer | P |
-| I16 | Pace | Am I ahead of my last run / my usual? (thrower) | ATC darts used to reach the current target vs your last run and your usual · Sh, HI total at this round vs your usual · X01, 121 – | P |
+| I15 | Your usual | Is that good for me? (thrower) | I14 in the same unit, averaged over your past games of the same defining setting. Shown for the current thrower, solo and multiplayer | R |
+| I16 | Pace | Am I ahead of my last run / my usual? (thrower) | ATC darts used to reach the current target vs your last run and your usual · Sh, HI total at this round vs your usual · X01, 121 – | R |
 | I17 | Legs / rounds won | How does the match stand? (all) | X01 "Legs" (multi-leg) · 121 "Rounds won" (multi) · others – | G |
 | I18 | Round target | What must this round be checked out from? (all) | 121 only: "Target 123"; +1 after a checkout, −1 otherwise, never below 121 | G |
 | I19 | Starting player | Who throws first? (all) | X01 rotates each leg · 121 rotates each round · "Play again" rotates once · others: setup order | G, S |
@@ -77,18 +78,19 @@ Each item is defined once. Words in quotes are what the user sees; section 6 set
 | I22 | Turn history | What did this player throw, turn by turn? (any) | Per player, all turns of all legs/rounds: darts, total, penalty mark | G |
 | I23 | Player summary | How is this player doing overall? (any) | I12, darts thrown, I14, best turn ("Best turn"), I17 where it exists · X01 also "First 9 average" (the first 3 turns of each leg) | G |
 | I24 | Result | Who won, how did I do? (all) | Outcome "Anna wins", "Anna and Ben tie" (ATC, Sh, HI only), or "Abandoned" · end reason "Shanghai" (Sh) · each player's final I12 · solo: X01 darts and average · ATC darts used · 121 checkouts of N and highest target · Sh total, or "Shanghai in round n" · HI total | G |
-| I25 | Result vs personal | Was that good for me? (thrower) | "New best", or difference to I15 | P |
+| I25 | Result vs personal | Was that good for me? (thrower) | "New best", or difference to I15 | R |
 | I26 | Rules | How does this work with these settings? (any) | All | S |
 | I27 | Running game | Is there a game to continue? (scorer) | Game, settings, progress, players: "Resume" | D |
 | I28 | Save and sync | Is my game safe, is everything uploaded? (scorer) | A failed save on this device (reported as a Problem event, I21) · "n games waiting to sync" | D |
 | I29 | Past data availability | Is what I'm looking at complete? (reviewer, thrower) | Offline, or n games not yet synced; affects every P item | D |
-| I30 | Records | What are my bests? (reviewer) | "Best …" per game: X01 "Best average", "Best checkout" · ATC "Fewest darts" · 121 "Best checkout" · Sh, HI "Best score" | P |
+| I30 | Records | What are my bests? (reviewer) | "Best …" per game: X01 "Best average", "Best checkout" · ATC "Fewest darts" · 121 "Best checkout" · Sh, HI "Best score" | R |
 | I31 | Trend | Am I getting better? (reviewer) | I14 over past games | P |
 | I32 | Weak spots | What should I practise? (reviewer) | X01 hit rate per segment and ring · ATC targets that cost most darts, hit rate by dart of the turn · HI hit rate by round · Sh hit rate by number · 121 – | P |
 | I33 | Players | Who is playing, in which order? (scorer) | Names, "Me", last lineup of this game | P |
 | I34 | Past games | Which games did I play? (reviewer) | Per game: type, settings, date, players, I24; count = "Games" | P |
 | I35 | Game's fate | What happens to this game if I…? (scorer) | Back: it keeps running · "Quit": saved as "Abandoned" · start another: the running one is saved and replaced · "Delete" (past game): gone from History and Stats | G, D |
 | I36 | Game list | What can I play? (scorer) | The five games | app |
+| I37 | Player profile | How good is this player? (scorer, any) | Per game the player has played: I15 usual form, I30 records, "Games" count, last played. X01 also "First 9 average" | R |
 
 ## 4. Priority per moment
 
@@ -115,6 +117,10 @@ The moment tables below list only what changes on top of this set.
 | I33 Players and throw order | ○ |
 | I35 *if* a game runs: starting replaces it | ○ |
 | I26 Rules, I19 how the start rotates | ↓ |
+| I37 Player profile (M3b) | ↓ |
+
+### M3b A player's profile (scorer, any)
+● I37 Player profile, for the game being set up first, then the others. ○ *if* I29 games not yet synced.
 
 ### M4 Aim (thrower)
 | Item | X01 | ATC | 121 | Sh | HI |
@@ -188,7 +194,7 @@ For one player, one game, one defining setting:
 | Screen | Moments | Leads to |
 |---|---|---|
 | Home | M1, M2 | Setup, running game, Stats, History, About |
-| Setup (per game) | M3 | Game · player edit · rules ↓ |
+| Setup (per game) | M3, M3b | Game · player edit · player profile ↓ · rules ↓ |
 | Game (per game) | M4–M11, M13 | Rules ↓, player details ↓ (M11), Quit, Home (game keeps running) |
 | Result | M12 | Player details ↓, Undo back into the game, Play again, Home |
 | History | M14 | Past game (**new**, M15) → player details |
@@ -244,7 +250,7 @@ Left out on purpose: a separate players screen (players are managed in setup).
 ## 8. Open points
 
 1. **I14 for X01:** settled: the 3-dart average of this game so far.
-2. **I15, I16 need past games during play.** Today they are on the server. Offline the reference is missing; the rest of play is unaffected.
+2. **Settled:** I15, I16, I25, I30, I37 come from the player profile (source R), kept on the phone. How it is computed and stored is for the design.
 3. **180 (I21):** a highlight, included tentatively; to confirm if wanted at all, and whether 100+/140+ count too.
 4. **X01 defining setting:** start score only, or start score plus double in/out? Today Stats pools all X01 games.
 
