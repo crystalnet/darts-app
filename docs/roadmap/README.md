@@ -9,7 +9,7 @@ One file per feature: goal, rules, settings, stats, open questions. When a featu
 | Around the Clock variants | [atc-variants.md](atc-variants.md) | Proposed |
 | X01 options (sets, master out) | [x01-options.md](x01-options.md) | Proposed |
 | Test gaps | [test-gaps.md](test-gaps.md) | Proposed (before bigger changes) |
-| Highlights by player level | [highlights-by-level.md](highlights-by-level.md) | Later |
+| Player levels (beginner, intermediate, advanced) | [player-levels.md](player-levels.md) | Later |
 | 121 checkout practice | [game-121.md](game-121.md) | Later |
 | Cricket | [game-cricket.md](game-cricket.md) | Later |
 | Shanghai | [game-shanghai.md](game-shanghai.md) | Later |
