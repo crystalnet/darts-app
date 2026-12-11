@@ -18,11 +18,11 @@
 | Who | Goal | Typical questions |
 |---|---|---|
 | Thrower | Hit the right thing, know how they are doing | What do I aim at? Am I on form? How did that turn go? |
-| Scorer (holds the phone; often the thrower) | Enter darts quickly and correctly | Did that dart register? Whose darts am I entering? |
-| Waiting players | Follow the game, be ready | Where do we stand? When am I up? |
+| Scorer (the thrower, or a helper) | Enter darts quickly and correctly | Did that dart register? Whose darts am I entering? |
+| Other players (glance now and then) | Check their own score and standing | How am I doing? When am I up? |
 | Reviewer (a player, later) | Learn and improve | How did that game go? Am I getting better? What should I practise? |
 
-Context: one phone, usually one scorer, often solo practice. Play is read at a glance between throws.
+Context: one phone. The thrower looks at it between darts, or a helper scores. Other players look in occasionally, so their standing is always answerable but never the focus. Often solo practice.
 
 ## 2. Moments
 
@@ -37,7 +37,7 @@ Context: one phone, usually one scorer, often solo practice. Play is read at a g
 | M7 | Handover: the next player steps up | next thrower, scorer |
 | M8 | A leg (X01) or round (121) ends | all |
 | M9 | An event: bust, halved, checkout, Shanghai… | all |
-| M10 | Follow the game while waiting | waiting players |
+| M10 | Check how I'm doing (any time, during play) | other players |
 | M11 | Look at one player's details | any |
 | M12 | The game ends | all |
 | M13 | Leave a running game | scorer |
@@ -56,7 +56,7 @@ Each item is defined once. Words in quotes are what the user sees; section 6 set
 | I1 | Settings | What are we playing? (all) | X01 start score ("501"), "Double in", "Double out", "Legs to win" · ATC "Ring" (Any, Doubles, Triples), "Finish on bull" · 121 "Dart limit" ("9 darts"… "No limit"), "Rounds" (solo) or "Rounds to win" · Sh "Rounds" · HI fixed targets. **Defining setting:** X01 start score, ATC ring, 121 dart limit, Sh rounds, HI none | S |
 | I2 | Progress | How far into the game are we? (all) | X01 "Leg n" (multi-leg) · ATC – (I12 is the progress) · 121 "Round n of N" (solo), "Round n" (multi) · Sh "of N" for the round number (I5) · HI "Round n of N" | G |
 | I3 | Current player | Whose darts am I entering? Is it me? (scorer, thrower) | All, multiplayer only | G |
-| I4 | Next player | When am I up? (waiting) | All, multiplayer only: "Next" | G |
+| I4 | Next player | When am I up? (other players) | All, multiplayer only: "Next" | G |
 | I5 | Aim figure | What do I aim at, what do I need? (thrower) | X01 "Remaining", or "Needs a double" before doubling in · ATC "Target" (1–20, "Bull") · 121 "Remaining" (from the round target, I18) · Sh the round number · HI "Target" (a number, "Any double", "Any triple", "Bull") | G |
 | I6 | Checkout route | Which darts finish? (thrower) | X01, 121 when a finish is possible with the darts left; shown as the darts themselves ("T20 D16"), no label · others – | G |
 | I7 | This turn's darts | Did that dart register? (scorer) | X01, 121, HI segment and ring ("T20", "S5", "Miss") · Sh "S", "D", "T", "Miss" · ATC "Hit", "Miss" | G |
@@ -64,7 +64,7 @@ Each item is defined once. Words in quotes are what the user sees; section 6 set
 | I9 | Turn status | Am I still in danger / still in with a chance? (thrower) | HI: target hit yet this turn ("Safe") · Sh: which of S, D, T are still missing for a Shanghai · others – | G |
 | I10 | Darts left | How many darts do I have? (thrower) | All: in this turn · 121 also in the round when limited ("6 darts left") | G |
 | I11 | Last turn | How did my last turn go? (thrower, each player) | Per player: X01, 121 total or "Bust" · ATC "n hits" · Sh points · HI "+n" or "Halved" | G |
-| I12 | Standing | Where does each player stand? (waiting, thrower) | X01 "Remaining" · ATC current "Target", or "Finished in n darts" · 121 "Remaining" this round (the round is a race) · Sh, HI "Total" | G |
+| I12 | Standing | Where does each player stand? (other players, thrower) | X01 "Remaining" · ATC current "Target", or "Finished in n darts" · 121 "Remaining" this round (the round is a race) · Sh, HI "Total" | G |
 | I13 | Place | Who is winning, by how much? (all) | Follows from I12 (and I17 in X01 multi-leg, 121); multiplayer only | G |
 | I14 | Game form | Am I on form this game? (thrower) | X01 "Average" (3-dart, this game) · 121 "Checkouts" (n of rounds played) · ATC, Sh, HI "Hit rate" (darts on the target ÷ darts thrown) | G |
 | I15 | Your usual | Is that good for me? (thrower) | I14 in the same unit, averaged over your past games of the same defining setting. Shown for the current thrower, solo and multiplayer | P |
@@ -153,7 +153,7 @@ Every event belongs to one kind; every event of a kind is reported the same way.
 | Info | No checkout (121) | "No checkout" | New target |
 | Problem | Could not save (any screen) | "Could not save" | Remains true until the game is saved |
 
-### M10 Follow the game (waiting players)
+### M10 Check how I'm doing (other players, any time)
 | Item | X01 | ATC | 121 | Sh | HI |
 |---|---|---|---|---|---|
 | I12 Standing of every player | ● | ● | ● | ● | ● |
@@ -243,7 +243,7 @@ Left out on purpose: a separate players screen (players are managed in setup).
 
 ## 8. Open points
 
-1. **I14 for X01:** read as the 3-dart average of this game so far. Konsti said "current turn average"; to confirm.
+1. **I14 for X01:** settled: the 3-dart average of this game so far.
 2. **I15, I16 need past games during play.** Today they are on the server. Offline the reference is missing; the rest of play is unaffected.
 3. **180 (I21):** a highlight, included tentatively; to confirm if wanted at all, and whether 100+/140+ count too.
 4. **X01 defining setting:** start score only, or start score plus double in/out? Today Stats pools all X01 games.
