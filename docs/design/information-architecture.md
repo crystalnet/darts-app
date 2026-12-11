@@ -91,7 +91,7 @@ Each item is defined once. Words in quotes are what the user sees; section 6 set
 | I35 | Game's fate | What happens to this game if I…? (scorer) | Back: it keeps running · "Quit": saved as "Abandoned" · start another: the running one is saved and replaced · "Delete" (past game): gone from History and Stats | G, D |
 | I36 | Game list | What can I play? (scorer) | The five games | app |
 | I37 | Player profile | How good is this player? (scorer, any) | Per game the player has played: I15 usual form, I30 records, "Games" count, last played. X01 also "First 9 average" | R |
-| I38 | Highlights | Was that turn something special? (thrower) | **Fixed, beginner:** X01 100+ ("Ton") · 121 checkout within 2 turns · ATC all 3 darts hit · Sh all 3 darts on the number · HI all 3 darts on target. **Fixed, advanced:** X01 140+, 180, a checkout of 100+ · 121 checkout in 1 turn · ATC several targets in one turn with a ring setting · HI all 3 on a double, triple or bull target. **Personal:** a turn better than your best turn so far ("Your best turn") | G, R |
+| I38 | Highlights | Was that turn something special? (thrower) | **Fixed, beginner:** X01 100+ ("Ton") · 121 checkout within 2 turns · ATC all 3 darts hit · Sh all 3 darts on the number · HI all 3 darts on target. **Fixed, advanced:** X01 140+, 180, a checkout of 100+ · 121 checkout in 1 turn · ATC all 3 darts hit with the Doubles or Triples ring · HI all 3 on a double, triple or bull target. **Personal:** a turn better than your best turn so far ("Your best turn") | G, R |
 
 ## 4. Priority per moment
 
