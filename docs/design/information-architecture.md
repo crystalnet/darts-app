@@ -74,7 +74,7 @@ Each item is defined once. Words in quotes are what the user sees; section 6 set
 | I18 | Round target | What must this round be checked out from? (all) | 121 only: "Target 123"; +1 after a checkout, −1 otherwise, never below 121 | G |
 | I19 | Starting player | Who throws first? (all) | X01 rotates each leg · 121 rotates each round · "Play again" rotates once · others: setup order | G, S |
 | I20 | Final turns | Is this my last turn, what do I need? (thrower) | ATC: once someone finishes, the others get turns up to the same count; fewest darts wins ("Anna finished in 48 darts. Final turn") · Sh, HI: "Final round" · others – | G |
-| I21 | Events | What just happened? (all) | **Penalty:** "Bust" (X01, 121), "Halved" (HI) · **Success:** "Leg won" (X01), "Checkout" (121), "Shanghai" (Sh), "Finished" (ATC) · **Highlight:** "180" (X01, tentative) · **Info:** "No checkout" (121 round ends) · **Problem:** "Could not save" (see I28) | G, D |
+| I21 | Events | What just happened? (all) | **Penalty:** "Bust" (X01, 121), "Halved" (HI) · **Success:** "Leg won" (X01), "Checkout" (121), "Shanghai" (Sh), "Finished" (ATC) · **Highlight:** a clearly good turn, see I38 · **Info:** "No checkout" (121 round ends) · **Problem:** "Could not save" (see I28) | G, D |
 | I22 | Turn history | What did this player throw, turn by turn? (any) | Per player, all turns of all legs/rounds: darts, total, penalty mark | G |
 | I23 | Player summary | How is this player doing overall? (any) | I12, darts thrown, I14, best turn ("Best turn"), I17 where it exists · X01 also "First 9 average" (the first 3 turns of each leg) | G |
 | I24 | Result | Who won, how did I do? (all) | Outcome "Anna wins", "Anna and Ben tie" (ATC, Sh, HI only), or "Abandoned" · end reason "Shanghai" (Sh) · each player's final I12 · solo: X01 darts and average · ATC darts used · 121 checkouts of N and highest target · Sh total, or "Shanghai in round n" · HI total | G |
@@ -91,6 +91,7 @@ Each item is defined once. Words in quotes are what the user sees; section 6 set
 | I35 | Game's fate | What happens to this game if I…? (scorer) | Back: it keeps running · "Quit": saved as "Abandoned" · start another: the running one is saved and replaced · "Delete" (past game): gone from History and Stats | G, D |
 | I36 | Game list | What can I play? (scorer) | The five games | app |
 | I37 | Player profile | How good is this player? (scorer, any) | Per game the player has played: I15 usual form, I30 records, "Games" count, last played. X01 also "First 9 average" | R |
+| I38 | Highlights | Was that turn something special? (thrower) | **Fixed, beginner:** X01 100+ ("Ton") · 121 checkout within 2 turns · ATC all 3 darts hit · Sh all 3 darts on the number · HI all 3 darts on target. **Fixed, advanced:** X01 140+, 180, a checkout of 100+ · 121 checkout in 1 turn · ATC several targets in one turn with a ring setting · HI all 3 on a double, triple or bull target. **Personal:** a turn better than your best turn so far ("Your best turn") | G, R |
 
 ## 4. Priority per moment
 
@@ -155,7 +156,7 @@ Every event belongs to one kind; every event of a kind is reported the same way.
 | Penalty | Bust (X01, 121) | "Bust" | Score back to where the turn started |
 | Penalty | Halved (HI) | "Halved" | Total before → after |
 | Success | Leg won (X01), Checkout (121), Shanghai (Sh), Finished (ATC) | What and who | X01 legs · 121 new target · ATC darts used · Sh ends the game (M12) |
-| Highlight | 180 (X01, tentative) | "180" | – |
+| Highlight | A fixed or personal highlight (I38) | What it was ("Ton", "180", "Your best turn") | Stronger levels are a stronger version of the same highlight |
 | Info | No checkout (121) | "No checkout" | New target |
 | Problem | Could not save (any screen) | "Could not save" | Remains true until the game is saved |
 
@@ -174,6 +175,7 @@ Solo: M10 does not exist.
 Same in every game, during play and on the result: ● I23 Player summary · ○ I22 Turn history.
 
 ### M12 The game ends (all)
+A moment to celebrate: winner, final scores and any new personal best.
 ● I24 Result. ○ I25 Result vs personal (mainly solo) · I1 Settings · I14 per player. ↓ I22, I23 (M11). *If* I28 save failed.
 
 ### M13 Leave a running game (scorer)
@@ -251,8 +253,12 @@ Left out on purpose: a separate players screen (players are managed in setup).
 
 1. **I14 for X01:** settled: the 3-dart average of this game so far.
 2. **Settled:** I15, I16, I25, I30, I37 come from the player profile (source R).
-3. **180 (I21):** a highlight, included tentatively; to confirm if wanted at all, and whether 100+/140+ count too.
+3. **Settled:** highlights are I38: every beginner level, the advanced levels when they happen, and personal bests.
 4. **X01 defining setting:** start score only, or start score plus double in/out? Today Stats pools all X01 games.
+
+## Later (not in this revamp)
+
+- Highlights matched to the player's level (beginner / advanced, from their average), instead of one fixed set for everyone.
 
 ## 9. Carried from the v1.1 review
 
