@@ -10,7 +10,7 @@
 - Every item has a source; anything that needs past games says so.
 
 **Priority marks:** ● primary · ○ secondary · ↓ on request · – not relevant or does not exist.
-**Sources:** **G** the running game · **S** its settings · **D** this device (local saves, sync queue) · **R** the player's profile: figures from past games, recomputed on the server after each synced game and kept on the phone, so always available (offline it lacks games not yet synced) · **P** the full record of past games (server, needs a connection).
+**Sources:** **G** the running game · **S** its settings · **D** this device (local saves, sync queue) · **R** the player's profile: figures from past games, always available, offline too (games not yet synced are missing from it) · **P** the full record of past games (server, needs a connection).
 **Games:** X01 · ATC (Around the Clock) · 121 · Sh (Shanghai) · HI (Halve-It).
 
 ## 1. People
@@ -250,7 +250,7 @@ Left out on purpose: a separate players screen (players are managed in setup).
 ## 8. Open points
 
 1. **I14 for X01:** settled: the 3-dart average of this game so far.
-2. **Settled:** I15, I16, I25, I30, I37 come from the player profile (source R), kept on the phone. How it is computed and stored is for the design.
+2. **Settled:** I15, I16, I25, I30, I37 come from the player profile (source R).
 3. **180 (I21):** a highlight, included tentatively; to confirm if wanted at all, and whether 100+/140+ count too.
 4. **X01 defining setting:** start score only, or start score plus double in/out? Today Stats pools all X01 games.
 
