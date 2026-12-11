@@ -5,7 +5,7 @@
 
 **Guardrails**
 - Every item answers a real question someone has at a real moment (the question is written next to it). Nothing else is in.
-- One primary item per moment, at most three secondary. Notices that appear only when true (marked *if*) do not count toward the three.
+- One primary item per moment, at most three secondary. Two things sit outside that cap: notices that appear only when true (marked *if*), and the small "during play, always" set (section 4), which is secondary at every play moment and is not repeated in the moment tables.
 - The same concept has the same name and the same priority in every game, unless a game rule explains the difference (section 7).
 - Every item has a source; anything that needs past games says so.
 
@@ -49,16 +49,16 @@ Out of scope: Login (a password gate) and About (photo credits) carry no game in
 
 ## 3. Information inventory
 
-Each item is defined once. Words in quotes are what the user sees (section 6 lists them all).
+Each item is defined once. Words in quotes are what the user sees; section 6 settles the words that are inconsistent today.
 
 | ID | Item | Question it answers (who) | Per game | Src |
 |---|---|---|---|---|
 | I1 | Settings | What are we playing? (all) | X01 start score ("501"), "Double in", "Double out", "Legs to win" · ATC "Ring" (Any, Doubles, Triples), "Finish on bull" · 121 "Dart limit" ("9 darts"… "No limit"), "Rounds" (solo) or "Rounds to win" · Sh "Rounds" · HI fixed targets. **Defining setting:** X01 start score, ATC ring, 121 dart limit, Sh rounds, HI none | S |
-| I2 | Progress | How far into the game are we? (all) | X01 "Leg n" (multi-leg) · ATC – (I12 is the progress) · 121 "Round n of N" (solo), "Round n" (multi) · Sh "of N" next to the round number (I5) · HI "Round n of N" | G |
+| I2 | Progress | How far into the game are we? (all) | X01 "Leg n" (multi-leg) · ATC – (I12 is the progress) · 121 "Round n of N" (solo), "Round n" (multi) · Sh "of N" for the round number (I5) · HI "Round n of N" | G |
 | I3 | Current player | Whose darts am I entering? Is it me? (scorer, thrower) | All, multiplayer only | G |
 | I4 | Next player | When am I up? (waiting) | All, multiplayer only: "Next" | G |
 | I5 | Aim figure | What do I aim at, what do I need? (thrower) | X01 "Remaining", or "Needs a double" before doubling in · ATC "Target" (1–20, "Bull") · 121 "Remaining" (from the round target, I18) · Sh the round number · HI "Target" (a number, "Any double", "Any triple", "Bull") | G |
-| I6 | Checkout | Which darts finish? (thrower) | X01, 121 when a finish is possible with the darts left · others – | G |
+| I6 | Checkout route | Which darts finish? (thrower) | X01, 121 when a finish is possible with the darts left; shown as the darts themselves ("T20 D16"), no label · others – | G |
 | I7 | This turn's darts | Did that dart register? (scorer) | X01, 121, HI segment and ring ("T20", "S5", "Miss") · Sh "S", "D", "T", "Miss" · ATC "Hit", "Miss" | G |
 | I8 | Turn score | What does this turn give so far? (thrower) | X01, 121 points (X01 before doubling in: 0) · Sh points · HI points on target · ATC hits | G |
 | I9 | Turn status | Am I still in danger / still in with a chance? (thrower) | HI: target hit yet this turn ("Safe") · Sh: which of S, D, T are still missing for a Shanghai · others – | G |
@@ -67,20 +67,20 @@ Each item is defined once. Words in quotes are what the user sees (section 6 lis
 | I12 | Standing | Where does each player stand? (waiting, thrower) | X01 "Remaining" · ATC current "Target", or "Finished in n darts" · 121 "Remaining" this round (the round is a race) · Sh, HI "Total" | G |
 | I13 | Place | Who is winning, by how much? (all) | Follows from I12 (and I17 in X01 multi-leg, 121); multiplayer only | G |
 | I14 | Game form | Am I on form this game? (thrower) | X01 "Average" (3-dart, this game) · 121 "Checkouts" (n of rounds played) · ATC, Sh, HI "Hit rate" (darts on the target ÷ darts thrown) | G |
-| I15 | Your usual | Is that good for me? (thrower) | I14 in the same unit, averaged over your past games of the same defining setting | P |
+| I15 | Your usual | Is that good for me? (thrower) | I14 in the same unit, averaged over your past games of the same defining setting. Shown for the current thrower, solo and multiplayer | P |
 | I16 | Pace | Am I ahead of my last run / my usual? (thrower) | ATC darts used to reach the current target vs your last run and your usual · Sh, HI total at this round vs your usual · X01, 121 – | P |
 | I17 | Legs / rounds won | How does the match stand? (all) | X01 "Legs" (multi-leg) · 121 "Rounds won" (multi) · others – | G |
 | I18 | Round target | What must this round be checked out from? (all) | 121 only: "Target 123"; +1 after a checkout, −1 otherwise, never below 121 | G |
 | I19 | Starting player | Who throws first? (all) | X01 rotates each leg · 121 rotates each round · "Play again" rotates once · others: setup order | G, S |
 | I20 | Final turns | Is this my last turn, what do I need? (thrower) | ATC: once someone finishes, the others get turns up to the same count; fewest darts wins ("Anna finished in 48 darts. Final turn") · Sh, HI: "Final round" · others – | G |
-| I21 | Events | What just happened? (all) | **Penalty:** "Bust" (X01, 121), "Halved" (HI) · **Success:** "Leg won" (X01), "Checkout" (121), "Shanghai" (Sh), "Finished" (ATC) · **Highlight:** "180" (X01, tentative) · **Info:** "No checkout" (121 round ends) · **Problem:** "Could not save" (D) | G, D |
+| I21 | Events | What just happened? (all) | **Penalty:** "Bust" (X01, 121), "Halved" (HI) · **Success:** "Leg won" (X01), "Checkout" (121), "Shanghai" (Sh), "Finished" (ATC) · **Highlight:** "180" (X01, tentative) · **Info:** "No checkout" (121 round ends) · **Problem:** "Could not save" (see I28) | G, D |
 | I22 | Turn history | What did this player throw, turn by turn? (any) | Per player, all turns of all legs/rounds: darts, total, penalty mark | G |
 | I23 | Player summary | How is this player doing overall? (any) | I12, darts thrown, I14, best turn ("Best turn"), I17 where it exists | G |
 | I24 | Result | Who won, how did I do? (all) | Outcome "Anna wins", "Anna and Ben tie" (ATC, Sh, HI only), or "Abandoned" · end reason "Shanghai" (Sh) · each player's final I12 · solo: X01 darts and average · ATC darts used · 121 checkouts of N and highest target · Sh total, or "Shanghai in round n" · HI total | G |
 | I25 | Result vs personal | Was that good for me? (thrower) | "New best", or difference to I15 | P |
 | I26 | Rules | How does this work with these settings? (any) | All | S |
 | I27 | Running game | Is there a game to continue? (scorer) | Game, settings, progress, players: "Resume" | D |
-| I28 | Save and sync | Is my game safe, is everything uploaded? (scorer) | "Could not save" · "n games waiting to sync" | D |
+| I28 | Save and sync | Is my game safe, is everything uploaded? (scorer) | A failed save on this device (reported as a Problem event, I21) · "n games waiting to sync" | D |
 | I29 | Past data availability | Is what I'm looking at complete? (reviewer, thrower) | Offline, or n games not yet synced; affects every P item | D |
 | I30 | Records | What are my bests? (reviewer) | "Best …" per game: X01 "Best average", "Best checkout" · ATC "Fewest darts" · 121 "Best checkout" · Sh, HI "Best score" | P |
 | I31 | Trend | Am I getting better? (reviewer) | I14 over past games | P |
@@ -88,7 +88,7 @@ Each item is defined once. Words in quotes are what the user sees (section 6 lis
 | I33 | Players | Who is playing, in which order? (scorer) | Names, "Me", last lineup of this game | P |
 | I34 | Past games | Which games did I play? (reviewer) | Per game: type, settings, date, players, I24; count = "Games" | P |
 | I35 | Game's fate | What happens to this game if I…? (scorer) | Back: it keeps running · "Quit": saved as "Abandoned" · start another: the running one is saved and replaced · "Delete" (past game): gone from History and Stats | G, D |
-| I36 | Game list | What can I play? (scorer) | The five games | – |
+| I36 | Game list | What can I play? (scorer) | The five games | app |
 
 ## 4. Priority per moment
 
@@ -110,7 +110,7 @@ The moment tables below list only what changes on top of this set.
 ### M3 Set up (scorer)
 | Item | Priority |
 |---|---|
-| I1 Defining setting | ● |
+| I1 Defining setting (Halve-It has none: I33 Players is ●) | ● |
 | I1 Other settings | ○ |
 | I33 Players and throw order | ○ |
 | I35 *if* a game runs: starting replaces it | ○ |
@@ -123,17 +123,17 @@ The moment tables below list only what changes on top of this set.
 | Aim help | ○ I6 | ○ I20 *if* final turns | ○ I6 | ○ I9 | ○ I9 |
 | I10 Darts left | ○ | ○ | ○ (turn and round) | ○ | ○ |
 | Reference | ○ I15 | ○ I16 | ○ I15 | ○ I16 | ○ I16 |
-| ↓ | I2, I12, I17, I22, I23, I26 | same | same | same | same |
+| ↓ | I1, I2, I12, I17, I22, I23, I26 | same | same | same | same |
 
 ### M5 A dart is entered (scorer)
-● I7 This turn's darts. ○ I8 Turn score · I9 / I6 updated · I5 updated.
+● I7 This turn's darts. ○ I8 Turn score · I9 / I6 updated.
 
 ### M6 A turn ends (thrower)
 ● I11 Last turn. Rule: if the turn ended with an event (I21), the event is the last turn ("Bust", "Halved", "Checkout").
-○ I12 the player's new standing · I14 updated.
+○ I12 the player's new standing.
 
 ### M7 Handover (next thrower, scorer)
-● I3 the new current player. ○ I5 for them · I11 their own last turn · *if* a leg or round starts, I19.
+● I3 the new current player (with the always set now showing their I5, I11, I14). ○ *if* a leg or round starts, I19.
 
 ### M8 A leg or round ends (all)
 Exists only for X01 multi-leg (leg) and 121 (round). Shanghai and Halve-It rounds change silently through I2 and I5; ATC has no rounds.
@@ -151,7 +151,7 @@ Every event belongs to one kind; every event of a kind is reported the same way.
 | Success | Leg won (X01), Checkout (121), Shanghai (Sh), Finished (ATC) | What and who | X01 legs · 121 new target · ATC darts used · Sh ends the game (M12) |
 | Highlight | 180 (X01, tentative) | "180" | – |
 | Info | No checkout (121) | "No checkout" | New target |
-| Problem | Could not save (any screen) | "Could not save" | Stays until resolved |
+| Problem | Could not save (any screen) | "Could not save" | Remains true until the game is saved |
 
 ### M10 Follow the game (waiting players)
 | Item | X01 | ATC | 121 | Sh | HI |
@@ -159,7 +159,7 @@ Every event belongs to one kind; every event of a kind is reported the same way.
 | I12 Standing of every player | ● | ● | ● | ● | ● |
 | I4 Next player | ○ | ○ | ○ | ○ | ○ |
 | I11 Each player's last turn | ○ | ○ | ○ | ○ | ○ |
-| Match progress | ○ I17 (multi-leg) or I2 | ○ I20 *if* final turns | ○ I17 | ○ I2 | ○ I2 |
+| Match progress | ○ I17 (multi-leg) or I2 | ○ I20 *if* final turns | ○ I17 | ○ I2, I20 *if* final round | ○ I2, I20 *if* final round |
 | ↓ | I13, I22, I23 | same | same | same | same |
 
 Solo: M10 does not exist.
@@ -177,7 +177,7 @@ Same in every game, during play and on the result: ● I23 Player summary · ○
 ● I34 Past games. ○ *if* I29 incomplete. ↓ I35 Delete.
 
 ### M15 Open a past game (reviewer)
-● I24 Result of that game. ○ I1 Settings, date. ↓ M11 per player.
+● I24 Result of that game. ○ I34 entry (settings, date, players). ↓ M11 per player.
 
 ### M16 Track progress (reviewer)
 For one player, one game, one defining setting:
@@ -209,7 +209,7 @@ Left out on purpose: a separate players screen (players are managed in setup).
 | What's left to score | Remaining | Left, Score |
 | 3-dart average | Average | 3-dart avg, Avg |
 | Share of target hits | Hit rate | – |
-| 121 / X01 checkout share | Checkouts (n of N) | Success rate, Checkout % |
+| Checkout share (121 form, X01 stats) | Checkouts (n of N) | Success rate, Checkout % |
 | Dart limit off | No limit | Off, No dart limit |
 | 121 limit setting | Dart limit | Darts per round |
 | ATC ring setting | Ring | Hit counts in |
@@ -219,7 +219,8 @@ Left out on purpose: a separate players screen (players are managed in setup).
 | Continue a running game | Resume | (no word today) |
 | Best figure | Best … / Fewest darts | Highest checkout, Highest turn, Best (darts) |
 | Penalty events | Bust, Halved | BUST |
-| 121 round outcome | Checkout, No checkout | Checked out |
+| Checkout as an event (121) | Checkout | Checked out |
+| 121 round without checkout | No checkout | – |
 | Turn change | Next | Pass to |
 | Win / tie | "Anna wins", "Anna and Ben tie" everywhere (headline, table, History) | Winner, Winner: X, Tie, Tie: A, B |
 | Left unfinished | Abandoned (result of Quit) | – |
@@ -232,7 +233,7 @@ Left out on purpose: a separate players screen (players are managed in setup).
 |---|---|---|
 | What do I aim at? (I5) | Always the primary item while aiming | Finishing games (X01, 121) aim at a remaining score; hitting games (ATC, Sh, HI) at a target. X01 with double in aims at any double first |
 | What do I enter? (I7) | Every dart is entered; a wrong entry is undone | ATC only needs hit/miss and Sh only S/D/T/miss of the round number, because nothing else scores |
-| Am I in danger / in with a chance? (I9, I20) | Answered wherever the rules create the risk or chance | HI can halve, Sh can win outright, ATC has final turns, X01 and 121 have checkouts |
+| Am I in danger / in with a chance? (I6, I9, I20) | Answered wherever the rules create the risk or chance | HI can halve (I9), Sh can win outright (I9), ATC has final turns (I20), X01 and 121 can finish (I6) |
 | How did that turn go? (I11) | Every game, every player, always available | Unit: points, hits, or a penalty |
 | Penalty? (I21) | One kind, one treatment | Only X01, 121 (bust) and HI (halved) have one |
 | Where are we in the game? (I2) | Every game with rounds or legs | ATC has none; its target is its progress |
