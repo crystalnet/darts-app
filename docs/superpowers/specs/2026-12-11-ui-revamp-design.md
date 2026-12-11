@@ -1,25 +1,126 @@
-# UI revamp: design (inputs collected, design not started)
+# UI revamp: system design
 
-Builds on `docs/design/information-architecture.md` (what is shown, when, to whom, under which name). This spec will decide how: design-system parts, behaviour, data and build order. Until the design work starts it only collects what was decided or found elsewhere, so nothing gets lost.
+**Status:** system level, draft for review. Each piece (section 9) gets its own detailed spec and plan before it is built.
+**Builds on:** `docs/design/information-architecture.md` (the IA: what is shown, when, to whom, under which name; item IDs `I…`, moments `M…`). This doc decides how: structure, parts, behaviour, data and order.
 
-## Decided in the IA discussion, to build
-- **Player profile:** one profile per player with a section per game played. Recomputed on the server after each synced game, kept on the phone so it works offline. X01: one 3-dart average and one scoring average (without darts before doubling in and darts once a finish is possible) across all X01 games; "your usual" during play compares by finish rule without showing that split. Shown in setup on request (IA M3b).
-- **Form over the game:** form figure after each turn, per player, in the player details (IA I39).
-- **Highlights:** detection rules per game, beginner and advanced levels plus personal best turn (IA I38). Level-based highlights are on the roadmap (`docs/roadmap/player-levels.md`), not in this revamp.
-- **End of game:** a celebration moment with winner, final scores and new personal bests; animation to design.
-- **History:** past games can be opened (result and player details); needs the game's darts from the server.
-- **Setup:** rules reachable; player profile reachable; same title and "Start" in all games.
-- **Home:** resume shows progress and the word "Resume".
-- **Stats:** one recipe for all games; filter by comparison group (IA I1); ATC default follows the data.
-- **Words:** apply IA section 6 everywhere.
-- **Turn feedback (Konsti):** which dart of the turn is next must be clear at all times. After the 3rd dart (or a turn-ending dart) the finished turn's darts and total stay up for a few seconds, then a transition makes the move to the next turn visible. Purpose: confirmation that everything was entered correctly.
+## 1. Intent
 
-## Found in the v1.1 audits, to address in the design
-Copies of the audits and IA reviews: `.superpowers/ui-revamp/audits/` (git-ignored, on this machine).
-- Status row reflows the game screen when a message appears; message timing differs per game.
-- No success/penalty colour roles; bust colour reused for errors and Halved.
-- Missing parts: turn header, board slot, this-turn darts, event line, result layout, player-sheet skeleton, save-failed banner, format helpers.
-- Game logic inside ds parts (Scoreboard takes X01 types, PlayerStrip `flash` means bust).
-- Dead parts and tokens (Switch, Banner checkout, Button outlined, `close`/`sync` icons, `--z-toast`, `--sp-6`).
-- Guard gaps: font size/weight, durations, focus-visible on all tappables, colour keywords.
-- v1.1 parked items: setup title / "Start", Off vs No limit, Sessions vs Games, ATC stats default filter, solo "Anna wins", last turn total, bust treatments.
+Every game should show its information the same way: the content differs per game, the form does not. Today each game screen is built by hand, so they drift (five bust treatments, four copies of the "who is throwing" block, last turn shown nowhere). The fix is structural: one model of what a play screen shows, one template that shows it, and games that only supply their content.
+
+**Goals**
+- Every IA item has exactly one part that shows it, used by every game.
+- Entering darts gives clear confirmation: which dart is next; after a turn, its darts and total stay visible briefly, then the move to the next turn is visible.
+- Nothing on a game screen jumps when a message appears.
+- Consistency is enforced by structure and tests, not by care.
+
+**Non-goals:** a new visual identity (the Material 3 dark look in dartboard colours stays, `CONVENTIONS.md`); new games; own-phone multiplayer; player levels (roadmap).
+
+**Anti-goals** (would make this a failure even if it works)
+- A game screen that builds its own layout again.
+- Feedback that blocks input: a fast thrower must never wait for an animation.
+- More on screen than the IA asks for.
+
+## 2. Approach
+
+Picked by Konsti: **C, hybrid.** This system design covers all pieces at the level of kinds of parts, behaviour and order; each piece then gets a detailed spec, built one after another, starting with pieces 1 and 2.
+- A (one full spec for everything, then build) was rejected: long before anything can be tried on the phone, and later screens would be decided before the new play screen is used.
+- B (one spec per piece, no system view) was rejected: later pieces would force rework in earlier ones.
+
+## 3. Architecture: the play model
+
+The centre of the design. Today each `*Game.tsx` reads its own domain view and decides what to show. Instead:
+
+1. **`PlayModel`** (new, `src/domain/play/model.ts`): one plain-data description of a play screen, in IA terms. Every field maps to an IA item:
+
+| Field | IA | Content |
+|---|---|---|
+| `title`, `progress` | I1, I2 | game name + settings line; "Round 4 of 7" / "Leg 2" / none |
+| `current` | I3 | player id and name (multiplayer) |
+| `aim` | I5 | `{ value, label }`, e.g. `141` "Remaining", `7` "Target", `Any double` |
+| `aimHelp` | I6, I9, I20 | one of: checkout route, turn status, final turns; or none |
+| `form` | I14 | `{ label, value }`, e.g. "Average" 42.3 |
+| `reference` | I15 / I16 | text vs your usual or pace; empty until the profile exists (piece 4) |
+| `turn` | I7, I8, I10 | 3 dart slots (label or empty), index of the next dart, turn total |
+| `lastTurn` | I11 | for the current player: text and kind (normal, penalty, success) |
+| `standings` | I12, I4, I11, I17 | per player: name, value, last turn, legs/rounds won, current, next |
+| `board` | aim board | what to light, or none |
+| `pad` | I7 input | `full`, `hitMiss`, or `numberRings` (single/double/triple/miss of one number) |
+| `finished` | → M12 | the result, see section 6 |
+
+2. **Adapters** (new, one per game, `src/domain/play/<game>.ts`): pure functions `toPlayModel(game, names, profile?)`. They are the only place that knows the game. Written test-first, like the domain rules.
+3. **Events** (new, `src/domain/play/events.ts`): `eventsFor(before, after)` compares the game before and after a dart and returns `GameEvent[]` with a kind (penalty, success, highlight, info, problem), a text, the player and, for highlights, a level (beginner, advanced, personal). Pure and tested; replaces the per-screen bust/halved/leg flags.
+4. **`PlayScreen`** (new template, replaces `GameLayout`): renders a `PlayModel` plus events in fixed slots, owns the turn-confirmation timing (section 5), the Undo, Quit and rules wiring. Game screens shrink to: load game, call the adapter, pass the pad handler.
+
+**Why this way:** the per-game differences become data, so the screens cannot drift; everything that decides what is shown is a pure function with tests; the template is the only layout. **Alternative considered:** keep per-game screens and share more small parts. Rejected: that is today's approach, and it drifted within one release.
+
+## 4. Parts: which part shows which IA item
+
+| IA item | Part | Status |
+|---|---|---|
+| I5 aim figure, I3 name, I14 + I15/I16 | `TurnHeader`: name, `BigNumber`, one context line | new (replaces four screen-CSS copies and the X01 big card) |
+| I7, I8, I10 | `TurnDarts`: 3 slots, the next one marked, total | new (replaces `DartDots` and the X01-only chips) |
+| I11, I21, I38 | `EventLine`: shows the current player's last turn; an event replaces it while it lasts | new (replaces status-row banners and per-screen timers) |
+| I12, I4, I11 others, I17 | `PlayerStrip`, all players incl. the current one; value, last turn, next | changed (generic; `Scoreboard` and the in-game ATC table go) |
+| I6, I9, I20, board | `AimSlot`: board or checkout route or turn status; one size and hide rule | new (replaces three board slots and `CheckoutAim` placement) |
+| I7 input | `DartPad` family: one key style; `full`, `hitMiss`, `numberRings` | changed (`ShanghaiPad` renamed by shape) |
+| I22, I23, I39 | `PlayerSheet`: summary facts, form-over-the-game chart, turn list | changed (one skeleton, one file location) |
+| I24, I25, celebration | `ResultLayout`: headline, vs personal, standings table with one column spine, actions | new (replaces `ResultPanel` + five hand-built tables) |
+| I21 problem, I28 | `SaveFailedBanner`: one text, one place per template | new |
+| I37 | `ProfileSheet` | new (piece 4) |
+| I34, I24 past | History row opens the past game's `ResultLayout` | changed (piece 5) |
+| I31, I30, I32 | Stats section recipe: tiles, trend chart, detail | changed (piece 5) |
+
+Shared helpers: one `format` module (averages, percentages, target labels, player lists); one `useGameEvents` hook for timing.
+
+## 5. Behaviour rules
+
+- **Dart marker:** `TurnDarts` always shows which of the 3 darts is next; entered darts show what they hit.
+- **Turn confirmation:** when a turn ends (3rd dart, bust, checkout, halving), the finished turn's darts and total stay in `TurnDarts` and `EventLine` for a hold time (token `--dur-turn-hold`, start value 2 s, to tune on the phone). Then a short transition shows the change to the next player.
+- **Input never waits:** entering a dart during the hold ends it at once and the dart counts for the next turn. Undo during the hold reopens the finished turn.
+- **Events:** one slot, one look per kind (colour role + text), one message time (token `--dur-message`). The next dart or Undo clears it; then the slot falls back to the last turn. Penalty also pulses the player's strip tile once. Highlights show their level: personal and advanced read stronger than beginner.
+- **Nothing jumps:** every slot keeps its height when empty.
+- **End of game:** the result enters with one celebration (winner, final scores, new personal bests). It respects reduced motion and never delays Undo, Play again or Home.
+- **Reduced motion:** all transitions and the celebration become instant; holds and message times stay (they carry information, not decoration).
+
+## 6. Tokens and rules
+
+- **Colour roles** (layer 2): add `--success`, `--penalty`, `--highlight`, `--info`; `--error` only for problems (save failed, wrong password). `--bust` becomes `--penalty` (also for Halved). Banner tones follow the event kinds; the unused `checkout` tone goes.
+- **Type:** weight tokens (regular, medium, bold, heavy); every big figure through `BigNumber`.
+- **Motion:** `--dur-turn-hold`, `--dur-message`, `--dur-transition`; the celebration uses these too.
+- **Removed:** `Switch` atom, `Button outlined`, `size="l"`, icons `close` and `sync` if still unused, `--z-toast`, `--sp-6`.
+- **Guards added:** font size, weight and durations only through tokens; `:focus-visible` on every tappable class; no colour keywords; game screens may not import screen CSS (they have no layout of their own any more); a dead-part report.
+- `CONVENTIONS.md` is updated with the slot model, event kinds and turn confirmation.
+
+## 7. Data
+
+- **Play model and events:** derived on the phone from the game, as today. No storage change.
+- **Player profile (piece 4):** one profile per player, a section per game (IA I37), always available on the phone, including offline. Konsti suggested recomputing it on the server after each synced game. Two ways, to decide in the piece 4 spec: a stored profile updated when a game is saved (fast reads, needs a migration), or computed on request from the existing stats code and cached on the phone (no migration, slower request). In both, the phone keeps the last profile.
+- **History drill-down (piece 5):** needs a way to fetch one past game with its darts; today the API has no `GET /api/games/:id`.
+
+## 8. Other screens
+
+- **Setup:** one order (main setting, other settings, players), the game's name as title, "Start", rules and player profile on request. `SetupLayout` keeps the structure; per-game copies of the launch logic become one helper.
+- **Home:** resume shows progress and "Resume".
+- **Words:** IA section 6 applied everywhere, with a test for the replaced words where practical.
+
+## 9. Pieces and order
+
+| # | Piece | Ships | Depends on |
+|---|---|---|---|
+| 1 | Foundation: colour, type and motion tokens, `format` module, dead parts out, guards | nothing visible | – |
+| 2 | Play screen: `PlayModel`, adapters, events, `PlayScreen` and its parts, all five games moved | the new play screen, turn confirmation, last turn, events, highlights (fixed levels) | 1 |
+| 3 | Player sheet and result: `PlayerSheet`, form over the game, `ResultLayout`, celebration | new details and result | 2 |
+| 4 | Player profile: data, phone cache, `reference` filled, personal highlights, "New best", profile in setup | your usual and pace | 2, 3 |
+| 5 | History, Stats, setup, Home, words | past games openable, one Stats recipe | 3, 4 |
+
+Pieces 1 and 2 are specified and built together first. Each piece ships on its own and is play-tested on the phone before the next.
+
+## 10. Open for Konsti
+
+1. **X01 with 2 players:** today two big cards side by side. In this design X01 uses the same header and strip as every game. OK to drop the two cards?
+2. **Solo games:** no strip (nobody to compare with). The space goes to the aim board and the reference line. OK?
+
+## 11. Inputs
+
+Decided in the IA discussion: player profile (one per player, X01 3-dart and scoring average, comparison by finish rule hidden), form over the game, highlight rules, end-of-game celebration, past games openable, setup and Home changes, Stats recipe with comparison-group filter, word list, turn feedback (dart marker, finished turn held, transition).
+Audit copies and IA reviews: `.superpowers/ui-revamp/audits/` (git-ignored, on this machine). Parked from v1.1: setup title and "Start", Off vs No limit, Sessions vs Games, ATC stats default filter, solo "Anna wins", last turn total, bust treatments. All are covered by sections 4–8.
