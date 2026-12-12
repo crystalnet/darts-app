@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { addX01Dart, undoX01 } from '../../../src/domain/x01';
-import { add121Dart } from '../../../src/domain/game121';
+import { add121Dart, derive121 } from '../../../src/domain/game121';
 import type { G121Game } from '../../../src/domain/game121';
 import { addAtcDart } from '../../../src/domain/atc';
 import type { AtcGame } from '../../../src/domain/atc';
 import { addShanghaiDart } from '../../../src/domain/shanghai';
 import type { ShanghaiGame } from '../../../src/domain/shanghai';
-import { addHalveItDart, DEFAULT_HALVE_IT_TARGETS } from '../../../src/domain/halveIt';
+import { addHalveItDart, deriveHalveIt, DEFAULT_HALVE_IT_TARGETS } from '../../../src/domain/halveIt';
 import type { HalveItGame } from '../../../src/domain/halveIt';
 import type { Dart, X01Game } from '../../../src/domain/types';
 import { eventsFor, holdEvent, toPlayModel } from '../../../src/domain/play';
@@ -113,6 +113,38 @@ describe('eventsFor', () => {
     expect(
       eventsFor({ type: 'halveit', game: before }, { type: 'halveit', game: addHalveItDart(before, MISS) }, nameOf),
     ).toEqual([{ kind: 'penalty', text: 'Halved', playerId: 'a', when: 'hold' }]);
+  });
+});
+
+describe('events on the final dart', () => {
+  it('halve-it: a halving last turn of the last round', () => {
+    const base: HalveItGame = { id: 'g', settings: { targets: [{ kind: 'number', n: 20 }] }, playerIds: ['a', 'b'], throws: [], startedAt: at };
+    const before = Array<Dart>(5).fill(MISS).reduce(addHalveItDart, base);
+    const afterGame = addHalveItDart(before, MISS);
+    expect(deriveHalveIt(afterGame).finished).toBe(true);
+    expect(eventsFor({ type: 'halveit', game: before }, { type: 'halveit', game: afterGame }, nameOf)).toEqual([
+      { kind: 'penalty', text: 'Halved', playerId: 'b', when: 'hold' },
+    ]);
+  });
+
+  it('121 multiplayer: the game-ending checkout has no follow-up', () => {
+    const base = { ...g121(), settings: { ...g121().settings, roundsToWin: 1 } };
+    const before = play121(base, T(20), T(19));
+    const afterGame = play121(before, D(2));
+    expect(derive121(afterGame).finished).toBe(true);
+    expect(eventsFor(c121(before), c121(afterGame), nameOf)).toEqual([
+      { kind: 'success', text: 'Checkout', playerId: 'a', when: 'hold' },
+    ]);
+  });
+
+  it('121 solo: the final round ending on the dart limit has no follow-up', () => {
+    const base: G121Game = { ...g121(), playerIds: ['a'], settings: { ...g121().settings, soloRounds: 1 } };
+    const before = play121(base, ...Array<Dart>(8).fill(MISS));
+    const afterGame = play121(before, MISS);
+    expect(derive121(afterGame).finished).toBe(true);
+    expect(eventsFor(c121(before), c121(afterGame), nameOf)).toEqual([
+      { kind: 'info', text: 'No checkout', playerId: 'a', when: 'hold' },
+    ]);
   });
 });
 
