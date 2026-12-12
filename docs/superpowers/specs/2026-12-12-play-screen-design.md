@@ -77,6 +77,8 @@ type FinishedTurn = { key: string; player: { id: string; name: string; won?: num
                       darts: string[]; total: string | null; form: PlayModel['form'] }
 ```
 
+- **Strip order:** the other players in seating order, starting after the current player, which is the throw order. 121 rotates who starts a round, but within a round the order is the seating order, so this holds. ATC players who have finished move to the end of the strip and never get "Next". **[call]**
+- **X01 double in:** the rule exists (`settings.doubleIn`; the darts before doubling in score 0). The adapter shows "Needs a double" while the player's remaining equals the start score.
 - **Adapters:** `src/domain/play/{x01,atc,g121,shanghai,halveIt}.ts`, each `toPlayModel(game, nameOf): PlayModel`. They are pure, test-first, and the only code that knows the game. `finishedTurn.key` identifies the turn (leg/round, player, turn number), so the screen can tell a new hold from a re-render.
 - **Per-game content** (IA I5–I20; the words follow IA §6):
 
@@ -103,7 +105,7 @@ type GameEvent = { kind: 'penalty' | 'success' | 'highlight' | 'info' | 'problem
 ```
 
 - **Penalty:** "Bust" (X01, 121), "Halved" (HI). **Success:** "Leg won" (X01), "Checkout" (121), "Shanghai" (Sh), "Finished" (ATC, when a player completes). **Info:** "No checkout" (121). These all show during the hold.
-- **Follow-up info**, shown `after` the player change: "Ben starts leg 2" / "Ben starts round 3" (I19). **[call]** It belongs to the new player, so it waits until they are in the header.
+- **Follow-up info**, shown `after` the player change: "Ben starts leg 2" / "Ben starts round 3" (I19). **[call]** It belongs to the new player, so it waits until they are in the header. At most one per turn: legs exist only in X01, rounds only in 121.
 - **Highlights, fixed** (IA I38):
 
 | Game | Beginner | Advanced |
@@ -115,12 +117,15 @@ type GameEvent = { kind: 'penalty' | 'success' | 'highlight' | 'info' | 'problem
 | Halve-It | all 3 on target "3 on target" | same on a double, triple or bull target |
 
   - The highlight texts are my wording **[call]**. "Ton" and "180" come from the IA.
+  - No level setting: beginner and advanced highlights are both always on (Konsti: all beginner events, plus the advanced ones in case they happen). A turn gets at most one highlight, the highest that applies (180 shows "180", not "Ton"). The level only changes how strongly it reads.
+  - Personal highlights ("Your best turn") need the profile and come in piece 4.
 - **One event per hold**, by priority: penalty, then success, then highlight, then info. When a success and a highlight coincide (a 120 checkout winning a leg), the text joins them: "Leg won, Ton checkout". **[call]**
 - **Problem** "Could not save" is not computed here. The session (section 7) raises it, and it stays until a save succeeds (SD §5).
 
 ## 6. Piece 2: timing (`PlayScreen` + `useTurnHold`)
 
 - **Hold starts** when a dart was added and the new model's `finishedTurn.key` differs from the last one held. It never starts on load, on Undo or on a re-render.
+  - The adapter sets `finishedTurn` from game state alone: whenever the last throw ended a turn, including after a reload. Whether to hold is decided only in `PlayScreen`, which knows that a dart was just added.
 - **During the hold** (`--dur-turn-hold`), `PlayScreen` renders:
   - the header from `finishedTurn` (player, aim after the turn, form)
   - `TurnDarts` with the finished darts and total
@@ -132,7 +137,7 @@ type GameEvent = { kind: 'penalty' | 'success' | 'highlight' | 'info' | 'problem
   - A dart during the hold ends the hold at once (no transition) and counts for the new player.
   - Undo during the hold cancels it and shows the reopened turn.
   - An open sheet blocks input as today.
-- **Game end:** the last turn holds, then the result appears (today's `ResultPanel` until piece 3). Undo on the result goes back to play.
+- **Game end:** the screen keeps the play view through the hold (same timer, no player change), then shows the result (today's `ResultPanel` until piece 3). A dart cannot end this hold early, because the pad is gone; Undo during it reopens the turn. Undo on the result goes back to play without a hold. **[call]**
 - **Reduced motion:** the transition is instant; the hold and message times stay.
 - **Penalty pulse:** the header pulses once at the start of a penalty hold (SD §5).
 - **Accessibility:** `EventLine` is a live region; penalty and problem use `role="alert"`. The player change announces "Next: Ben".
@@ -168,7 +173,7 @@ type GameEvent = { kind: 'penalty' | 'success' | 'highlight' | 'info' | 'problem
 ## 9. Order of work
 
 1. Piece 1 in full (tokens, format, dead parts, guards).
-2. Mockups of the play screen (header, darts, message line, strip, hold and transition) in the browser for Konsti. This settles sizes, colours and the motion.
+2. Mockups of the play screen (header, darts, message line, strip, hold and transition) in the browser for Konsti. This settles sizes, colours and the motion. **Hard stop:** no part of step 4 is built before Konsti approves the mockups; step 3 may run meanwhile.
 3. Model, adapters and events, test-first, game by game.
 4. Parts and `PlayScreen`, then the games moved one by one: X01, 121, ATC, Shanghai, Halve-It.
 
