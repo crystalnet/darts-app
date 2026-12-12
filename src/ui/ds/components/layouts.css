@@ -36,7 +36,7 @@
   transform: translateY(-50%);
   max-width: 52%;
   font-size: var(--fs-title);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   line-height: 1.2;
 }
 
@@ -55,7 +55,7 @@
 }
 .rcard__title {
   font-size: var(--fs-title);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 .rcard__players {
   font-size: var(--fs-small);

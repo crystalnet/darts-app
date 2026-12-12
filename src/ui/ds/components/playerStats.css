@@ -11,13 +11,13 @@
   margin: 0;
   font-family: var(--font-num);
   font-size: var(--fs-title);
-  font-weight: 800;
+  font-weight: var(--fw-heavy);
   font-variant-numeric: tabular-nums;
 }
 .psheet__heading {
   margin: var(--space-section) 0 var(--space-tight);
   font-size: var(--fs-small);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   color: var(--on-var);
 }
 .psheet__empty { margin: var(--space-section) 0 0; color: var(--on-var); }
@@ -39,6 +39,6 @@
 }
 .psheet__rowlabel { min-width: 4.5em; color: var(--on-var); font-size: var(--fs-small); }
 .psheet__chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); flex: 1; min-width: 0; }
-.psheet__rowvalue { margin-inline-start: auto; font-weight: 500; }
+.psheet__rowvalue { margin-inline-start: auto; font-weight: var(--fw-medium); }
 .psheet__aside { min-width: 3em; text-align: end; color: var(--on-var); }
 .psheet__row--bust .psheet__rowvalue { color: var(--penalty); }

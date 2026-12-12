@@ -36,7 +36,7 @@
 }
 .atc-game__name {
   font-size: var(--fs-title);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 .atc-game__target {
   transition: color var(--dur-emph);

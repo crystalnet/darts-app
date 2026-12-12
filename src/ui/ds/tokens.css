@@ -44,6 +44,7 @@
   --on-error: var(--c-on-error);
   --board-green: var(--c-board-green);
   --board-red: var(--c-board-red);
+  --board-black: var(--c-board-black);
   --sisal: var(--c-sisal);
   --on-hitmiss: var(--c-white);
 

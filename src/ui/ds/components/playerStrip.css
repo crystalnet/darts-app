@@ -12,7 +12,7 @@
 .pstrip__item.is-bust { border-color: var(--penalty); animation: pstrip-flash var(--dur-emph) 2; }
 .pstrip__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--on-var); }
 .pstrip__item[aria-current='true'] .pstrip__name { color: var(--on-pc); }
-.pstrip__value { font-family: var(--font-num); font-size: var(--fs-heading); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.pstrip__value { font-family: var(--font-num); font-size: var(--fs-heading); font-weight: var(--fw-heavy); line-height: 1; font-variant-numeric: tabular-nums; }
 .pstrip__sub { min-height: 1.2em; font-size: var(--fs-caption); color: var(--on-var); font-variant-numeric: tabular-nums; }
 .pstrip__item[aria-current='true'] .pstrip__sub { color: var(--on-pc); }
 /* the badge slot is always there, empty when the item is not next */

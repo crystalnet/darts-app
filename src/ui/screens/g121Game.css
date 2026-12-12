@@ -14,7 +14,7 @@
 }
 .g121__name {
   font-size: var(--fs-title);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 .g121__info {
   color: var(--on-var);

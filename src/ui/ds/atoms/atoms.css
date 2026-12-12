@@ -7,7 +7,7 @@
   border: 1px solid transparent;
   border-radius: var(--r-full);
   font: inherit;
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   cursor: pointer;
   padding: 0 var(--sp-5);
   height: var(--tap);
@@ -80,7 +80,7 @@
   padding: 0 var(--sp-2);
   border-radius: var(--r-s);
   font-size: var(--fs-caption);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   border: 1px solid var(--outline-var);
   color: var(--on-var);
 }
@@ -135,7 +135,7 @@
 .field__label {
   color: var(--on-var);
   font-size: var(--fs-caption);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 .field__box {
   display: flex;
@@ -171,12 +171,12 @@
   margin: 0;
   color: var(--on-var);
   font-size: var(--fs-caption);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .big-number {
   font-family: var(--font-num);
-  font-weight: 800;
+  font-weight: var(--fw-heavy);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
