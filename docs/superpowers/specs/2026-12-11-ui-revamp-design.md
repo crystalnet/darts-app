@@ -61,7 +61,7 @@ The centre of the design. Today each `*Game.tsx` reads its own domain view and d
 | I5 aim figure, I3 name, I14 + I15/I16 | `TurnHeader`: name, `BigNumber`, one context line | new (replaces four screen-CSS copies and the X01 big card) |
 | I7, I8, I10 | `TurnDarts`: 3 slots, the next one marked, total | new (replaces `DartDots` and the X01-only chips) |
 | I11, I21, I38 | `EventLine`: shows the current player's last turn; an event replaces it while it lasts | new (replaces status-row banners and per-screen timers) |
-| I12, I4, I11 others, I17 | `PlayerStrip`, all players incl. the current one; value, last turn, next | changed (generic; `Scoreboard` and the in-game ATC table go) |
+| I12, I4, I11 others, I17 | `PlayerStrip`, the other players only, in throw order (next player first; rotates each turn); value, last turn | changed (generic; `Scoreboard` and the in-game ATC table go) |
 | I6, I9, I20, board | `AimSlot`: board or checkout route or turn status; one size and hide rule | new (replaces three board slots and `CheckoutAim` placement) |
 | I7 input | `DartPad` family: one key style; `full`, `hitMiss`, `numberRings` | changed (`ShanghaiPad` renamed by shape) |
 | I22, I23, I39 | `PlayerSheet`: summary facts, form-over-the-game chart, turn list | changed (one skeleton, one file location) |
@@ -77,10 +77,11 @@ Shared helpers: one `format` module (averages, percentages, target labels, playe
 
 - **Dart marker:** `TurnDarts` always shows which of the 3 darts is next; entered darts show what they hit.
 - **Turn confirmation:** when a turn ends (3rd dart, bust, checkout, halving), the finished turn's darts and total stay in `TurnDarts` and `EventLine` for a hold time (token `--dur-turn-hold`, start value 2 s, to tune on the phone). Then a short transition shows the change to the next player.
-- **During the hold the screen belongs to the finished thrower:** header (name, aim figure after the turn, form), strip marker and aim slot stay on them; then the transition moves everything to the next player. A game-ending turn holds the same way, then the result appears. **[call]**
+- **During the hold the screen belongs to the finished thrower:** header (name, aim figure after the turn, form) and aim slot stay on them. **[call]**
+- **Rotation:** the header shows the thrower, the strip the others in throw order, next player first. The transition after the hold is one motion: the finished player slides from the header to the end of the strip, the next player slides up from the strip into the header. With 2 players the strip always shows the opponent. A game-ending turn holds, then the result appears.
 - **Leg and round ends (M8):** the turn hold plus a success or info event ("Leg won", "Checkout", "No checkout"), followed by an info event naming who starts the next leg or round (I19). Nothing more. **[call]**
 - **Input never waits:** entering a dart during the hold ends it at once and the dart counts for the next turn. Undo during the hold reopens the finished turn.
-- **Events:** one slot, one look per kind (colour role + text), one message time (token `--dur-message`). The next dart or Undo clears it; then the slot falls back to the last turn. A problem ("Could not save") is the exception: it takes the same slot and stays until the game is saved, so the play screen needs no extra banner space. **[call]** Penalty also pulses the player's strip tile once. Highlights show their level: personal and advanced read stronger than beginner.
+- **Events:** one slot, one look per kind (colour role + text), one message time (token `--dur-message`). The next dart or Undo clears it; then the slot falls back to the last turn. A problem ("Could not save") is the exception: it takes the same slot and stays until the game is saved, so the play screen needs no extra banner space. **[call]** Penalty also pulses the header once (the penalised player is still in it during the hold). **[call]** Highlights show their level: personal and advanced read stronger than beginner.
 - **Nothing jumps:** every slot keeps its height when empty.
 - **End of game:** the result enters with one celebration (winner, final scores, new personal bests). It respects reduced motion and never delays Undo, Play again or Home.
 - **Reduced motion:** all transitions and the celebration become instant; holds and message times stay (they carry information, not decoration).
@@ -121,7 +122,7 @@ Pieces 1 and 2 are specified and built together first. Each piece ships on its o
 
 ## 10. Open for Konsti
 
-1. **X01 with 2 players:** today two big cards side by side. In this design X01 uses the same header and strip as every game. OK to drop the two cards?
+1. ~~X01 with 2 players~~ decided: X01 uses the same header and rotating strip as every game; the two big cards go.
 2. **Solo games:** no strip (nobody to compare with). The space goes to the aim board and the reference line. OK?
 
 ## 11. Inputs
