@@ -4,6 +4,7 @@ import { deriveHalveIt } from '../halveIt';
 import { deriveShanghai } from '../shanghai';
 import { deriveX01 } from '../x01';
 import type { CurrentGame } from '../../storage/localGame';
+import { highlightFor } from './highlights';
 import type { NameOf } from './model';
 
 /** Something worth telling the player about after a dart. 'problem' is raised by the session, never here. */
@@ -26,6 +27,12 @@ const after = (text: string, playerId: string): GameEvent => ({ kind: 'info', te
 export function eventsFor(before: CurrentGame, afterGame: CurrentGame, nameOf: NameOf): GameEvent[] {
   if (before.type !== afterGame.type) return [];
   if (afterGame.game.throws.length !== before.game.throws.length + 1) return [];
+  const events = gameEvents(before, afterGame, nameOf);
+  const highlight = highlightFor(before, afterGame);
+  return highlight ? [...events, highlight] : events;
+}
+
+function gameEvents(before: CurrentGame, afterGame: CurrentGame, nameOf: NameOf): GameEvent[] {
   const who = afterGame.game.throws[afterGame.game.throws.length - 1].playerId;
 
   switch (afterGame.type) {

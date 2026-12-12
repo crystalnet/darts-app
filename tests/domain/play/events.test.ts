@@ -73,6 +73,7 @@ describe('eventsFor', () => {
       expect(eventsFor(c121(before), c121(play121(before, CHECKOUT[2])), nameOf)).toEqual([
         { kind: 'success', text: 'Checkout', playerId: 'a', when: 'hold' },
         { kind: 'info', text: 'B starts round 2', playerId: 'b', when: 'after' },
+        { kind: 'highlight', text: 'One-turn checkout', level: 'advanced', playerId: 'a', when: 'hold' },
       ]);
     });
     it('a round ending on the dart limit is No checkout', () => {
@@ -104,7 +105,10 @@ describe('eventsFor', () => {
     const before = addShanghaiDart(addShanghaiDart(base, 1), 2);
     expect(
       eventsFor({ type: 'shanghai', game: before }, { type: 'shanghai', game: addShanghaiDart(before, 3) }, nameOf),
-    ).toEqual([{ kind: 'success', text: 'Shanghai', playerId: 'a', when: 'hold' }]);
+    ).toEqual([
+      { kind: 'success', text: 'Shanghai', playerId: 'a', when: 'hold' },
+      { kind: 'highlight', text: '3 on target', level: 'beginner', playerId: 'a', when: 'hold' },
+    ]);
   });
 
   it('halve-it: a turn without a hit halves', () => {
@@ -134,6 +138,7 @@ describe('events on the final dart', () => {
     expect(derive121(afterGame).finished).toBe(true);
     expect(eventsFor(c121(before), c121(afterGame), nameOf)).toEqual([
       { kind: 'success', text: 'Checkout', playerId: 'a', when: 'hold' },
+      { kind: 'highlight', text: 'One-turn checkout', level: 'advanced', playerId: 'a', when: 'hold' },
     ]);
   });
 
