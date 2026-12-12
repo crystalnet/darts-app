@@ -26,10 +26,4 @@ export function rematch<C extends CurrentGame>(c: C): C {
   return { ...c, game: { ...c.game, ...base } } as C;
 }
 
-/** "A wins", or "A and B tie" / "A, B and C tie" when several players share the win. */
-export function resultHeadline(winnerNames: string[]): string {
-  if (winnerNames.length === 0) return 'Game over';
-  if (winnerNames.length === 1) return `${winnerNames[0]} wins`;
-  const head = winnerNames.slice(0, -1).join(', ');
-  return `${head} and ${winnerNames[winnerNames.length - 1]} tie`;
-}
+export { winnerHeadline as resultHeadline } from '../domain/format';
