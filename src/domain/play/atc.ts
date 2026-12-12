@@ -13,7 +13,7 @@ const hitsText = (turn: AtcThrow[]) => count(turn.filter((t) => t.hit).length, '
 const aimOf = (target: number | null): Aim => ({
   value: atcTargetLabel(target),
   label: 'Target',
-  size: target === 25 ? 'display' : 'huge',
+  size: target === null || target === 25 ? 'display' : 'huge',
 });
 
 export function atcToPlayModel(g: AtcGame, nameOf: NameOf): PlayModel {
@@ -25,14 +25,15 @@ export function atcToPlayModel(g: AtcGame, nameOf: NameOf): PlayModel {
   // The turn is over after 3 darts or when the last target fell; otherwise the last group is still open.
   const ended = g.throws.length > 0 && (view.finished || view.dartNo === 1);
   const completed = ended ? turns : turns.slice(0, -1);
-  // A player's final turn is the one that completed the last target (finished players never throw again).
-  const turnTextOf = (turn: AtcThrow[], isLastOfPlayer: boolean): TurnText =>
-    isLastOfPlayer && view.target[turn[0].playerId] === null
+  // Only ever called with a player's latest turn; if they have no target left it completed the last one
+  // (finished players never throw again).
+  const turnTextOf = (turn: AtcThrow[]): TurnText =>
+    view.target[turn[0].playerId] === null
       ? { text: 'Finished', kind: 'success' }
       : { text: hitsText(turn), kind: 'normal' };
   const lastTurnOf = (id: string): TurnText | null => {
     const mine = completed.filter((t) => t[0].playerId === id);
-    return mine.length ? turnTextOf(mine[mine.length - 1], true) : null;
+    return mine.length ? turnTextOf(mine[mine.length - 1]) : null;
   };
 
   const cur = view.currentPlayerId;
@@ -48,7 +49,7 @@ export function atcToPlayModel(g: AtcGame, nameOf: NameOf): PlayModel {
       aim: aimOf(view.target[id]),
       form: formOf(id),
       darts: turn.map(dartText),
-      total: turnTextOf(turn, true),
+      total: turnTextOf(turn),
     };
   }
 

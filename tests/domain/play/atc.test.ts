@@ -100,7 +100,7 @@ describe('atcToPlayModel', () => {
     const m = model(aFinishesOnDartOne());
     expect(m.finishedTurn?.darts).toEqual(['Hit']);
     expect(m.finishedTurn?.total).toEqual({ text: 'Finished', kind: 'success' });
-    expect(m.finishedTurn?.aim.value).toBe('Finished');
+    expect(m.finishedTurn?.aim).toEqual({ value: 'Finished', label: 'Target', size: 'display' });
     expect(m.current.id).toBe('b');
     expect(m.turn.darts).toEqual([]);
     expect(m.finished).toBe(false);
