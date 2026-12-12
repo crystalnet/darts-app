@@ -18,6 +18,7 @@ These are binding for every screen and component. Full reasoning: `docs/superpow
   - Icons go on actions only where they add meaning: Undo, back, close, edit, show password, bottom nav.
   - No icons on Hit/Miss (the colour says it), game cards or headings.
   - Games and headers get a photo: green duotone, from `public/img/games/`.
+- **Event colours have roles.** `--success` (with `--on-success`), `--penalty` (Bust, Halved; with `--on-penalty`), `--highlight` (with `--on-highlight`), `--info`. `--error` only for problems, such as "Could not save" or a wrong password.
 - **Selection = tonal fill.** No checkmarks.
 - **No subtitles without real information.**
 - **No redundancy.** Each piece of information appears once per screen. Show it twice only for a stated reason, and write the reason down where the screen is specced.
@@ -36,6 +37,10 @@ Four semantic tokens on the 4/8/12/16/24 scale. Use them for every `gap`, `paddi
 - `--space-group` (12px): inside a block, e.g. between cards in a list.
 - `--space-tight` (8px): key grids, chips, badges.
 `--sp-1` (4px, hairline steps) only inside `ds/` CSS, never in screen CSS; `--sp-2..6` only inside `ds/atoms/`. No raw lengths of any unit, also not in `var()` fallbacks. Game frames separate bar, status, main and input with `--space-section`. The no-scroll rule wins over spacing; keys keep `--tap`.
+
+## Type and motion
+- Weights only via `--fw-regular/medium/bold/heavy`, sizes only via `--fs-*`, durations only via `--dur-*`, no CSS colour keywords.
+- Play timings (`--dur-turn-hold` 2000ms, `--dur-message` 2500ms, `--dur-transition` 300ms; `motion.ts` mirrors them). Reduced motion zeroes transitions only; holds and messages stay.
 
 ## Information architecture
 Main screen shows the main info (what's left, average if room). Details live one tap away in a sheet: tapping a player card (or a result row) opens `PlayerStatsSheet`, read-only; input is blocked while it is open.
@@ -63,6 +68,8 @@ Tests fail the build when:
 - a `var(--…)` is used that `tokens.css` doesn't define
 - `window.confirm` or `alert` appears in `src/`
 - a `gap`/`padding`/`margin` in `src/ui/**/*.css` uses a raw length instead of a spacing token
+- a tappable class has no `:focus-visible` rule (`tests/ui/ds/focus-visible.test.ts`)
+- a `ds/` part, variant, icon or token is unused (`tests/ui/ds/dead-parts.test.ts`)
 - a screen in `src/ui/screens/` uses a raw `<button>`, `<input>`, `<select>`, `<table>`, an inline colour or size style, or imports CSS that isn't token-only
 
 The component tests also pin the placement rules (Quit red + confirm, Undo after the input, no icons on Hit/Miss, no checkmarks on selection).
