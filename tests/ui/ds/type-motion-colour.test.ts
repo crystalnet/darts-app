@@ -30,23 +30,36 @@ const offenders = (prop: RegExp, ok: (value: string) => boolean) =>
     .filter((d) => !ok(d.value))
     .map((d) => `${d.path}: ${d.prop}: ${d.value}`)
 
+// Each guard also needs a floor of declarations it actually checked, so it cannot pass on nothing
+// (a broken parser or a moved folder would otherwise go green).
+const FONT_WEIGHT = /^font-weight$/
+const FONT_SIZE = /^font-size$/
+const DURATION = /^(transition|animation|[a-z-]*-duration|[a-z-]*-delay)$/
+const COLOUR = /^(color|background[\w-]*|border[\w-]*|fill|stroke|outline[\w-]*|box-shadow|caret-color|accent-color|stop-color|text-decoration-color)$/
+
 describe('type, motion and colour tokens', () => {
+  it('checks real declarations', () => {
+    expect(declarations(FONT_WEIGHT).length).toBeGreaterThan(5)
+    expect(declarations(FONT_SIZE).length).toBeGreaterThan(5)
+    expect(declarations(DURATION).length).toBeGreaterThan(2)
+    expect(declarations(COLOUR).length).toBeGreaterThan(20)
+  })
+
   it('font-weight only via --fw-*', () => {
-    expect(offenders(/^font-weight$/, (v) => /^var\(--fw-[\w-]+\)$/.test(v))).toEqual([])
+    expect(offenders(FONT_WEIGHT, (v) => /^var\(--fw-[\w-]+\)$/.test(v))).toEqual([])
   })
 
   it('font-size only via --fs-*', () => {
-    expect(offenders(/^font-size$/, (v) => v === 'inherit' || /var\(--fs-[\w-]+\)/.test(v))).toEqual([])
+    expect(offenders(FONT_SIZE, (v) => v === 'inherit' || /var\(--fs-[\w-]+\)/.test(v))).toEqual([])
   })
 
   it('durations only via --dur-*', () => {
     // Strip var(...) first so a token name can never look like a raw time.
     const raw = (v: string) => !/\d+(\.\d+)?m?s\b/.test(v.replace(/var\([^)]*\)/g, ''))
-    expect(offenders(/^(transition|animation|[a-z-]*-duration|[a-z-]*-delay)$/, raw)).toEqual([])
+    expect(offenders(DURATION, raw)).toEqual([])
   })
 
   it('no colour keywords', () => {
-    const colourProp = /^(color|background[\w-]*|border[\w-]*|fill|stroke|outline[\w-]*|box-shadow)$/
     const allowed = new Set(['transparent', 'currentcolor', 'inherit', 'none'])
     const keyword = (v: string) =>
       v
@@ -54,7 +67,7 @@ describe('type, motion and colour tokens', () => {
         .toLowerCase()
         .split(/[^a-z-]+/)
         .filter((w) => w && !allowed.has(w) && CSS_COLOURS.has(w))
-    expect(offenders(colourProp, (v) => keyword(v).length === 0)).toEqual([])
+    expect(offenders(COLOUR, (v) => keyword(v).length === 0)).toEqual([])
   })
 })
 

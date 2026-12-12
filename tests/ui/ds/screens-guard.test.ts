@@ -72,7 +72,7 @@ const files = walk(UI, /\.tsx$/).filter((f) => !rel(f).startsWith('ds/'))
 
 const RAW: Record<string, string> = {
   button: 'Button or IconButton (ds/atoms)',
-  input: 'TextInput, Switch or Field (ds/atoms, ds/molecules)',
+  input: 'TextInput, SettingRow or Field (ds/atoms, ds/molecules)',
   select: 'Segmented or a ds sheet list (ds/molecules, ds/components)',
   table: 'DataTable (ds/components)',
   textarea: 'TextInput (ds/atoms)',

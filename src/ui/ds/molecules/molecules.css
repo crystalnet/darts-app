@@ -185,7 +185,7 @@ div.player-row__main {
 }
 .banner--bust {
   background: var(--penalty);
-  color: var(--surface);
+  color: var(--on-penalty);
 }
 .banner--pass {
   background: var(--sec-c);
