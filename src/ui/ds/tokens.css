@@ -83,7 +83,6 @@
   --sp-3: 12px;
   --sp-4: 16px;
   --sp-5: 24px;
-  --sp-6: 40px;
   /* Semantic spacing: use these in screens and ds CSS (see CONVENTIONS.md "Spacing") */
   --space-screen: var(--sp-4); /* screen side padding */
   --space-section: var(--sp-5); /* between blocks */
@@ -114,7 +113,6 @@
   /* Z-index scale */
   --z-nav: 10;
   --z-sheet: 20;
-  --z-toast: 30;
 
   /* Layout */
   --content-max: 560px;

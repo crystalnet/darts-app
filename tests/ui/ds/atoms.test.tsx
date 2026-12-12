@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { expect, it, vi } from 'vitest'
-import { Button, DartDots, IconButton, Switch, TextInput } from '../../../src/ui/ds/atoms'
+import { expect, it } from 'vitest'
+import { Button, DartDots, IconButton, TextInput } from '../../../src/ui/ds/atoms'
 
 it('Button renders its variant as a class', () => {
   render(<Button variant="danger-text">Quit</Button>)
@@ -8,8 +8,8 @@ it('Button renders its variant as a class', () => {
 })
 
 it('IconButton is findable by its label', () => {
-  render(<IconButton icon="close" label="Close" />)
-  expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy()
+  render(<IconButton icon="edit" label="Edit" />)
+  expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy()
 })
 
 it('password TextInput toggles type', () => {
@@ -28,15 +28,6 @@ it('TextInput error is announced and linked to the input', () => {
   expect(alert.textContent).toBe('Name taken')
   expect(input.getAttribute('aria-invalid')).toBe('true')
   expect(input.getAttribute('aria-describedby')).toBe(alert.id)
-})
-
-it('Switch calls onChange(true) and has aria-checked', () => {
-  const onChange = vi.fn()
-  render(<Switch checked={false} onChange={onChange} label="Sound" />)
-  const sw = screen.getByRole('switch', { name: 'Sound' })
-  expect(sw.getAttribute('aria-checked')).toBe('false')
-  fireEvent.click(sw)
-  expect(onChange).toHaveBeenCalledWith(true)
 })
 
 it('DartDots renders 3 dots, 2 thrown', () => {

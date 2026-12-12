@@ -22,7 +22,7 @@ export default function AboutSheet({ open, onClose }: { open: boolean; onClose: 
           }
         />
       ))}
-      <Button variant="tonal" size="l" block onClick={onClose}>
+      <Button variant="tonal" block onClick={onClose}>
         Close
       </Button>
     </Sheet>

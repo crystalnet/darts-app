@@ -5,13 +5,10 @@ import { Icon, type IconName } from '../../../src/ui/ds/atoms/Icon'
 const NAMES: IconName[] = [
   'arrow_back',
   'bar_chart',
-  'close',
   'edit',
   'history',
   'play_arrow',
-  'search',
   'sports_score',
-  'sync',
   'undo',
   'visibility',
   'visibility_off',
