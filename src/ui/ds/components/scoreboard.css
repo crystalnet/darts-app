@@ -24,3 +24,8 @@
   .scoreboard__card { padding: var(--space-tight); gap: 0; }
   .scoreboard__chips { min-height: 1.6em; }
 }
+
+.scoreboard__card:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

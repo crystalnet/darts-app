@@ -29,3 +29,8 @@
 @container mini (max-width: 56px) {
   .pstrip__sub { display: none; }
 }
+
+.pstrip__item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

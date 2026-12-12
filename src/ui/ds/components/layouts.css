@@ -230,3 +230,10 @@
 .picker__list {
   gap: var(--space-tight);
 }
+
+.bnav__tab:focus-visible,
+.rcard__fab:focus-visible,
+.gcard:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
