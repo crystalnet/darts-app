@@ -21,6 +21,9 @@
   --c-board-red: #d23a2f;
   --c-sisal: #e6d3a8;
   --c-white: #ffffff;
+  --c-gold: #f2c14e;
+  --c-on-gold: #3d2e00;
+  --c-board-black: #000000;
 
   /* Layer 2: colour roles */
   --surface: var(--c-surface);
@@ -44,10 +47,18 @@
   --sisal: var(--c-sisal);
   --on-hitmiss: var(--c-white);
 
+  /* Event roles: success, penalty (bust, Halved), highlight, info. --error is for problems only. */
+  --success: var(--c-primary);
+  --on-success: var(--c-on-primary);
+  --penalty: var(--c-error);
+  --on-penalty: var(--c-on-error);
+  --highlight: var(--c-gold);
+  --on-highlight: var(--c-on-gold);
+  --info: var(--c-on-var);
+
   /* Game-state roles */
   --hit: var(--board-green);
   --miss: var(--board-red);
-  --bust: var(--error);
   --current: var(--pc);
 
   /* Type: Roboto for text, Roboto Flex 800 + tabular figures for big numbers */
@@ -60,6 +71,10 @@
   --fs-heading: 32px;
   --fs-display: 56px;
   --fs-huge: 96px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+  --fw-heavy: 800;
 
   /* Spacing */
   --sp-1: 4px;
@@ -90,6 +105,9 @@
   --dur-quick: 100ms;
   --dur-medium: 250ms;
   --dur-emph: 500ms;
+  --dur-transition: 300ms; /* animated screen/state changes; zero under reduced motion */
+  --dur-turn-hold: 2000ms; /* how long a finished turn stays visible; kept under reduced motion */
+  --dur-message: 2500ms; /* how long an event message stays; kept under reduced motion */
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
   /* Z-index scale */

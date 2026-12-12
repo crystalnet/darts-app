@@ -41,4 +41,4 @@
 .psheet__chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); flex: 1; min-width: 0; }
 .psheet__rowvalue { margin-inline-start: auto; font-weight: 500; }
 .psheet__aside { min-width: 3em; text-align: end; color: var(--on-var); }
-.psheet__row--bust .psheet__rowvalue { color: var(--bust); }
+.psheet__row--bust .psheet__rowvalue { color: var(--penalty); }

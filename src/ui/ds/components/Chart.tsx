@@ -24,7 +24,7 @@ interface Props {
   kind: 'line' | 'bar'
   labels: string[]
   data: number[]
-  /** Token name(s), e.g. '--bust': one for a line, one per bar for a bar chart. Default '--primary'. */
+  /** Token name(s), e.g. '--penalty': one for a line, one per bar for a bar chart. Default '--primary'. */
   color?: string | string[]
   label: string
 }

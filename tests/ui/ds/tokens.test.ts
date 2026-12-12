@@ -67,6 +67,21 @@ describe('design tokens', () => {
     expect(resolve('--board-green')).toBe('#1f8a4c')
     expect(resolve('--board-red')).toBe('#d23a2f')
   })
+
+  it('defines the event roles, weights and play timings', () => {
+    const d = defs(tokens)
+    const needed = ['--success', '--on-success', '--penalty', '--on-penalty', '--highlight', '--on-highlight', '--info',
+      '--fw-regular', '--fw-medium', '--fw-bold', '--fw-heavy', '--dur-turn-hold', '--dur-message', '--dur-transition']
+    expect(needed.filter((n) => !d.has(n))).toEqual([])
+    expect(d.has('--bust')).toBe(false)
+  })
+
+  it('reduced motion zeroes transitions only', () => {
+    const block = /@media\s*\(prefers-reduced-motion[^)]*\)\s*\{[\s\S]*?\n\}/.exec(files['ds/base.css'])?.[0] ?? ''
+    expect(block).toMatch(/--dur-transition:\s*0ms/)
+    expect(block).not.toMatch(/--dur-turn-hold/)
+    expect(block).not.toMatch(/--dur-message/)
+  })
 })
 
 describe('no hex colours in TypeScript sources', () => {

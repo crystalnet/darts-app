@@ -184,7 +184,7 @@ div.player-row__main {
   color: var(--on-surface);
 }
 .banner--bust {
-  background: var(--bust);
+  background: var(--penalty);
   color: var(--surface);
 }
 .banner--pass {

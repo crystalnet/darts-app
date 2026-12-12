@@ -27,6 +27,7 @@ body {
     --dur-quick: 0ms;
     --dur-medium: 0ms;
     --dur-emph: 0ms;
+    --dur-transition: 0ms;
   }
 }
 

@@ -50,7 +50,7 @@ export default function AtcSection({ all }: { all: PlayerStats['atc'] }) {
               labels={targets.map((t) => (t === 25 ? 'Bull' : String(t)))}
               data={values.map((v) => Math.round(v * 10) / 10)}
               // Targets that cost more darts than the player's mean stand out in red.
-              color={values.map((v) => (v > mean ? '--bust' : '--primary'))}
+              color={values.map((v) => (v > mean ? '--penalty' : '--primary'))}
             />
           )}
         </>

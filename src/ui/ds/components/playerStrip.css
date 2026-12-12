@@ -9,7 +9,7 @@
   container: mini / inline-size;
 }
 .pstrip__item[aria-current='true'] { background: var(--current); border-color: var(--primary); color: var(--on-pc); }
-.pstrip__item.is-bust { border-color: var(--bust); animation: pstrip-flash var(--dur-emph) 2; }
+.pstrip__item.is-bust { border-color: var(--penalty); animation: pstrip-flash var(--dur-emph) 2; }
 .pstrip__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--on-var); }
 .pstrip__item[aria-current='true'] .pstrip__name { color: var(--on-pc); }
 .pstrip__value { font-family: var(--font-num); font-size: var(--fs-heading); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -17,7 +17,7 @@
 .pstrip__item[aria-current='true'] .pstrip__sub { color: var(--on-pc); }
 /* the badge slot is always there, empty when the item is not next */
 .pstrip__badge { display: flex; align-items: center; justify-content: center; min-height: 1.6em; }
-@keyframes pstrip-flash { 50% { background: var(--bust); color: var(--on-error); } }
+@keyframes pstrip-flash { 50% { background: var(--penalty); color: var(--on-penalty); } }
 
 /* Squeeze (game-main runs out of height): tighter items. */
 @container game-main (max-height: 420px) {
