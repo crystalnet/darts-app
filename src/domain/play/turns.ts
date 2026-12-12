@@ -1,3 +1,5 @@
+import type { TurnText } from './model';
+
 /**
  * The other players in throwing order: seating order after `current`, wrapping around.
  * Ids for which `last(id)` is true (e.g. already finished) go to the end.
@@ -21,3 +23,18 @@ export function groupTurns<T>(items: T[], keyOf: (item: T) => string): T[][] {
   }
   return groups;
 }
+
+/** The fields of a throw that turn text and the score after a turn depend on (x01 and 121 share them). */
+type ScoredThrow = { score: number; remainingBefore: number; isBust: boolean };
+
+/** What a completed turn is called: bust, the finishing checkout (`finishText`), or its counted total. */
+export function turnText(turn: ScoredThrow[], finishText: string): TurnText {
+  if (turn.some((t) => t.isBust)) return { text: 'Bust', kind: 'penalty' };
+  const last = turn[turn.length - 1];
+  if (last.remainingBefore - last.score === 0) return { text: finishText, kind: 'success' };
+  return { text: String(turn.reduce((s, t) => s + t.score, 0)), kind: 'normal' };
+}
+
+/** Points left after a turn; a bust leaves the score as it was at the turn's start. */
+export const remainingAfter = (turn: ScoredThrow[]): number =>
+  turn.some((t) => t.isBust) ? turn[0].remainingBefore : turn[turn.length - 1].remainingBefore - turn[turn.length - 1].score;

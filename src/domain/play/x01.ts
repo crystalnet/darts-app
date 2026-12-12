@@ -3,24 +3,13 @@ import { dartLabel } from '../darts';
 import { suggestCheckout } from '../checkout';
 import { x01PlayerDetails } from '../playerDetail';
 import { x01RulesSummary, x01Title } from '../rules';
-import type { Dart, X01Game, X01Settings, X01Throw } from '../types';
+import type { X01Game, X01Settings, X01Throw } from '../types';
 import { deriveX01 } from '../x01';
-import type { Aim, BoardMark, FinishedTurn, Form, NameOf, PlayModel, PlayerRef, TurnText } from './model';
-import { groupTurns, throwOrder } from './turns';
+import type { Aim, FinishedTurn, Form, NameOf, PlayModel, PlayerRef, TurnText } from './model';
+import { routeSlot } from './checkout';
+import { groupTurns, remainingAfter, throwOrder, turnText } from './turns';
 
 const turnKey = (t: X01Throw) => `${t.leg}:${t.playerId}:${t.turn}`;
-
-/** What a completed turn is called: bust, the leg-winning checkout, or its counted total. */
-function turnText(turn: X01Throw[]): TurnText {
-  if (turn.some((t) => t.isBust)) return { text: 'Bust', kind: 'penalty' };
-  const last = turn[turn.length - 1];
-  if (last.remainingBefore - last.score === 0) return { text: 'Leg won', kind: 'success' };
-  return { text: String(turn.reduce((s, t) => s + t.score, 0)), kind: 'normal' };
-}
-
-/** Points left after a turn; a bust leaves the score as it was at the turn's start. */
-const remainingAfter = (turn: X01Throw[]) =>
-  turn.some((t) => t.isBust) ? turn[0].remainingBefore : turn[turn.length - 1].remainingBefore - turn[turn.length - 1].score;
 
 /** Mirrors the old screen: with double in, a player still on the start score has not doubled in yet. */
 const needsDouble = (s: X01Settings, remaining: number) => s.doubleIn && remaining === s.start;
@@ -31,18 +20,13 @@ const aimOf = (s: X01Settings, remaining: number): Aim => ({
   size: 'huge',
 });
 
-/** A checkout route as board marks (numbered in throwing order) plus its text, or none. */
+/** The checkout route for the darts left in the turn, if any. */
 function checkoutSlot(g: X01Game, remaining: number, dartNo: 1 | 2 | 3): PlayModel['aimSlot'] {
   const route =
     remaining <= 170 && !needsDouble(g.settings, remaining)
       ? suggestCheckout(remaining, (4 - dartNo) as 1 | 2 | 3, g.settings.doubleOut)
       : null;
-  if (!route) return { board: null, help: null };
-  const ring = (d: Dart): BoardMark['ring'] => (d.multiplier === 3 ? 'T' : d.multiplier === 2 ? 'D' : 'S');
-  return {
-    board: route.map((d, i) => ({ n: d.segment, ring: ring(d), tag: i + 1 })),
-    help: route.map(dartLabel).join(' '),
-  };
+  return routeSlot(route);
 }
 
 export function x01ToPlayModel(g: X01Game, nameOf: NameOf): PlayModel {
@@ -66,7 +50,7 @@ export function x01ToPlayModel(g: X01Game, nameOf: NameOf): PlayModel {
   const completed = ended ? turns : turns.slice(0, -1);
   const lastTurnOf = (id: string): TurnText | null => {
     const mine = completed.filter((t) => t[0].playerId === id);
-    return mine.length ? turnText(mine[mine.length - 1]) : null;
+    return mine.length ? turnText(mine[mine.length - 1], 'Leg won') : null;
   };
 
   const cur = view.currentPlayerId;
@@ -82,7 +66,7 @@ export function x01ToPlayModel(g: X01Game, nameOf: NameOf): PlayModel {
       aim: aimOf(g.settings, remainingAfter(turn)),
       form: formOf(id),
       darts: turn.map((t) => dartLabel(t.dart)),
-      total: turnText(turn),
+      total: turnText(turn, 'Leg won'),
     };
   }
 
