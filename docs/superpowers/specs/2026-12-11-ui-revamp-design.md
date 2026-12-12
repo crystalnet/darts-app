@@ -1,6 +1,6 @@
 # UI revamp: system design
 
-**Status:** system level, draft for review. **[call]** marks decisions made by Claude after the builder check, to be checked by Konsti. Each piece (section 9) gets its own detailed spec and plan before it is built.
+**Status:** system level, ready for approval. **[call]** marks decisions made by Claude after the builder check, to be checked by Konsti. Each piece (section 9) gets its own detailed spec and plan before it is built.
 **Builds on:** `docs/design/information-architecture.md` (the IA: what is shown, when, to whom, under which name; item IDs `I…`, moments `M…`). This doc decides how: structure, parts, behaviour, data and order.
 
 ## 1. Intent
@@ -123,7 +123,7 @@ Pieces 1 and 2 are specified and built together first. Each piece ships on its o
 ## 10. Open for Konsti
 
 1. ~~X01 with 2 players~~ decided: X01 uses the same header and rotating strip as every game; the two big cards go.
-2. **Solo games:** no strip (nobody to compare with). The space goes to the aim board and the reference line. OK?
+2. ~~Solo games~~ decided: no strip; the space goes to the aim board and the reference line (vs last run or average).
 
 ## 11. Inputs
 
