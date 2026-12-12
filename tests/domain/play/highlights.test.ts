@@ -122,6 +122,9 @@ describe('shanghai highlights', () => {
   it('a miss in the turn is nothing', () => {
     expect(hs(1, 0, 1)).toBeNull();
   });
+  it('a Shanghai is nothing: the success already says it', () => {
+    expect(hs(1, 2, 3)).toBeNull();
+  });
 });
 
 describe('halve-it highlights', () => {

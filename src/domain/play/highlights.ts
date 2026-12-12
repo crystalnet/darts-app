@@ -4,6 +4,11 @@ import { atcRing } from '../game';
 import { deriveX01 } from '../x01';
 import type { CurrentGame } from '../../storage/localGame';
 import type { GameEvent } from './events';
+import { atcTurnKey } from './atc';
+import { halveItTurnKey } from './halveIt';
+import { isShanghai, shanghaiTurnKey } from './shanghai';
+import { latestTurn } from './turns';
+import { x01TurnKey } from './x01';
 
 const highlight = (text: string, level: 'beginner' | 'advanced', playerId: string): GameEvent => ({
   kind: 'highlight', text, playerId, level, when: 'hold',
@@ -20,7 +25,7 @@ export function highlightFor(before: CurrentGame, after: CurrentGame): GameEvent
     case 'x01': {
       const ts = after.game.throws;
       const last = ts[ts.length - 1];
-      const turn = ts.filter((t) => t.leg === last.leg && t.playerId === last.playerId && t.turn === last.turn);
+      const turn = latestTurn(ts, x01TurnKey);
       if (turn.some((t) => t.isBust)) return null; // a bust turn never counts
       const b = deriveX01((before as typeof after).game);
       const a = deriveX01(after.game);
@@ -45,7 +50,7 @@ export function highlightFor(before: CurrentGame, after: CurrentGame): GameEvent
     case 'atc': {
       const ts = after.game.throws;
       const last = ts[ts.length - 1];
-      const turn = ts.filter((t) => t.playerId === last.playerId && t.turn === last.turn);
+      const turn = latestTurn(ts, atcTurnKey);
       // a finishing turn of fewer than 3 darts never qualifies
       if (turn.length !== 3 || !turn.every((t) => t.hit)) return null;
       const ring = atcRing(after.game.settings);
@@ -54,14 +59,15 @@ export function highlightFor(before: CurrentGame, after: CurrentGame): GameEvent
     case 'shanghai': {
       const ts = after.game.throws;
       const last = ts[ts.length - 1];
-      const turn = ts.filter((t) => t.playerId === last.playerId && t.round === last.round);
+      const turn = latestTurn(ts, shanghaiTurnKey);
       if (turn.length !== 3 || !turn.every((t) => t.multiplier > 0)) return null;
+      if (isShanghai(turn)) return null; // the Shanghai success already says it
       return highlight('3 on target', 'beginner', last.playerId);
     }
     case 'halveit': {
       const ts = after.game.throws;
       const last = ts[ts.length - 1];
-      const turn = ts.filter((t) => t.playerId === last.playerId && t.round === last.round);
+      const turn = latestTurn(ts, halveItTurnKey);
       const target = after.game.settings.targets[last.round - 1];
       if (turn.length !== 3 || !turn.every((t) => hitsTarget(target, t.dart))) return null;
       return highlight('3 on target', target.kind === 'number' ? 'beginner' : 'advanced', last.playerId);

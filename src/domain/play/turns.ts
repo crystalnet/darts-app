@@ -1,4 +1,4 @@
-import type { TurnText } from './model';
+import type { FinishedTurn, TurnText } from './model';
 
 /**
  * The other players in throwing order: seating order after `current`, wrapping around.
@@ -22,6 +22,44 @@ export function groupTurns<T>(items: T[], keyOf: (item: T) => string): T[][] {
     prev = key;
   }
   return groups;
+}
+
+/** The run of throws the last throw belongs to (the latest turn); empty without throws. */
+export const latestTurn = <T>(items: T[], keyOf: (item: T) => string): T[] => groupTurns(items, keyOf).at(-1) ?? [];
+
+/** Turn bookkeeping every adapter shares; the game supplies only its texts and values. */
+export type TurnState<T> = {
+  /** Darts of the turn in progress; empty once the latest turn has ended. */
+  open: T[];
+  /** Slot of the next dart (0-2), or null once the game is over. */
+  next: 0 | 1 | 2 | null;
+  /** What a player's latest completed turn is called, or null before their first one. */
+  lastTurnOf: (playerId: string) => TurnText | null;
+  /** The hold card for the turn the last dart ended (key and total filled in here), or null while a turn is open. */
+  finishedTurn: (build: (turn: T[], playerId: string) => Omit<FinishedTurn, 'key' | 'total'>) => FinishedTurn | null;
+};
+
+export function turnState<T extends { playerId: string }>(
+  throws: T[],
+  keyOf: (t: T) => string,
+  view: { finished: boolean; dartNo: number },
+  textOf: (turn: T[]) => TurnText,
+): TurnState<T> {
+  const turns = groupTurns(throws, keyOf);
+  // The turn is over once the cursor moved on (or the game ended); otherwise the last group is still open.
+  const ended = turns.length > 0 && (view.finished || view.dartNo === 1);
+  const completed = ended ? turns : turns.slice(0, -1);
+  const last = turns[turns.length - 1];
+  return {
+    open: ended || !last ? [] : last,
+    next: view.finished ? null : ((view.dartNo - 1) as 0 | 1 | 2),
+    lastTurnOf: (id) => {
+      const mine = completed.filter((t) => t[0].playerId === id);
+      return mine.length ? textOf(mine[mine.length - 1]) : null;
+    },
+    finishedTurn: (build) =>
+      ended ? { key: keyOf(last[0]), ...build(last, last[0].playerId), total: textOf(last) } : null,
+  };
 }
 
 /** The fields of a throw that turn text and the score after a turn depend on (x01 and 121 share them). */

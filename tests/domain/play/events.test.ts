@@ -105,10 +105,7 @@ describe('eventsFor', () => {
     const before = addShanghaiDart(addShanghaiDart(base, 1), 2);
     expect(
       eventsFor({ type: 'shanghai', game: before }, { type: 'shanghai', game: addShanghaiDart(before, 3) }, nameOf),
-    ).toEqual([
-      { kind: 'success', text: 'Shanghai', playerId: 'a', when: 'hold' },
-      { kind: 'highlight', text: '3 on target', level: 'beginner', playerId: 'a', when: 'hold' },
-    ]);
+    ).toEqual([{ kind: 'success', text: 'Shanghai', playerId: 'a', when: 'hold' }]); // no '3 on target' on top
   });
 
   it('halve-it: a turn without a hit halves', () => {

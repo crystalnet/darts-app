@@ -4,10 +4,10 @@ import type { AtcGame, AtcThrow } from '../atc';
 import { atcRing } from '../game';
 import { atcPlayerDetail } from '../playerDetail';
 import { atcRulesSummary } from '../rules';
-import type { Aim, BoardMark, FinishedTurn, Form, NameOf, PlayModel, PlayerRef, TurnText } from './model';
-import { groupTurns, throwOrder } from './turns';
+import type { Aim, BoardMark, Form, NameOf, PlayModel, PlayerRef, TurnText } from './model';
+import { throwOrder, turnState } from './turns';
 
-const turnKey = (t: AtcThrow) => `${t.playerId}:${t.turn}`;
+export const atcTurnKey = (t: AtcThrow) => `${t.playerId}:${t.turn}`;
 const dartText = (t: AtcThrow) => (t.hit ? 'Hit' : 'Miss');
 const hitsText = (turn: AtcThrow[]) => count(turn.filter((t) => t.hit).length, 'hit');
 const aimOf = (target: number | null): Aim => ({
@@ -20,41 +20,21 @@ export function atcToPlayModel(g: AtcGame, nameOf: NameOf): PlayModel {
   const view = deriveAtc(g);
   const ref = (id: string): PlayerRef => ({ id, name: nameOf(id) });
   const formOf = (id: string): Form => ({ label: 'Hit rate', value: percent(atcPlayerDetail(g, id).hitRate) });
+  // Standing: the target, or the darts it took once the player has finished.
+  const valueOf = (id: string): string =>
+    view.target[id] === null ? count(view.dartsUsed[id], 'dart') : atcTargetLabel(view.target[id]);
 
-  const turns = groupTurns(g.throws, turnKey);
-  // The turn is over after 3 darts or when the last target fell; otherwise the last group is still open.
-  const ended = g.throws.length > 0 && (view.finished || view.dartNo === 1);
-  const completed = ended ? turns : turns.slice(0, -1);
   // Only ever called with a player's latest turn; if they have no target left it completed the last one
   // (finished players never throw again).
   const turnTextOf = (turn: AtcThrow[]): TurnText =>
     view.target[turn[0].playerId] === null
       ? { text: 'Finished', kind: 'success' }
       : { text: hitsText(turn), kind: 'normal' };
-  const lastTurnOf = (id: string): TurnText | null => {
-    const mine = completed.filter((t) => t[0].playerId === id);
-    return mine.length ? turnTextOf(mine[mine.length - 1]) : null;
-  };
-
+  // The turn is over after 3 darts or when the last target fell; otherwise the last group is still open.
+  const ts = turnState(g.throws, atcTurnKey, view, turnTextOf);
+  const { open, lastTurnOf } = ts;
   const cur = view.currentPlayerId;
   const target = view.target[cur];
-
-  let finishedTurn: FinishedTurn | null = null;
-  if (ended) {
-    const turn = turns[turns.length - 1];
-    const id = turn[0].playerId;
-    finishedTurn = {
-      key: turnKey(turn[0]),
-      player: ref(id),
-      aim: aimOf(view.target[id]),
-      form: formOf(id),
-      darts: turn.map(dartText),
-      total: turnTextOf(turn),
-    };
-  }
-
-  // Darts of the turn in progress (none once the turn ended).
-  const open = ended ? [] : turns[turns.length - 1] ?? [];
 
   // Aim at the ring that counts. The bull has no triple: any bull counts in triple mode.
   const ring = atcRing(g.settings);
@@ -77,25 +57,31 @@ export function atcToPlayModel(g: AtcGame, nameOf: NameOf): PlayModel {
   return {
     title: 'Around the Clock',
     subtitle: atcRulesSummary(g.settings),
-    current: ref(cur),
+    current: { ...ref(cur), value: valueOf(cur) },
     aim: aimOf(target),
     form: formOf(cur),
     reference: null,
     turn: {
       darts: open.map(dartText),
-      next: view.finished ? null : ((view.dartNo - 1) as 0 | 1 | 2),
+      next: ts.next,
       total: open.length ? hitsText(open) : null,
       roundDartsLeft: null,
     },
     lastTurn: lastTurnOf(cur),
     others: throwOrder(g.playerIds, cur, (id) => view.target[id] === null).map((id) => ({
       ...ref(id),
-      value: atcTargetLabel(view.target[id]),
+      value: valueOf(id),
       lastTurn: lastTurnOf(id),
     })),
     aimSlot: { board, help },
     pad: { kind: 'hitMiss' },
-    finishedTurn,
+    // The view is already past the turn, so the player's target and standing are those after it.
+    finishedTurn: ts.finishedTurn((turn, id) => ({
+      player: { ...ref(id), value: valueOf(id) },
+      aim: aimOf(view.target[id]),
+      form: formOf(id),
+      darts: turn.map(dartText),
+    })),
     finished: view.finished,
   };
 }

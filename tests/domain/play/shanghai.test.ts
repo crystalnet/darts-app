@@ -22,7 +22,7 @@ describe('shanghaiToPlayModel', () => {
     expect(m.aimSlot.help).toBeNull();
     expect(m.title).toBe('Shanghai · Round 1');
     expect(m.form).toEqual({ label: 'Hit rate', value: '–' });
-    expect(m.current).toEqual({ id: 'a', name: 'A' });
+    expect(m.current).toEqual({ id: 'a', name: 'A', value: '0' });
     expect(m.reference).toBeNull();
     expect(m.turn).toEqual({ darts: [], next: 0, total: null, roundDartsLeft: null });
     expect(m.finishedTurn).toBeNull();
@@ -72,12 +72,12 @@ describe('shanghaiToPlayModel', () => {
     const m = model(play(game(), 'STM'));
     expect(m.finishedTurn).toMatchObject({
       key: '1:a',
-      player: { id: 'a', name: 'A' },
+      player: { id: 'a', name: 'A', value: '4' },
       aim: { value: '1', label: 'Target', size: 'huge' },
       darts: ['S', 'T', 'Miss'],
       total: { text: '4', kind: 'normal' },
     });
-    expect(m.current.id).toBe('b');
+    expect(m.current).toEqual({ id: 'b', name: 'B', value: '0' });
     expect(m.turn.darts).toEqual([]);
     expect(m.others).toEqual([{ id: 'a', name: 'A', value: '4', lastTurn: { text: '4', kind: 'normal' } }]);
     // round 2 turn multiplies by the round

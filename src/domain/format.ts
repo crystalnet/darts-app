@@ -1,7 +1,8 @@
 // Display formatting shared by every screen. Pure strings, no React.
 export { targetLabel as halveItTargetLabel } from './halveIt';
 
-const DASH = '–';
+/** Shown where there is no value yet. */
+export const DASH = '–';
 
 /** One decimal, or a dash when there is no value. */
 export const average = (n: number | null | undefined): string => (n == null ? DASH : n.toFixed(1));

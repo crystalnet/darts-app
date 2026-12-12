@@ -37,7 +37,7 @@ describe('atcToPlayModel', () => {
     expect(m.form).toEqual({ label: 'Hit rate', value: '–' });
     expect(m.title).toBe('Around the Clock');
     expect(m.subtitle).toBe('1 to 20, bull');
-    expect(m.current).toEqual({ id: 'a', name: 'A' });
+    expect(m.current).toEqual({ id: 'a', name: 'A', value: '1' });
     expect(m.reference).toBeNull();
     expect(m.turn).toEqual({ darts: [], next: 0, total: null, roundDartsLeft: null });
     expect(m.finishedTurn).toBeNull();
@@ -73,13 +73,13 @@ describe('atcToPlayModel', () => {
     const m = model(play(game(), 'hhm'));
     expect(m.finishedTurn).toMatchObject({
       key: 'a:1',
-      player: { id: 'a', name: 'A' },
+      player: { id: 'a', name: 'A', value: '3' },
       darts: ['Hit', 'Hit', 'Miss'],
       total: { text: '2 hits', kind: 'normal' },
       aim: { value: '3', label: 'Target', size: 'huge' },
       form: { label: 'Hit rate', value: '67%' },
     });
-    expect(m.current.id).toBe('b');
+    expect(m.current).toEqual({ id: 'b', name: 'B', value: '1' });
     expect(m.turn.darts).toEqual([]);
     expect(m.others[0]).toMatchObject({ id: 'a', value: '3', lastTurn: { text: '2 hits', kind: 'normal' } });
     expect(m.lastTurn).toBeNull();
@@ -101,12 +101,13 @@ describe('atcToPlayModel', () => {
     expect(m.finishedTurn?.darts).toEqual(['Hit']);
     expect(m.finishedTurn?.total).toEqual({ text: 'Finished', kind: 'success' });
     expect(m.finishedTurn?.aim).toEqual({ value: 'Finished', label: 'Target', size: 'display' });
+    expect(m.finishedTurn?.player.value).toBe('22 darts');
     expect(m.current.id).toBe('b');
     expect(m.turn.darts).toEqual([]);
     expect(m.finished).toBe(false);
     expect(m.aimSlot.help).toBe('A finished in 22 darts. Final turn');
     expect(m.others).toEqual([
-      { id: 'a', name: 'A', value: 'Finished', lastTurn: { text: 'Finished', kind: 'success' } },
+      { id: 'a', name: 'A', value: '22 darts', lastTurn: { text: 'Finished', kind: 'success' } },
     ]);
   });
 
@@ -123,7 +124,7 @@ describe('atcToPlayModel', () => {
     const c = model(play(g, 'mmm'));
     expect(c.current.id).toBe('c');
     expect(c.others.map((o) => o.id)).toEqual(['b', 'a']);
-    expect(c.others[1].value).toBe('Finished');
+    expect(c.others[1].value).toBe('20 darts');
   });
 
   it('is finished once everyone had as many turns as the finisher', () => {
@@ -146,5 +147,7 @@ describe('atcToPlayModel', () => {
     expect(m.aimSlot.help).toBeNull();
     expect(m.others).toEqual([]);
     expect(m.finishedTurn?.total).toEqual({ text: 'Finished', kind: 'success' });
+    expect(m.current.value).toBe('20 darts');
+    expect(m.finishedTurn?.player.value).toBe('20 darts');
   });
 });

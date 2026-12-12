@@ -41,7 +41,8 @@ describe('x01ToPlayModel', () => {
   it('shows the finished turn after three darts', () => {
     const m = model(play(game(), T(20), T(20), T(20)));
     expect(m.current.id).toBe('b');
-    expect(m.finishedTurn?.player.id).toBe('a');
+    expect(m.finishedTurn?.player).toEqual({ id: 'a', name: 'A', value: '321' });
+    expect(m.current).toEqual({ id: 'b', name: 'B', value: '501' });
     expect(m.finishedTurn?.darts).toEqual(['T20', 'T20', 'T20']);
     expect(m.finishedTurn?.total).toEqual({ text: '180', kind: 'normal' });
     expect(m.finishedTurn?.aim.value).toBe('321');
@@ -63,6 +64,7 @@ describe('x01ToPlayModel', () => {
     const m = model(g);
     expect(m.finishedTurn?.total).toEqual({ text: 'Bust', kind: 'penalty' });
     expect(m.finishedTurn?.aim.value).toBe('40');
+    expect(m.finishedTurn?.player.value).toBe('40');
     const again = model(play(g, MISS, MISS, MISS));
     expect(again.current.id).toBe('a');
     expect(again.lastTurn).toEqual({ text: 'Bust', kind: 'penalty' });
@@ -71,7 +73,8 @@ describe('x01ToPlayModel', () => {
   it('marks a leg won and carries legs won', () => {
     const m = model(play(game({ legsToWin: 2 }, 40), D(20)));
     expect(m.finishedTurn?.total).toEqual({ text: 'Leg won', kind: 'success' });
-    expect(m.current).toEqual({ id: 'b', name: 'B', won: 0 });
+    expect(m.current).toEqual({ id: 'b', name: 'B', won: 0, value: '40' });
+    expect(m.finishedTurn?.player).toEqual({ id: 'a', name: 'A', won: 1, value: '0' });
     expect(m.others[0].won).toBe(1);
     expect(m.title).toBe('40 · Leg 2');
   });

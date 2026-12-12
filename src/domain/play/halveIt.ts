@@ -1,13 +1,13 @@
-import { dartLabel } from '../darts';
+import { dartLabel, dartScore } from '../darts';
 import { percent } from '../format';
 import { hitsTarget, deriveHalveIt, targetLabel } from '../halveIt';
 import type { HalveItGame, HalveItTarget, HalveItThrow } from '../halveIt';
 import { halveItRulesSummary, halveItTitle } from '../rules';
-import type { Aim, BoardMark, FinishedTurn, Form, NameOf, PlayModel, PlayerRef, TurnText } from './model';
-import { groupTurns, throwOrder } from './turns';
+import type { Aim, BoardMark, Form, NameOf, PlayModel, PlayerRef, TurnText } from './model';
+import { throwOrder, turnState } from './turns';
 
 const NUMBERS = Array.from({ length: 20 }, (_, i) => i + 1);
-const turnKey = (t: HalveItThrow) => `${t.round}:${t.playerId}`;
+export const halveItTurnKey = (t: HalveItThrow) => `${t.round}:${t.playerId}`;
 const dartText = (t: HalveItThrow) => dartLabel(t.dart);
 
 /** The part of the board the round's target covers: one number, every double or triple, or the bull. */
@@ -36,8 +36,7 @@ export function halveItToPlayModel(g: HalveItGame, nameOf: NameOf): PlayModel {
     size: target.kind === 'number' ? 'huge' : 'display',
   });
   // Points a turn scored: only darts on the target count.
-  const points = (turn: HalveItThrow[]) =>
-    turn.filter(onTarget).reduce((s, t) => s + t.dart.segment * t.dart.multiplier, 0);
+  const points = (turn: HalveItThrow[]) => turn.filter(onTarget).reduce((s, t) => s + dartScore(t.dart), 0);
   // A completed turn with no dart on the target halves the total.
   const turnTextOf = (turn: HalveItThrow[]): TurnText =>
     turn.some(onTarget) ? { text: `+${points(turn)}`, kind: 'normal' } : { text: 'Halved', kind: 'penalty' };
@@ -46,32 +45,10 @@ export function halveItToPlayModel(g: HalveItGame, nameOf: NameOf): PlayModel {
     return { label: 'Hit rate', value: percent(mine.length ? mine.filter(onTarget).length / mine.length : null) };
   };
 
-  const turns = groupTurns(g.throws, turnKey);
   // The turn is over after 3 darts, or when the last round is complete; otherwise the last group is open.
-  const ended = g.throws.length > 0 && (view.finished || view.dartNo === 1);
-  const completed = ended ? turns : turns.slice(0, -1);
-  const lastTurnOf = (id: string): TurnText | null => {
-    const mine = completed.filter((t) => t[0].playerId === id);
-    return mine.length ? turnTextOf(mine[mine.length - 1]) : null;
-  };
-
+  const ts = turnState(g.throws, halveItTurnKey, view, turnTextOf);
+  const { open, lastTurnOf } = ts;
   const cur = view.currentPlayerId;
-
-  let finishedTurn: FinishedTurn | null = null;
-  if (ended) {
-    const turn = turns[turns.length - 1];
-    finishedTurn = {
-      key: turnKey(turn[0]),
-      player: ref(turn[0].playerId),
-      aim: aimOf(targetOf(turn[0].round)),
-      form: formOf(turn[0].playerId),
-      darts: turn.map(dartText),
-      total: turnTextOf(turn),
-    };
-  }
-
-  // Darts of the turn in progress (none once the turn ended).
-  const open = ended ? [] : turns[turns.length - 1] ?? [];
 
   let help: string | null = null;
   if (!view.finished) {
@@ -82,14 +59,14 @@ export function halveItToPlayModel(g: HalveItGame, nameOf: NameOf): PlayModel {
   return {
     title: halveItTitle(view.round),
     subtitle: halveItRulesSummary(g.settings),
-    current: ref(cur),
+    current: { ...ref(cur), value: String(view.totals[cur]) },
     aim: aimOf(view.target),
     form: formOf(cur),
     reference: null,
     turn: {
       darts: open.map(dartText),
-      next: view.finished ? null : ((view.dartNo - 1) as 0 | 1 | 2),
-      total: open.length ? String(points(open)) : null,
+      next: ts.next,
+      total: open.length ? `+${points(open)}` : null,
       roundDartsLeft: null,
     },
     lastTurn: lastTurnOf(cur),
@@ -100,7 +77,13 @@ export function halveItToPlayModel(g: HalveItGame, nameOf: NameOf): PlayModel {
     })),
     aimSlot: { board: view.finished ? null : marksFor(view.target), help },
     pad: { kind: 'full' },
-    finishedTurn,
+    // The view is already past the turn, so the player's total includes it (halved or not).
+    finishedTurn: ts.finishedTurn((turn, id) => ({
+      player: { ...ref(id), value: String(view.totals[id]) },
+      aim: aimOf(targetOf(turn[0].round)),
+      form: formOf(id),
+      darts: turn.map(dartText),
+    })),
     finished: view.finished,
   };
 }

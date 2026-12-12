@@ -11,11 +11,14 @@ export type Aim = { value: string; label: string; size: 'huge' | 'display' };
 export type Form = { label: string; value: string };
 export type TurnText = { text: string; kind: 'normal' | 'penalty' | 'success' };
 export type PlayerRef = { id: string; name: string; won?: number };
-export type StripPlayer = PlayerRef & { value: string; lastTurn: TurnText | null };
+/** A player with their standing: what the strip shows for them (remaining, target, total, ...). */
+export type StandingPlayer = PlayerRef & { value: string };
+export type StripPlayer = StandingPlayer & { lastTurn: TurnText | null };
 /** A just-completed turn, shown briefly while the next player is up. */
 export type FinishedTurn = {
   key: string;
-  player: PlayerRef;
+  /** `value` is the player's standing after this turn. */
+  player: StandingPlayer;
   aim: Aim;
   form: Form | null;
   darts: string[];
@@ -25,7 +28,7 @@ export type FinishedTurn = {
 export type PlayModel = {
   title: string;
   subtitle: string;
-  current: PlayerRef;
+  current: StandingPlayer;
   aim: Aim;
   form: Form | null;
   reference: string | null;

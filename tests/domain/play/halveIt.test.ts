@@ -30,7 +30,7 @@ describe('halveItToPlayModel', () => {
     expect(m.aimSlot.board).toEqual([{ n: 20, ring: 'all' }]);
     expect(m.aimSlot.help).toBeNull();
     expect(m.form).toEqual({ label: 'Hit rate', value: '–' });
-    expect(m.current).toEqual({ id: 'a', name: 'A' });
+    expect(m.current).toEqual({ id: 'a', name: 'A', value: '0' });
     expect(m.reference).toBeNull();
     expect(m.turn).toEqual({ darts: [], next: 0, total: null, roundDartsLeft: null });
     expect(m.finishedTurn).toBeNull();
@@ -57,12 +57,12 @@ describe('halveItToPlayModel', () => {
   it('is Safe once a dart hit the target, and totals the points so far', () => {
     const m = model(play(game(), 'S20'));
     expect(m.aimSlot.help).toBe('Safe');
-    expect(m.turn).toEqual({ darts: ['20'], next: 1, total: '20', roundDartsLeft: null });
+    expect(m.turn).toEqual({ darts: ['20'], next: 1, total: '+20', roundDartsLeft: null });
     const miss = model(play(game(), 'M'));
     expect(miss.aimSlot.help).toBeNull();
-    expect(miss.turn).toMatchObject({ darts: ['Miss'], total: '0' });
+    expect(miss.turn).toMatchObject({ darts: ['Miss'], total: '+0' });
     // a dart that is not on target adds nothing
-    expect(model(play(game(), 'T5 D20')).turn.total).toBe('40');
+    expect(model(play(game(), 'T5 D20')).turn.total).toBe('+40');
   });
 
   it('a turn with no hit is Halved, also in the strip', () => {
@@ -70,17 +70,19 @@ describe('halveItToPlayModel', () => {
     const m = model(play(game(), 'D20 M M' + ' T5 S1 M'));
     expect(m.finishedTurn).toMatchObject({
       key: '1:b',
-      player: { id: 'b', name: 'B' },
+      player: { id: 'b', name: 'B', value: '0' },
       aim: { value: '20', label: 'Target', size: 'huge' },
       darts: ['T5', '1', 'Miss'],
       total: { text: 'Halved', kind: 'penalty' },
     });
     expect(m.lastTurn).toEqual({ text: '+40', kind: 'normal' });
+    expect(m.current.value).toBe('40');
     expect(m.others).toEqual([{ id: 'b', name: 'B', value: '0', lastTurn: { text: 'Halved', kind: 'penalty' } }]);
     const r2 = model(play(game(), 'D20 M M' + ' T5 S1 M' + ' M M M'));
     expect(r2.others[0]).toEqual({ id: 'a', name: 'A', value: '20', lastTurn: { text: 'Halved', kind: 'penalty' } });
     expect(r2.finishedTurn?.total).toEqual({ text: 'Halved', kind: 'penalty' });
     expect(r2.finishedTurn?.key).toBe('2:a');
+    expect(r2.finishedTurn?.player.value).toBe('20');
     expect(r2.title).toBe(halveItTitle(2));
   });
 
