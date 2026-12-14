@@ -22,7 +22,20 @@ These are binding for every screen and component. Full reasoning: `docs/superpow
 - **Selection = tonal fill.** No checkmarks.
 - **No subtitles without real information.**
 - **No redundancy.** Each piece of information appears once per screen. Show it twice only for a stated reason, and write the reason down where the screen is specced.
-- **The aim board only where it helps:** ATC always shows the lit target. X01 and 121 show it only at checkout, with numbered markers.
+- **The aim board only where it helps:** ATC always shows the lit target. X01 and 121 show it only at checkout, with numbered markers. (Piece 2 changes this: X01 and 121 show no board, the checkout route sits under the darts; see the play-screen spec §12.)
+
+## Screen zones: read at the top, look in the middle, act at the bottom
+Every screen, not only the game screens, splits into three zones in this order:
+- **Top: what you read.** Who and what this screen is about, and the main figures. On the play screen: bar, header, darts, the info line under the darts, the player strip.
+- **Middle: extra information.** Helpful, not needed to act: the aim board, charts, detail lists. It takes the space that is left and is the first thing to shrink.
+- **Bottom: what you do.** Close to the thumb: the input pad, the main action, Undo.
+
+**Same thing, same place.** A part keeps its position on every screen and in every game, whatever the content around it. A tall middle (a board) must not push a top part (the strip) down; the middle absorbs the difference. An empty slot keeps its height.
+
+## Words on screen
+- **Short label, then the value:** `Avg 52.1`, `Last 60`, `Rate 71%`, `Score 45`, `Hits 2`, `Darts 39`. Same pattern in the header, the strip and pop-ups. No units the label already implies (`Last 3`, not `Last 3 hits`).
+- **No label on the big number.** The screen makes clear what it is (remaining score, lit target).
+- **Say it once and briefly.** Notes are a few words (`Final turn`); a fact another part already shows (a player's darts on their tile) is not repeated in the note.
 
 ## Symmetry and text
 - **Prefer symmetry and symmetrical alignment.** Repeated items share one structure with reserved slots (empty slots keep their height, e.g. the "Next" badge slot), so names, values and sub lines sit on the same baselines. Centre-aligned content in cards; equal widths in rows.

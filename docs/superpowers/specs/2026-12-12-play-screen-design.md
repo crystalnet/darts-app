@@ -1,6 +1,7 @@
 # UI revamp pieces 1 and 2: foundation and play screen
 
 **Status:** draft for review. **[call]** marks decisions made by Claude, to be checked by Konsti.
+**Mockups (2026-12-13/14):** section 12 records what the mockups settled. Where it differs from sections 2–6, section 12 wins.
 **Builds on:** `2026-12-11-ui-revamp-design.md` (system design, approved; "SD §n" below) and `docs/design/information-architecture.md` (IA items `I…`, moments `M…`).
 **Scope:** piece 1 (foundation) and piece 2 (play screen, all five games). The result screen and player sheets stay as they are until piece 3; `reference` stays empty until piece 4.
 
@@ -184,3 +185,34 @@ Piece 1 can ship on its own. Piece 2 ships when all five games are moved.
 - Internal names inside parts and CSS class names (following `CONVENTIONS.md` and the class-collision guard).
 - How the registry is typed.
 - Splitting files to stay under 300 lines.
+
+## 12. Mockup decisions (2026-12-13/14)
+
+Settled with Konsti on clickable mockups (X01, ATC). They change sections 2, 4 and 6 as follows. The zone and wording rules also went into `CONVENTIONS.md` ("Screen zones", "Words on screen").
+
+**Layout, every game, top to bottom**
+1. Bar.
+2. Header: name (multiplayer) with "1 leg" chip; the big number **without a label** ("Remaining" and "Target" go); one line `Avg 52.1 · Last 60` (ATC: `Rate 71% · Last 3`).
+3. Darts: 3 slots, centred, **no turn total beside them**. The next slot has a green outline, the same fill as the others and the dash.
+4. Info line (replaces `EventLine` and the aim slot's help line): while throwing, the hint (X01/121 checkout route, ATC "Final turn", later the Shanghai and Halve-It hints); after the turn, the pop-up.
+5. Strip (multiplayer). Fixed place: directly under the info line, in every game.
+6. Middle: the board where the game uses one (ATC, Shanghai, Halve-It); X01 and 121 show **no board**, the middle stays empty. It takes the remaining height.
+7. Pad, Undo.
+
+**Turn end**
+- Pop-up in the info line: `Score 45` (ATC `Hits 2`) in neutral grey. An event takes its place: Bust (penalty red), Leg won / Finished (success green), 180 / Ton 40 (gold), Ton / 3 in a row (gold outline, beginner). A highlight with a score reads `Ton · 120`.
+- The pop-up stays fully visible for the whole hold and fades out together with the header when the switch starts.
+- During the hold the header's `Last` keeps the **previous** turn; only the pop-up shows the new one.
+- Timing: hold **1500 ms**, switch **500 ms** (tokens `--dur-turn-hold`, `--dur-transition` change accordingly).
+- Switch: the old header shrinks down towards the strip and fades; the "Next" tile rises; the other tiles shift left; the old player's tile enters at the end; the new header rises in.
+
+**Strip tiles**
+- Tiles share the row width; never scroll.
+- "Next": a small tab on the first tile's top edge, green text, no fill, no green tile outline.
+- 1–3 tiles: name (+ "1 leg" chip) on top; the score at the left below it, with the two stats stacked to its right (`Avg 25.0` / `Last 45`).
+- 4–5 tiles: name, score, `Last` stacked; no Avg, no legs chip. Long names end in "…".
+- ATC finished player: `Done`, with `Rate 54%` / `Darts 39`; never "Next", at the end of the strip. (Replaces the "48 darts" tile value.)
+
+**Solo:** no strip; the middle (board) grows.
+
+**Still open:** the hold progress line under the darts (Claude's addition), and an explicit OK on the pop-up colours. Shanghai, 121 and Halve-It get mockups in the same pattern.
