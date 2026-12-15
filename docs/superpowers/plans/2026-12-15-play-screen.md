@@ -8,12 +8,22 @@
 - **Domain:**
   - `src/domain/play/` already turns each game into a `PlayModel` and computes events.
   - Task 1 reshapes the model to the mockup decisions (spec §12).
-- **UI:**
-  - New parts in `src/ui/ds/components/play/`.
-  - A `useTurnHold` hook for the hold and switch timing.
-  - A `PlayScreen` template.
-  - A `useGameSession` hook that replaces the copy-pasted session logic of the five `*Game.tsx` screens.
-- **Moving the games:** one game per task. Then the old parts are retired and guards are added.
+- **UI, in this order** (option C, agreed with Konsti 2026-12-15):
+  1. The shared atoms and molecules from `docs/design/parts.md`.
+  2. The pads.
+  3. The play components in `src/ui/ds/components/play/`, assembled from those parts.
+  4. A `useTurnHold` hook for the hold and switch timing.
+  5. A `PlayScreen` template.
+  6. A `useGameSession` hook that replaces the copy-pasted session logic of the five `*Game.tsx` screens.
+- **Then:**
+  - X01 moves first, together with the Settings page.
+  - **Checkpoint:** Konsti tests X01 on his phone.
+  - The other four games follow, one per task.
+  - At the end the old parts are retired and guards are added.
+- **Part levels:**
+  - The folder says the level: atoms, molecules, components, templates.
+  - `components/play/` holds the parts only the play screen may use.
+  - `docs/design/parts.md` is the list; keep it current.
 
 **Tech Stack:** TypeScript, React 18, Vite, Vitest + Testing Library, plain CSS with custom properties.
 
@@ -177,113 +187,154 @@ export type PlayModel = {
 - [ ] **Step 4:** `npm test`, `npm run typecheck`, `npm run build`. Expected: PASS.
 - [ ] **Step 5:** Commit `feat(ds): play timings 1500/500, ring colours, device settings store`.
 
-### Task 3: Header, darts and info line parts
+### Task 3: Shared atoms
+
+Build the atoms the play screen needs, as shared parts (`docs/design/parts.md`). They are built before a screen uses them, so add each new export to `ALLOW_EXPORTS` in `tests/ui/ds/dead-parts.test.ts` with the reason `used by the play screen (plan 2)`. The stale check makes the moving tasks remove these entries again.
 
 **Files:**
-- Create: `src/ui/ds/components/play/TurnHeader.tsx`, `TurnDarts.tsx`, `InfoLine.tsx`, `play.css`
-- Test: `tests/ui/ds/play-parts.test.tsx`
+- Create in `src/ui/ds/atoms/`: `Stat.tsx`, `DartLabel.tsx` (moved from `molecules/DartChip.tsx`; update its importers), `ProgressLine.tsx`, `Key.tsx`, `Slider.tsx`; CSS in `atoms.css`
+- Modify: `src/ui/ds/atoms/Badge.tsx` (renamed to `Pill`; update its importers), `atoms/index.ts`, `molecules/index.ts`
+- Test: `tests/ui/ds/atoms.test.tsx`
 
-**Interfaces:**
-- Consumes `Aim`, `Stat`, `Hint`, `TurnText`, `PlayerRef` from `src/domain/play`.
-- Produces:
-  - `TurnHeader({ player, aim, meta, multiplayer, phase }: { player: PlayerRef; aim: Aim; meta: Stat[]; multiplayer: boolean; phase?: 'in' | 'out' })`:
-    - the name and a won chip ("1 leg" / "2 legs"; 121 "1 round") only when `multiplayer`
-    - `BigNumber` with `aria-label` = `aim.label`
-    - the meta line as `label <b>value</b>`, with penalty/success colouring
-  - `TurnDarts({ darts, next, holding }: { darts: string[]; next: 0 | 1 | 2 | null; holding: boolean })`:
-    - 3 centred slots; an empty slot shows the dash
-    - the next slot has a `--primary` outline and the same fill as the others
-    - a `Miss` dart reads in `--on-var`
-    - below them, the hold progress line, which fills over `--dur-turn-hold` while `holding`
-  - `InfoLine({ hint, popup }: { hint: Hint | null; popup: (TurnText & { level?: 'beginner' | 'advanced'; highlight?: boolean }) | null })`:
-    - a popup wins over the hint
-    - the popup is a pill: normal = neutral (`Score` label in `--on-var`, the number bold); penalty = `--penalty`; success = `--success`; highlight advanced = `--highlight` fill; highlight beginner = gold outline only
-    - the hint is the text, then the route chips
-    - it is a live region; penalty uses `role="alert"`
-
-Sizes come from `play-x01.html`: header 154px, darts 56px with 84×48 slots, info line, pill and route chips.
+**Interfaces (produces):**
+- `Stat({ label, value, tone }: { label: string; value: string; tone?: 'normal' | 'penalty' | 'success' })`: renders `label <b>value</b>`, with the label in `--on-var`. Takes formatted text only; it never formats numbers itself.
+- `Pill({ tone, children }: { tone: 'neutral' | 'primary' | 'best' | 'penalty' | 'success' | 'highlight' | 'highlight-outline' | 'info'; children })`. The old Badge tones keep their look; the event tones follow `.pill.*` in `play-x01.html`.
+- `DartLabel({ dart }: { dart: string })`: `T20`, `Miss`.
+- `ProgressLine({ running, durationVar }: { running: boolean; durationVar: string })`: fills from 0 to 100% over `var(durationVar)` while `running`, linear; empty otherwise.
+- `Key({ children, ring, onClick, disabled, size }: { ring?: 'single' | 'double' | 'triple' | 'miss'; size?: 'm' | 'l' })`: a pad key.
+  - It is neutral without `ring`.
+  - With a ring it gets a tint of the ring token; `miss` is `--ring-miss` with a 1px `--outline-var` ring.
+  - `l` is the 72px Shanghai key; `m` uses `--tap-key`.
+- `Slider({ label, steps, value, onChange, format })`:
+  - Props: `{ label: string; steps: readonly number[]; value: number; onChange: (v: number) => void; format: (v: number) => string }`.
+  - It is a native range input over the step indexes 0…n-1, so it snaps to the steps.
+  - `aria-valuetext` is the formatted value.
+  - It meets the 48px touch target and has `:focus-visible`.
 
 - [ ] **Step 1: Write the failing tests:**
-  - the header hides the name and chip when solo
-  - the meta renders `Avg 52.1`
-  - the darts show `–` for the empty slots, and the next slot has the marker class
-  - the hold line is present only while holding
-  - `InfoLine` shows the popup over the hint, a route as chips, and `role="alert"` on a penalty
+  - `Stat` renders the label and the bold value, with a penalty tone class
+  - `Pill` with each event tone has its tone class
+  - `DartLabel` renders `T20`
+  - `ProgressLine` has its running class only while running
+  - `Key` with `ring="double"` carries the ring class, and `disabled` blocks clicks
+  - `Slider` snaps to the steps, with `aria-valuetext` `1.5 s` (using `seconds`)
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
-- [ ] **Step 3:** Implement. Classes are prefixed `play-` (class-collision guard). Every size, weight and duration goes through tokens; add size tokens to `tokens.css` where none fits (e.g. `--play-slot-w`).
-- [ ] **Step 4:** `npm test` (the guards included), `npm run typecheck`, `npm run build`. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(ds): turn header, turn darts, info line`.
-
-### Task 4: Strip tiles
-
-**Files:**
-- Create: `src/ui/ds/components/play/PlayStrip.tsx`, with its CSS in `play.css`
-- Test: `tests/ui/ds/play-strip.test.tsx`
-
-**Interfaces:**
-- Consumes `StripPlayer`.
-- Produces `PlayStrip({ players, onSelect, phase }: { players: StripPlayer[]; onSelect: (id: string) => void; phase?: 'idle' | 'switch' })`. It is a new part next to the old `PlayerStrip`, which the old screens still use until Task 14.
-
-**Behaviour (spec §12 "Strip tiles"):**
-- The tiles share the row width and never scroll.
-- The first non-`done` tile carries the quiet "Next" tab: green text, surface fill, `--outline-var` border, no tile outline.
-- **1–3 tiles:** name and won chip on top; below them, the value with the two stats stacked to its right.
-- **4–5 tiles:** name, value and only the last stat; no won chip. Long names end in "…".
-- `done` tiles never get "Next".
-- Tapping a tile calls `onSelect` (it opens the player sheet).
-- During `phase: 'switch'`: the first tile rises out, the others shift left, and the finished player's tile enters at the end. Motion over `--dur-transition`, copied from `play-x01.html`.
-
-- [ ] **Step 1: Write the failing tests:**
-  - "Next" is on the first tile only
-  - with 4 players the tiles carry only the last stat and no chip
-  - a `done` tile shows `Done` and no "Next"
-  - a click calls `onSelect(id)`
-  - no tile is wider than the row (the row has the `nowrap`/flex-basis classes; check the class names rather than layout in jsdom)
-- [ ] **Step 2:** Run the tests. Expected: FAIL.
-- [ ] **Step 3:** Implement.
+- [ ] **Step 3:** Implement. All values through tokens; the focus ring on every tappable class (guard).
 - [ ] **Step 4:** `npm test`, `npm run typecheck`, `npm run build`. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(ds): play strip tiles`.
+- [ ] **Step 5:** Commit `feat(ds): shared atoms Stat, Pill, DartLabel, ProgressLine, Key, Slider`.
 
-### Task 5: Pads with ring colours
+### Task 4: Shared molecules
 
 **Files:**
-- Create: `src/ui/ds/components/play/DartPad.tsx`
-- Modify:
-  - `src/ui/ds/molecules/ModPills.tsx` (ring colours)
-  - `src/ui/ds/components/DartInput.tsx` (Miss key black)
-  - `src/ui/ds/components/HitMissPad.tsx` (Miss black)
-  - `src/ui/ds/components/ShanghaiPad.tsx`, which becomes the 2×2 `numberRings` layout
-- Test: `tests/ui/ds/dartPad.test.tsx`
+- Create in `src/ui/ds/molecules/`: `StatLine.tsx`, `PlayerTile.tsx`, `CheckoutRoute.tsx`, `SliderRow.tsx`; CSS in `molecules.css`
+- Modify: `ModPills.tsx` → `RingSelector`, a variant of `Segmented` (update `DartInput`); `molecules/index.ts`; dead-part allow-list as in Task 3
+- Test: `tests/ui/ds/molecules.test.tsx`
 
 **Interfaces:**
+- Consumes the Task 3 atoms, plus `Stat`/`StripPlayer` (types) from `src/domain/play`.
 - Produces:
+  - `StatLine({ stats }: { stats: Stat[] })`: Stats in a row with a gap (no dot characters, as in the mockups); `stack` prop renders them one per line (tile layout).
+  - `PlayerTile({ player, density, next, onClick }: { player: StripPlayer; density: 'roomy' | 'tight'; next: boolean; onClick?: () => void })`:
+    - `roomy`: the name and a won `Pill` ("1 leg") on top; below them, the value with a stacked `StatLine` to its right
+    - `tight`: the name, the value, and only the last stat; no won Pill
+    - long names end in "…"
+    - `next`: the quiet "Next" tab on the top edge (green text, surface fill, `--outline-var` border)
+    - `done` players show their value as given (`Done`)
+  - `CheckoutRoute({ darts }: { darts: string[] })`: `DartLabel`s in a row.
+  - `RingSelector({ value, onChange, disabled })`:
+    - Single / Double / Triple, each tinted in its ring colour
+    - the selected one is filled in full ring colour with its `--on-ring-…` text
+    - ARIA as `Segmented`
+  - `SliderRow({ label, ...Slider props })`: the label left, the formatted value right, the `Slider` below.
+
+- [ ] **Step 1: Write the failing tests:**
+  - `StatLine` renders `Avg 52.1` and `Last 60`
+  - `PlayerTile` roomy shows both stats and the won Pill, while tight shows only the last stat and no Pill
+  - `next` shows the tab
+  - `onClick` fires
+  - `CheckoutRoute` renders `T20 D16` as two labels
+  - `RingSelector` selection sets the ring class and calls `onChange(2)`
+  - `SliderRow` shows the formatted value
+- [ ] **Step 2:** Run the tests. Expected: FAIL.
+- [ ] **Step 3:** Implement. Sizes from `play-x01.html` (tiles) and `play-others.html` (ring colours).
+- [ ] **Step 4:** `npm test`, `npm run typecheck`, `npm run build`. Expected: PASS.
+- [ ] **Step 5:** Commit `feat(ds): shared molecules StatLine, PlayerTile, CheckoutRoute, RingSelector, SliderRow`.
+
+### Task 5: Pads
+
+**Files:**
+- Rename: `src/ui/ds/components/DartInput.tsx` → `NumberPad.tsx` (shared component; update its importers)
+- Modify: `HitMissPad.tsx`, `ShanghaiPad.tsx`, both rebuilt from `Key`
+- Create: `src/ui/ds/components/play/DartPad.tsx`
+- Test: `tests/ui/ds/pads.test.tsx`
+
+**Interfaces:**
+- `NumberPad({ onDart, disabled, compact })`: same behaviour as `DartInput`, now built from `RingSelector` and `Key`; Miss uses `ring="miss"`.
+- `HitMissPad`: Hit `--hit` (green), Miss black with the outline.
+- `ShanghaiPad({ number, onDart })`: a 2×2 grid of `Key size="l"` with `S3` / `D3` / `T3` / `Miss`, each with its ring.
+- `DartPad`, a play component that switches over `PlayModel['pad']`:
 
 ```ts
 DartPad({ pad, onDart, onHit, onMiss, onRing, disabled }: {
-  pad: PlayModel['pad']
-  onDart: (d: Dart) => void          // full
-  onHit: () => void; onMiss: () => void   // hitMiss
-  onRing: (m: Multiplier) => void    // numberRings (0 = Miss)
-  disabled?: boolean
+  pad: PlayModel['pad']; onDart: (d: Dart) => void
+  onHit: () => void; onMiss: () => void; onRing: (m: Multiplier) => void; disabled?: boolean
 })
 ```
 
-**Look** (from `play-others.html`):
-- `ModPills` options get a tint of their ring colour; the selected one is filled in full ring colour with its `--on-ring-…` text.
-- Number keys stay neutral. Miss is `--ring-miss` with the 1px outline.
-- `numberRings` is a 2×2 grid (`S3`, `D3`, `T3`, `Miss`, 72px keys), each tinted in its ring colour.
+- [ ] **Step 1: Write the failing tests:**
+  - `NumberPad`: Double then 20 sends D20; Miss sends a miss
+  - `ShanghaiPad` for 3 renders `S3 D3 T3 Miss`, and Miss sends 0
+  - `DartPad` renders the right pad per kind
+  - `disabled` blocks keys
+
+  Keep the existing `DartInput` and pad tests, moved over.
+- [ ] **Step 2:** Run the tests. Expected: FAIL.
+- [ ] **Step 3:** Implement.
+- [ ] **Step 4:** `npm test`, `npm run typecheck`, `npm run build`. Expected: PASS. The old screens still render, now with the ring colours.
+- [ ] **Step 5:** Commit `feat(ds): pads from Key and RingSelector`.
+
+### Task 6: Play components
+
+**Files:**
+- Create in `src/ui/ds/components/play/`: `DartSlot.tsx` (play atom), `TurnHeader.tsx`, `TurnDarts.tsx`, `InfoLine.tsx`, `PlayStrip.tsx`, `play.css`
+- Test: `tests/ui/ds/play-parts.test.tsx`
+
+**Interfaces:**
+- Consumes the Task 3–4 parts. Produces:
+  - `DartSlot({ dart, next }: { dart: string | null; next: boolean })`:
+    - empty shows the dash; `next` adds the `--primary` outline with the same fill
+    - a filled slot shows its `DartLabel`; `Miss` in `--on-var`
+  - `TurnHeader({ player, aim, meta, multiplayer, phase })`:
+    - Props: `{ player: PlayerRef; aim: Aim; meta: Stat[]; multiplayer: boolean; phase?: 'in' | 'out' }`.
+    - The name and won `Pill` appear only when `multiplayer`.
+    - `BigNumber` (`huge` / `display` per `aim.size`) with `aria-label` = `aim.label`.
+    - `StatLine` of `meta`.
+  - `TurnDarts({ darts, next, holding }: { darts: string[]; next: 0 | 1 | 2 | null; holding: boolean })`: three `DartSlot`s, centred, with a `ProgressLine` running over `--dur-turn-hold` while `holding`.
+  - `InfoLine({ hint, popup })`:
+    - Props: `{ hint: Hint | null; popup: ReturnType<typeof popupText> | null }`.
+    - A popup wins over the hint and shows as a `Pill`: normal → neutral (the "Score" label in `--on-var`, the number bold); penalty, success, info → their tone; highlight → `highlight` (advanced) or `highlight-outline` (beginner).
+    - The hint is the text, then `CheckoutRoute`.
+    - It is a live region; penalty uses `role="alert"`.
+  - `PlayStrip({ players, onSelect, phase }: { players: StripPlayer[]; onSelect: (id: string) => void; phase?: 'idle' | 'switch' })`:
+    - `PlayerTile`s sharing the row width, never scrolling
+    - `roomy` for 1–3 players, `tight` for 4–5
+    - "Next" on the first tile that is not `done`
+    - during `switch`: the first tile rises out, the others shift left, the finished player's tile enters at the end, all over `--dur-transition`
+
+Sizes and motion come from `play-x01.html`: header 154px, darts 56px with 84×48 slots, strip 84px.
 
 - [ ] **Step 1: Write the failing tests:**
-  - each `pad.kind` renders its keys
-  - `numberRings` for 3 renders `S3`, `D3`, `T3`, `Miss`, and `Miss` calls `onRing(0)`
-  - the selected mod pill carries the ring class for its ring
-  - `disabled` blocks every key
+  - the header hides the name and Pill when solo
+  - the darts show `–` for the empty slots, and the next slot has the marker class
+  - the progress line runs only while holding
+  - `InfoLine` shows the popup over the hint, a route as labels, and `role="alert"` on a penalty
+  - `PlayStrip`: "Next" on the first tile only; 4 players → tight; a done tile never "Next"; a click calls `onSelect`
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
-- [ ] **Step 3:** Implement. Ring classes take their colours only from the ring tokens.
-- [ ] **Step 4:** `npm test`, `npm run typecheck`, `npm run build`. Expected: PASS. The old screens still render, now with the new colours.
-- [ ] **Step 5:** Commit `feat(ds): dart pad with ring colours`.
+- [ ] **Step 3:** Implement. Classes are prefixed `play-` (class-collision guard). A value used by one part stays in that part's CSS (via the spacing and size tokens that exist); add a token only when two parts share the value.
+- [ ] **Step 4:** `npm test`, `npm run typecheck`, `npm run build`. Expected: PASS.
+- [ ] **Step 5:** Commit `feat(ds): play components`.
 
-### Task 6: `useTurnHold`
+### Task 7: `useTurnHold`
 
 **Files:**
 - Create: `src/ui/play/useTurnHold.ts`
@@ -328,14 +379,14 @@ useTurnHold(model: PlayModel, lastAction: LastAction,
 - [ ] **Step 4:** `npm test`, `npm run typecheck`, `npm run build`. Expected: PASS.
 - [ ] **Step 5:** Commit `feat(play): turn hold timing`.
 
-### Task 7: `PlayScreen` template
+### Task 8: `PlayScreen` template
 
 **Files:**
 - Create: `src/ui/ds/templates/PlayScreen.tsx`, with its CSS in `src/ui/ds/components/play/play.css`
 - Test: `tests/ui/ds/playScreen.test.tsx`
 
 **Interfaces:**
-- Consumes Tasks 2–6.
+- Consumes Tasks 2–7.
 - Produces:
 
 ```ts
@@ -384,7 +435,7 @@ PlayScreen({ model, lastAction, onDart, onHit, onMiss, onRing, onUndo, canUndo, 
 - [ ] **Step 4:** `npm test`, `npm run typecheck`, `npm run build`. Expected: PASS.
 - [ ] **Step 5:** Commit `feat(ds): PlayScreen template`.
 
-### Task 8: `useGameSession`
+### Task 9: `useGameSession`
 
 **Files:**
 - Create: `src/ui/play/useGameSession.ts`, `src/ui/play/registry.ts`
@@ -422,7 +473,7 @@ useGameSession(type: CurrentGame['type'], navigate: Navigate): null | {
 - [ ] **Step 4:** `npm test`, `npm run typecheck`, `npm run build`. Expected: PASS.
 - [ ] **Step 5:** Commit `feat(play): game session hook`.
 
-### Task 9: Move X01
+### Task 10: Move X01
 
 **Files:**
 - Modify: `src/ui/screens/X01Game.tsx`, `tests/ui/x01.test.tsx`
@@ -443,70 +494,26 @@ useGameSession(type: CurrentGame['type'], navigate: Navigate): null | {
 - [ ] **Step 4:** `npm test`, `npm run typecheck`, `npm run build`. Expected: PASS.
 - [ ] **Step 5:** Commit `feat(play): X01 on PlayScreen`.
 
-### Task 10: Move 121
-
-Same pattern as Task 9, for `G121Game.tsx` and `tests/ui/g121.test.tsx`; the sheet is `G121PlayerSheet`. Tests to add or keep:
-- the `Darts left n` hint with a limit
-- the `Checkout` pop-up
-- `No checkout` when the round ends without one
-- solo has no strip
-
-Delete `tests/ui/g121-layout.test.ts`; it is tied to the retired screen CSS. Commit `feat(play): 121 on PlayScreen`.
-
-### Task 11: Move ATC
-
-Same pattern as Task 9, for `AtcGame.tsx` and `tests/ui/atc.test.tsx`, using `HitMissPad` via `DartPad`. The in-game ATC table goes. Tests to add or keep:
-- the `Hits n` pop-up
-- the `Finished` event
-- a finished player's tile shows `Done` and never "Next"
-
-Delete `tests/ui/atc-layout.test.ts`. Commit `feat(play): ATC on PlayScreen`.
-
-### Task 12: Move Shanghai
-
-Same pattern as Task 9, for `ShanghaiGame.tsx` and `tests/ui/shanghai.test.tsx`. Tests to add or keep:
-- the `For a Shanghai: T3` hint
-- the `Shanghai` pop-up ends the game after the hold
-- the 2×2 pad sends the right multiplier
-
-Commit `feat(play): Shanghai on PlayScreen`.
-
-### Task 13: Move Halve-It
-
-Same pattern as Task 9, for `HalveItGame.tsx` and `tests/ui/halveIt.test.tsx`. The local `HalveItPlayerSheet` moves into `PlayerSheets.tsx`. Tests to add or keep:
-- the `Safe` hint
-- the `Halved` pop-up, with the header total already halved
-- `Last Halved` in the strip
-- no board
-
-Delete `tests/ui/halveit-layout.test.ts`. Commit `feat(play): Halve-It on PlayScreen`.
-
-### Task 14: Settings page
+### Task 11: Settings page
 
 **Files:**
-- Create: `src/ui/ds/atoms/Slider.tsx` (with its CSS in `atoms.css`), `src/ui/screens/Settings.tsx`
+- Create: `src/ui/screens/Settings.tsx`
 - Modify:
   - `src/ui/nav.ts`: add `{ name: 'settings' }`
   - `src/ui/App.tsx`: the route
   - `src/ui/screens/Home.tsx`: a gear `IconButton` in the top bar's action, labelled "Settings"; add a `settings` icon to `Icon.tsx` if missing
-- Tests: `tests/ui/ds/atoms.test.tsx` (Slider), `tests/ui/settings.test.tsx`
+- Tests: `tests/ui/settings.test.tsx`
 
-**Interfaces:**
-- Produces `Slider({ label, steps, value, onChange, format }: { label: string; steps: readonly number[]; value: number; onChange: (v: number) => void; format: (v: number) => string })`.
-  - It is a native range input over the step indexes 0…n-1, so it snaps to the steps.
-  - The label is on the left and the formatted value on the right.
-  - `aria-valuetext` is the formatted value.
-  - It meets the 48px touch target and has `:focus-visible`.
+**Interfaces:** consumes `SliderRow` (Task 4) and the device settings store (Task 2).
 
 **The page:**
 - `AppScreen` with a `TopBar` titled "Settings", ← back to Home.
 - A section "Game", with two sliders:
   - "Pause after turn" (`turnHoldMs`)
   - "Switch speed" (`switchMs`)
-- Both use `TIMING_STEPS` and the `seconds()` format, and autosave via `saveDeviceSettings` on change (no Save button).
+- Both are `SliderRow`s with `TIMING_STEPS` and the `seconds()` format, and autosave via `saveDeviceSettings` on change (no Save button).
 
 - [ ] **Step 1: Write the failing tests:**
-  - the Slider snaps to the steps and shows `1.5 s`
   - Settings loads the stored values
   - a change is saved to `darts.device`
   - Home's gear navigates to `settings`
@@ -516,7 +523,53 @@ Delete `tests/ui/halveit-layout.test.ts`. Commit `feat(play): Halve-It on PlaySc
 - [ ] **Step 4:** `npm test`, `npm run typecheck`, `npm run build`. Expected: PASS.
 - [ ] **Step 5:** Commit `feat: device settings page with timing sliders`.
 
-### Task 15: Retire, guard, document, verify
+### Task 12: Checkpoint: Konsti tests X01 on his phone
+
+**Stop here.** This is a planned stop, not a question.
+- Run `npm run dev -- --host` (throwaway `.dev.vars`) and give Konsti the LAN URL.
+- He plays X01 (solo and 2–4 players) and tries the timing settings.
+- Record his findings in the ledger. Fold any that change the shared parts, `PlayScreen` or the session into a fix task before Task 13. Findings that only touch another game go to that game's task.
+- Continue only after he says so.
+
+### Task 13: Move 121
+
+Same pattern as Task 10, for `G121Game.tsx` and `tests/ui/g121.test.tsx`; the sheet is `G121PlayerSheet`. Tests to add or keep:
+- the `Darts left n` hint with a limit
+- the `Checkout` pop-up
+- `No checkout` when the round ends without one
+- solo has no strip
+
+Delete `tests/ui/g121-layout.test.ts`; it is tied to the retired screen CSS. Commit `feat(play): 121 on PlayScreen`.
+
+### Task 14: Move ATC
+
+Same pattern as Task 10, for `AtcGame.tsx` and `tests/ui/atc.test.tsx`, using `HitMissPad` via `DartPad`. The in-game ATC table goes. Tests to add or keep:
+- the `Hits n` pop-up
+- the `Finished` event
+- a finished player's tile shows `Done` and never "Next"
+
+Delete `tests/ui/atc-layout.test.ts`. Commit `feat(play): ATC on PlayScreen`.
+
+### Task 15: Move Shanghai
+
+Same pattern as Task 10, for `ShanghaiGame.tsx` and `tests/ui/shanghai.test.tsx`. Tests to add or keep:
+- the `For a Shanghai: T3` hint
+- the `Shanghai` pop-up ends the game after the hold
+- the 2×2 pad sends the right multiplier
+
+Commit `feat(play): Shanghai on PlayScreen`.
+
+### Task 16: Move Halve-It
+
+Same pattern as Task 10, for `HalveItGame.tsx` and `tests/ui/halveIt.test.tsx`. The local `HalveItPlayerSheet` moves into `PlayerSheets.tsx`. Tests to add or keep:
+- the `Safe` hint
+- the `Halved` pop-up, with the header total already halved
+- `Last Halved` in the strip
+- no board
+
+Delete `tests/ui/halveit-layout.test.ts`. Commit `feat(play): Halve-It on PlayScreen`.
+
+### Task 17: Retire, guard, document, verify
 
 **Files:**
 - **Delete:**
@@ -529,10 +582,9 @@ Delete `tests/ui/halveit-layout.test.ts`. Commit `feat(play): Halve-It on PlaySc
   - game screens import no screen CSS
   - nothing imports `GameLayout` or `Scoreboard`
   - every `*Game.tsx` renders `PlayScreen`
-- **Modify:** `docs/design/CONVENTIONS.md`:
-  - the play parts in the parts list
-  - the ring colours
-  - the Settings page as the home of device settings
+- **Modify:**
+  - `docs/design/parts.md`: statuses of the parts built and retired in this plan; remove the allow-list entries that are left
+  - `docs/design/CONVENTIONS.md`: the ring colours, and the Settings page as the home of device settings
 
 - [ ] **Step 1:** Write the guard tests. Run them; they should already pass once the deletions are done. Run them before deleting to see them catch the old imports.
 - [ ] **Step 2:** Delete the retired parts. The dead-part report test must stay green.

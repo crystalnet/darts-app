@@ -12,6 +12,7 @@ These are binding for every screen and component. Full reasoning: `docs/superpow
   - `templates/` (AppScreen, SetupLayout, GameLayout)
 - **Screens** (`src/ui/screens/`) compose `ds/` parts. They never build their own buttons, inputs, tables or colours.
 - **Missing a part?** Add it to `ds/` at the right level and reuse it. Don't make a one-off in a screen.
+- **Parts list:** `docs/design/parts.md` lists every part by level and scope (shared, or play-only in `ds/components/play/`) and the piece that builds it. Update it with every new or retired part.
 
 ## Rules
 - **Icons are functions, images are identities.**
@@ -41,7 +42,7 @@ Every screen, not only the game screens, splits into three zones in this order:
 - **Prefer symmetry and symmetrical alignment.** Repeated items share one structure with reserved slots (empty slots keep their height, e.g. the "Next" badge slot), so names, values and sub lines sit on the same baselines. Centre-aligned content in cards; equal widths in rows.
 - **Sentence case for all UI text:** first letter capital, rest lower case, except proper names and abbreviations (X01, ATC, T20/D12). Enforced by `tests/ui/ds/sentence-case.test.ts`.
 - **Rules in the title:** a game's title carries its rule summary (`301 · Double out · Leg 1`, no chips); the info button next to it opens "How to play", text generated from the settings in `src/domain/rules.ts`.
-- **One player strip** (`PlayerStrip`, props `{ id, name, value, sub?, current?, next?, flash? }`) for X01. ATC lists its players in a tappable table.
+- **One player strip** in every game (`PlayerStrip` today; `PlayStrip` of `PlayerTile`s from piece 2, see `parts.md`).
 
 ## Spacing
 Four semantic tokens on the 4/8/12/16/24 scale. Use them for every `gap`, `padding`, `margin`:
