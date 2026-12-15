@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play screen mockup: Around the Clock</title>
+<style>
+:root {
+  --surface:#0f1511; --sc:#1b211d; --sc-high:#252b27; --sc-highest:#303632;
+  --on-surface:#dee4dd; --on-var:#c0c9c0; --outline:#8a938a; --outline-var:#404941;
+  --primary:#7fdb9c; --on-primary:#00391a; --pc:#10512c; --on-pc:#9cf6b6;
+  --error:#ffb4ab; --on-error:#690005; --gold:#f2c14e; --on-gold:#3d2e00;
+  --success:var(--primary); --on-success:var(--on-primary);
+  --penalty:var(--error); --on-penalty:var(--on-error);
+  --highlight:var(--gold); --on-highlight:var(--on-gold);
+  --font-text:'Roboto',system-ui,sans-serif;
+  --font-num:'Roboto Flex','Roboto',system-ui,sans-serif;
+  --hold:1500ms; --tr:500ms; --ease:cubic-bezier(0.2,0,0,1);
+}
+* { box-sizing:border-box; }
+body { margin:0; background:#060807; color:var(--on-surface); font-family:var(--font-text);
+  display:flex; gap:40px; justify-content:center; align-items:flex-start; padding:24px; }
+.notes { max-width:340px; font-size:15px; line-height:1.5; color:var(--on-var); }
+.notes h1 { font-size:20px; color:var(--on-surface); margin:0 0 8px; }
+.notes h2 { font-size:15px; color:var(--on-surface); margin:20px 0 4px; }
+.notes ol, .notes ul { padding-left:20px; margin:4px 0; }
+.notes label { display:block; margin:6px 0; }
+.notes button { font:inherit; background:var(--sc-highest); color:var(--on-surface); border:0; border-radius:8px; padding:6px 10px; margin:2px 4px 2px 0; cursor:pointer; }
+
+/* phone */
+.phone { width:390px; height:844px; background:var(--surface); border-radius:36px; overflow:hidden;
+  display:flex; flex-direction:column; box-shadow:0 0 0 10px #1a1d1b; flex:none; }
+.bar { height:56px; display:flex; align-items:center; padding:0 8px; gap:4px; flex:none; }
+.bar .ic { width:44px; height:44px; display:grid; place-items:center; font-size:22px; color:var(--on-surface); }
+.bar .title { flex:1; font-size:18px; font-weight:500; }
+.bar .quit { color:var(--error); font-weight:500; padding:0 12px; }
+
+/* header */
+.header { position:relative; height:154px; flex:none; overflow:hidden; padding:0 16px; }
+.hcontent { position:absolute; inset:0 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.hname { font-size:20px; font-weight:500; display:flex; gap:8px; align-items:center; }
+.won { font-size:12px; font-weight:700; background:var(--sc-highest); color:var(--on-var); border-radius:999px; padding:2px 8px; }
+.big { font-family:var(--font-num); font-weight:800; font-size:96px; line-height:0.95; font-variant-numeric:tabular-nums; letter-spacing:-2px; }
+.hmeta { font-size:14px; color:var(--on-var); display:flex; gap:12px; }
+.hmeta b { color:var(--on-surface); font-weight:500; }
+.hmeta b.lt-penalty { color:var(--penalty); }
+.header.pulse { animation:pulse 600ms var(--ease); }
+@keyframes pulse { 0%{background:transparent} 25%{background:color-mix(in srgb,var(--penalty) 28%,transparent)} 100%{background:transparent} }
+.hcontent.out { transform:translateY(140px) scale(.5); opacity:0; transition:transform calc(var(--tr)/2) var(--ease), opacity calc(var(--tr)/2) ease-in; }
+.hcontent.pre { transform:translateY(160px) scale(.5); opacity:0; }
+.hcontent.in { transform:none; opacity:1; transition:transform calc(var(--tr)/2) var(--ease), opacity calc(var(--tr)/2) var(--ease); }
+
+/* darts */
+.darts { height:56px; flex:none; display:flex; gap:10px; padding:0 16px; align-items:center; justify-content:center; }
+.slot { flex:0 0 84px; height:48px; border-radius:12px; background:var(--sc); display:grid; place-items:center;
+  font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--on-surface); border:2px solid transparent; transition:background 150ms; }
+.slot.empty { color:var(--outline); font-weight:400; }
+.slot.next { border-color:var(--primary); }
+.total { width:76px; height:48px; border-radius:12px; display:grid; place-items:center; font-family:var(--font-num);
+  font-weight:800; font-size:26px; font-variant-numeric:tabular-nums; }
+.total.penalty { color:var(--penalty); text-decoration:line-through; }
+.holdbar { height:3px; margin:4px auto 0; width:272px; border-radius:2px; background:transparent; overflow:hidden; flex:none; }
+.holdbar i { display:block; height:100%; width:0; background:var(--outline); }
+.holdbar.run i { width:100%; transition:width var(--hold) linear; }
+.hidebar .holdbar { visibility:hidden; }
+
+/* message line */
+.msg { height:40px; flex:none; display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--on-var); }
+.pill { font-weight:700; border-radius:999px; padding:5px 14px; font-size:16px; animation:pop 250ms var(--ease); transition:opacity calc(var(--tr)/2) ease-in, transform calc(var(--tr)/2) var(--ease); }
+.msg.out .pill { opacity:0; transform:translateY(20px); }
+.pill.score { background:var(--sc-highest); color:var(--on-surface); font-size:18px; }
+.pill.score span { font-weight:500; color:var(--on-var); margin-right:6px; }
+@keyframes pop { from{transform:scale(.85);opacity:0} to{transform:none;opacity:1} }
+.pill.penalty { background:var(--penalty); color:var(--on-penalty); }
+.pill.success { background:var(--success); color:var(--on-success); }
+.pill.highlight { background:var(--highlight); color:var(--on-highlight); }
+.pill.highlight.beginner { background:transparent; color:var(--highlight); box-shadow:inset 0 0 0 2px var(--highlight); }
+.pill.info { background:var(--sc-highest); color:var(--on-surface); font-weight:500; }
+.lt-penalty { color:var(--penalty); font-weight:500; }
+
+/* aim slot */
+.aim { height:44px; flex:none; display:flex; align-items:center; justify-content:center; gap:8px; }
+.route { display:flex; gap:6px; }
+.route span { background:var(--sc-high); border-radius:8px; padding:4px 10px; font-weight:700; font-size:15px; }
+.aim small { color:var(--on-var); font-size:13px; }
+
+/* strip */
+.strip { height:84px; flex:none; margin-top:4px; display:flex; gap:6px; padding:8px 16px 0; overflow:hidden; }
+.tile { flex:1 1 0; min-width:0; border-radius:14px; background:var(--sc); padding:8px 12px; display:flex; flex-direction:column; justify-content:center; gap:4px;
+  border:1px solid var(--outline-var); cursor:pointer; transition:transform var(--tr) var(--ease), opacity var(--tr) var(--ease); position:relative; }
+.tile .top { display:flex; align-items:center; gap:6px; min-width:0; }
+.tile .tn { font-size:15px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.tile .tv { margin-left:auto; font-family:var(--font-num); font-weight:800; font-size:24px; font-variant-numeric:tabular-nums; line-height:1; flex:none; }
+.tile .tt { font-size:12px; color:var(--on-var); display:flex; gap:10px; white-space:nowrap; }
+.tile .tt b { color:var(--on-surface); font-weight:500; }
+.tile .tt b.lt-penalty { color:var(--penalty); }
+.tile .won { flex:none; }
+/* "Next" sits on the tile's top edge, so it costs no line at any density */
+.tile .nx { position:absolute; top:-8px; left:10px; font-size:11px; font-weight:700; line-height:14px; color:var(--on-pc); background:var(--pc); border-radius:999px; padding:0 7px; }
+/* 3 tiles: same row layout, smaller */
+.mid .tile { padding:6px 8px; }
+.mid .tile .tn { font-size:14px; }
+.mid .tile .tv { font-size:21px; }
+.mid .tile .tt { font-size:11px; gap:6px; }
+.mid .tile .won { padding:1px 6px; font-size:11px; }
+/* 4-5 tiles: stacked name / score / Last */
+.tiny .tile { padding:6px 8px; gap:2px; }
+.tiny .tile .top { flex-direction:column; align-items:stretch; gap:2px; }
+.tiny .tile .tn { font-size:14px; }
+.tiny .tile .tv { margin-left:0; font-size:21px; }
+.tiny .tile .tt { font-size:11px; }
+.tiny .tile .avg { display:none; }
+.tiny .tile .won { position:absolute; top:5px; right:5px; padding:0 5px; font-size:10px; }
+.tiny .tile.haswon .tn { padding-right:16px; }
+.tile.first { border-color:var(--primary); }
+.tile.leave { transform:translateY(-200px) scale(1.4); opacity:0; }
+.tile.enter { transform:translateX(60px); opacity:0; transition:none; }
+.strip.shift .tile:not(.leave) { transform:translateX(calc(-100% - 8px)); }
+.tile { transition-duration:calc(var(--tr)/2); }
+
+/* pad */
+.pad { flex:1; display:flex; flex-direction:column; gap:6px; padding:6px 16px 0; }
+.mods { display:flex; gap:6px; }
+.mods button { flex:1; height:40px; border-radius:999px; border:0; font:inherit; font-weight:500; background:var(--sc-high); color:var(--on-surface); cursor:pointer; }
+.mods button.on { background:var(--pc); color:var(--on-pc); }
+.grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+.row { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.key { height:52px; border-radius:12px; border:0; background:var(--sc-high); color:var(--on-surface); font:inherit; font-size:19px; font-weight:500; cursor:pointer; }
+.key:active { background:var(--sc-highest); }
+.key:disabled { opacity:.35; }
+.undo { height:52px; margin:8px 16px 14px; border-radius:999px; border:0; background:transparent; color:var(--primary); font:inherit; font-weight:500; font-size:16px; cursor:pointer; flex:none; }
+
+.big.display { font-size:64px; line-height:1.4; }
+.aim.board { height:auto; flex:1; min-height:0; flex-direction:column; gap:4px; }
+.aim.board svg { flex:1; min-height:0; width:100%; }
+.aim .help { font-size:13px; color:var(--on-var); height:16px; }
+.db-cell { stroke:var(--outline); stroke-width:.8; }
+.has-lit .db-cell:not(.lit) { opacity:.16; }
+.db-glow { fill:none; stroke:var(--primary); stroke-width:6; }
+.db-num { fill:var(--on-surface); opacity:.5; font-weight:700; font-size:26px; text-anchor:middle; dominant-baseline:central; }
+.hitmiss { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:6px 16px 0; flex:none; }
+.hitmiss button { height:104px; border:0; border-radius:16px; color:#fff; font:inherit; font-size:32px; font-weight:500; cursor:pointer; }
+.hitmiss .hit { background:#1f8a4c; } .hitmiss .miss { background:#d23a2f; }
+.slot.hit { color:#7fdb9c; } .slot.miss { color:var(--on-var); font-weight:500; }
+
+/* tile v2: name / [score | stats stacked] ; Next is a quiet tab */
+.tile.first { border-color:var(--outline-var) !important; }
+.tile .nx { background:var(--surface) !important; color:var(--primary) !important; border:1px solid var(--outline-var); font-weight:500 !important; }
+.tile .body { display:flex; align-items:center; gap:10px; min-width:0; }
+.tile .body .tv { margin-left:0 !important; }
+.tile .body .tt { flex-direction:column; gap:0 !important; line-height:1.3; }
+.tiny .tile .body { flex-direction:column; align-items:flex-start; gap:2px; }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="bar"><span class="ic">←</span><span class="title" id="title">Around the Clock</span><span class="ic"><span style="width:22px;height:22px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700">i</span></span><span class="quit">Quit</span></div>
+  <div class="header" id="header"><div class="hcontent" id="hc"></div></div>
+  <div class="darts" id="darts"></div>
+  <div class="holdbar" id="holdbar"><i></i></div>
+  <div class="msg" id="msg"></div>
+  <div class="strip" id="strip"></div>
+  <div class="aim board" id="aim"><svg id="board" viewBox="-232 -232 464 464"></svg></div>
+  <div class="hitmiss"><button class="hit" id="hit">Hit</button><button class="miss" id="miss">Miss</button></div>
+  <button class="undo" id="undo">↶ Undo</button>
+</div>
+
+<div class="notes">
+  <h1>Play screen: Around the Clock</h1>
+  <p>Same rules as the X01 mockup: next dart outlined, hold 1500 ms, switch 500 ms, pop-up fades with the switch, "Last" keeps the previous turn during the hold.</p>
+  <p><b>v6:</b> one wording pattern like X01 ("Avg 52.1 · Last 60"): "Rate 73% · Last 3"; pop-up "Hits 2" like "Score 45"; finished tile "Done" with "Rate 54% · Darts 39"; the note under the darts is just "Final turn".</p>
+  <p><b>v5:</b> a finished player's tile: "Done", with "39 darts" and the hit rate beside it.</p>
+  <p><b>v4:</b> the final-turn note sits in the line under the darts (same place as the X01 checkout route).</p>
+  <p><b>tiles:</b> score left under the name, stats stacked beside it; "Next" is a quiet tab, no green outline.</p>
+  <p><b>v2:</b> strip moved above the board, same place as in X01.</p>
+  <h2>What's different from X01</h2>
+  <ul>
+    <li>Big number = the target. No label, like X01: the lit segment on the board says what it is.</li>
+    <li>"Hit rate" instead of Avg (header and tiles). "Last" = hits in the last turn.</li>
+    <li>Darts show Hit / Miss.</li>
+    <li>Pop-up: "2 hits", gold outline "3 in a row", green "Finished · 41 darts".</li>
+    <li>The board takes the space the X01 pad uses. Once someone finished, a line above the board says "Anna finished in 41 darts. Final turn".</li>
+    <li>Strip value = the target, or "41 darts" once finished. Finished players sit at the end and never get "Next".</li>
+  </ul>
+  <h2>Try</h2>
+  <button onclick="demo([1,1,1])">3 hits</button>
+  <button onclick="demo([1,0,1])">2 hits</button>
+  <button onclick="jumpEnd()">Anna on Bull</button>
+  <h2>Players</h2>
+  <button onclick="setPlayers(1)">1 (solo)</button><button onclick="setPlayers(2)">2</button><button onclick="setPlayers(3)">3</button><button onclick="setPlayers(4)">4</button>
+  <h2>What I'd like your take on</h2>
+  <ol>
+    <li>Board size and the space split between board and pad.</li>
+    <li>"Hit rate 62%" vs something shorter in the tiles.</li>
+    <li>Solo (1 player): no strip, the board grows.</li>
+  </ol>
+</div>
+
+<script>
+const ORDER = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const R = { bull:6.35, ob:15.9, ti:99, to:107, di:162, do:170 };
+const SEQ = [...Array(20)].map((_, i) => i + 1).concat([25]);
+const ALL = [
+  { id:'a', name:'Anna', target:7, hits:6, darts:12, last:{text:'2'} },
+  { id:'b', name:'Ben', target:12, hits:11, darts:15, last:{text:'3'} },
+  { id:'c', name:'Chris', target:3, hits:2, darts:12, last:{text:'0'} },
+  { id:'d', name:'Dana-Marie', target:9, hits:8, darts:15, last:{text:'1'} },
+];
+let players = ALL.slice(0, 3), cur = 0, turn = [], holding = null, history = [], startTarget = null;
+const $ = id => document.getElementById(id);
+const tlabel = t => t === null ? 'Done' : t === 25 ? 'Bull' : String(t);
+const rate = p => p.darts ? Math.round(p.hits / p.darts * 100) + '%' : '–';
+const hitsText = n => n === 1 ? '1 hit' : n + ' hits';
+const value = p => p.target === null ? p.darts + ' darts' : tlabel(p.target);
+const nextTarget = t => { const i = SEQ.indexOf(t); return i === SEQ.length - 1 ? null : SEQ[i + 1]; };
+
+function pt(r, deg) { const a = deg * Math.PI / 180; return [r * Math.cos(a), r * Math.sin(a)]; }
+function sector(r1, r2, a1, a2) {
+  const [x1, y1] = pt(r2, a1), [x2, y2] = pt(r2, a2), [x3, y3] = pt(r1, a2), [x4, y4] = pt(r1, a1);
+  return `M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`;
+}
+function board(target) {
+  let h = `<circle r="228" fill="#000"/>`, glow = '';
+  const bands = [[R.ob, R.ti, 'S'], [R.ti, R.to, 'T'], [R.to, R.di, 'S'], [R.di, R.do, 'D']];
+  ORDER.forEach((n, i) => {
+    const a = -90 + i * 18, even = i % 2 === 0;
+    bands.forEach(([r1, r2, ring]) => {
+      const fill = ring === 'S' ? (even ? '#000' : '#e6d3a8') : (even ? '#d23a2f' : '#1f8a4c');
+      const lit = n === target; const d = sector(r1, r2, a - 9, a + 9);
+      h += `<path class="db-cell ${lit ? 'lit' : ''}" d="${d}" fill="${fill}"/>`;
+      if (lit) glow += `<path class="db-glow" d="${d}"/>`;
+    });
+    const [x, y] = pt(205, a);
+    h += `<text class="db-num" x="${x}" y="${y}">${n}</text>`;
+  });
+  const bl = target === 25;
+  h += `<circle class="db-cell ${bl ? 'lit' : ''}" r="${R.ob}" fill="#1f8a4c"/><circle class="db-cell ${bl ? 'lit' : ''}" r="${R.bull}" fill="#d23a2f"/>`;
+  if (bl) glow += `<circle class="db-glow" r="${R.ob}"/>`;
+  $('board').setAttribute('class', target ? 'has-lit' : '');
+  $('board').innerHTML = h + glow;
+}
+
+function order(from) {
+  const o = []; for (let i = 1; i < players.length; i++) o.push(players[(from + i) % players.length]);
+  return o.filter(p => p.target !== null).concat(o.filter(p => p.target === null));
+}
+function renderHeader(p, target, el) {
+  el.innerHTML = `<div class="hname">${players.length > 1 ? p.name : ''}</div>
+    <div class="big ${target === 25 || target === null ? 'display' : ''}">${target === null ? p.darts + ' darts' : tlabel(target)}</div>
+    <div class="hmeta"><span>Rate <b>${rate(p)}</b></span><span>Last <b>${p.last ? p.last.text : '–'}</b></span></div>`;
+}
+function renderDarts(ds, next) {
+  let h = '';
+  for (let i = 0; i < 3; i++) {
+    const d = ds[i];
+    h += d !== undefined ? `<div class="slot ${d ? 'hit' : 'miss'}">${d ? 'Hit' : 'Miss'}</div>` : `<div class="slot empty ${i === next ? 'next' : ''}">–</div>`;
+  }
+  $('darts').innerHTML = h;
+}
+function renderMsg(ev) { $('msg').innerHTML = ev ? `<span class="pill ${ev.kind} ${ev.level || ''}">${ev.text}</span>` : ''; }
+function renderHelp() {
+  const f = players.filter(p => p.target === null);
+  $('msg').innerHTML = f.length && players.length > 1 ? `<small style="color:var(--on-var);font-size:13px">Final turn</small>` : '';
+}
+function renderStrip(list) {
+  $('strip').style.display = players.length > 1 ? '' : 'none';
+  $('strip').className = 'strip' + (list.length === 3 ? ' mid' : '') + (list.length >= 4 ? ' tiny' : '');
+  $('strip').innerHTML = list.map((p, i) => {
+    const nx = i === 0 && p.target !== null;
+    return `<div class="tile ${nx ? 'first' : ''}" data-id="${p.id}">${nx ? '<span class="nx">Next</span>' : ''}
+    <div class="top"><span class="tn">${p.name}</span></div>
+    <div class="body"><span class="tv">${p.target === null ? 'Done' : value(p)}</span><div class="tt"><span class="avg">Rate <b>${rate(p)}</b></span>${p.target === null ? `<span>Darts <b>${p.darts}</b></span>` : ''}${p.target === null ? '' : `<span>Last <b>${p.last ? p.last.text : '–'}</b></span>`}</div></div></div>`; }).join('');
+}
+function render() {
+  const p = players[cur];
+  renderHeader(p, p.target, $('hc'));
+  renderDarts(turn, turn.length);
+  renderMsg(null); renderHelp();
+  board(p.target);
+  renderStrip(order(cur));
+}
+
+function speed() { return 1; }
+function throwDart(hit) {
+  if (holding) finishHold(true);
+  const p = players[cur];
+  if (p.target === null) return;
+  history.push(JSON.stringify({ players, cur, turn }));
+  turn.push(hit); p.darts++;
+  if (hit) { p.hits++; p.target = nextTarget(p.target); }
+  if (p.target === null || turn.length === 3) endTurn();
+  else render();
+}
+function endTurn() {
+  const p = players[cur];
+  const prevLast = p.last;
+  const n = turn.filter(Boolean).length;
+  let ev;
+  if (p.target === null) { p.last = { text:'Finished' }; ev = { kind:'success', text:'Finished' }; }
+  else { p.last = { text:String(n) }; ev = n === 3 ? { kind:'highlight', level:'beginner', text:'3 in a row' } : { kind:'score', text:`<span>Hits</span>${n}` }; }
+  renderHeader({ ...p, last: prevLast }, p.target, $('hc'));
+  renderDarts(turn, null); renderMsg(ev); board(p.target);
+  renderStrip(order(cur));
+  const hb = $('holdbar'); hb.classList.remove('run'); void hb.offsetWidth; hb.classList.add('run');
+  let ni = cur; for (let k = 1; k <= players.length; k++) { const j = (cur + k) % players.length; if (players[j].target !== null) { ni = j; break; } }
+  holding = { nextIdx: ni, timer: setTimeout(() => finishHold(false), 1500) };
+}
+function finishHold(skip) {
+  const h = holding; if (!h) return;
+  clearTimeout(h.timer); holding = null; $('holdbar').classList.remove('run');
+  const solo = players.length === 1;
+  cur = h.nextIdx; turn = [];
+  if (skip || solo) { render(); return; }
+  const hc = $('hc'); hc.classList.add('out'); $('msg').classList.add('out');
+  const first = document.querySelector('.tile.first'); if (first) first.classList.add('leave');
+  $('strip').classList.add('shift');
+  setTimeout(() => {
+    hc.classList.remove('out'); hc.classList.add('pre'); $('msg').classList.remove('out');
+    render();
+    requestAnimationFrame(() => { hc.classList.remove('pre'); hc.classList.add('in'); setTimeout(() => hc.classList.remove('in'), 250); });
+  }, 250);
+}
+function undo() {
+  if (!history.length) return;
+  if (holding) { clearTimeout(holding.timer); holding = null; $('holdbar').classList.remove('run'); }
+  const s = JSON.parse(history.pop()); players = s.players; cur = s.cur; turn = s.turn; render();
+}
+function demo(list) { let i = 0; const step = () => { if (i < list.length) { throwDart(!!list[i]); i++; setTimeout(step, 350); } }; step(); }
+function jumpEnd() { if (holding) finishHold(true); cur = 0; turn = []; players[0].target = 25; players[0].darts = 38; players[0].hits = 20; render(); }
+function setPlayers(n) { if (holding) { clearTimeout(holding.timer); holding = null; } players = JSON.parse(JSON.stringify(ALL.slice(0, n))); cur = 0; turn = []; history = []; render(); }
+$('hit').onclick = () => throwDart(true);
+$('miss').onclick = () => throwDart(false);
+$('undo').onclick = undo;
+document.documentElement.style.setProperty('--tr', '500ms');
+document.documentElement.style.setProperty('--hold', '1500ms');
+render();
+</script>
+</body>
+</html>
