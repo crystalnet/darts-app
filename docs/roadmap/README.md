@@ -8,6 +8,7 @@ One file per feature: goal, rules, settings, stats, open questions. When a featu
 | Stats: bust-turn toggle | [stats-bust-toggle.md](stats-bust-toggle.md) | Proposed |
 | Around the Clock variants | [atc-variants.md](atc-variants.md) | Proposed |
 | X01 options (sets, master out) | [x01-options.md](x01-options.md) | Proposed |
+| Board-order dart input (setting) | [board-input.md](board-input.md) | Proposed |
 | Test gaps | [test-gaps.md](test-gaps.md) | Proposed (before bigger changes) |
 | Player levels (beginner, intermediate, advanced) | [player-levels.md](player-levels.md) | Later |
 | 121 checkout practice | [game-121.md](game-121.md) | Later |
