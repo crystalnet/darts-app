@@ -92,6 +92,7 @@ Each item is defined once. Words in quotes are what the user sees; section 6 set
 | I35 | Game's fate | What happens to this game if I…? (scorer) | Back: it keeps running · "Quit": saved as "Abandoned" · start another: the running one is saved and replaced · "Delete" (past game): gone from History and Stats | G, D |
 | I36 | Game list | What can I play? (scorer) | The five games | app |
 | I37 | Player profile | How good is this player? (scorer, any) | Per game the player has played: I15 usual form, I30 records, "Games" count, last played. X01: "3-dart average" and "Scoring average" (without darts before doubling in and darts once a finish is possible), each one figure across all X01 games | R |
+| I40 | Device settings | How does the app behave on this phone? (any) | "Pause after turn" (how long a finished turn stays), "Switch speed" (how fast the next player comes in) | D |
 | I38 | Highlights | Was that turn something special? (thrower) | **Fixed, beginner:** X01 100+ ("Ton") · 121 checkout within 2 turns · ATC all 3 darts hit · Sh all 3 darts on the number · HI all 3 darts on target. **Fixed, advanced:** X01 140+, 180, a checkout of 100+ · 121 checkout in 1 turn · ATC all 3 darts hit with the Doubles or Triples ring · HI all 3 on a double, triple or bull target. **Personal:** a turn better than your best turn so far ("Your best turn") | G, R |
 
 ## 4. Priority per moment
@@ -195,7 +196,8 @@ For one player, one game, one comparison group:
 
 | Screen | Moments | Leads to |
 |---|---|---|
-| Home | M1, M2 | Setup, running game, Stats, History, About |
+| Home | M1, M2 | Setup, running game, Stats, History, Settings, About |
+| Settings | – | I40; back to Home |
 | Setup (per game) | M3, M3b | Game · player edit · player profile ↓ · rules ↓ |
 | Game (per game) | M4–M11, M13 | Rules ↓, player details ↓ (M11), Quit, Home (game keeps running) |
 | Result | M12 | Player details ↓, Undo back into the game, Play again, Home |

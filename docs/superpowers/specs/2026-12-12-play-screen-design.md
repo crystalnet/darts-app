@@ -186,9 +186,9 @@ Piece 1 can ship on its own. Piece 2 ships when all five games are moved.
 - How the registry is typed.
 - Splitting files to stay under 300 lines.
 
-## 12. Mockup decisions (2026-12-13/14)
+## 12. Mockup decisions (2026-12-13/15)
 
-Settled with Konsti on clickable mockups (X01, ATC). They change sections 2, 4 and 6 as follows. The zone and wording rules also went into `CONVENTIONS.md` ("Screen zones", "Words on screen").
+Settled with Konsti on clickable mockups (X01, ATC; static ones for Shanghai, Halve-It, 121). They change sections 2, 4 and 6 as follows. The zone and wording rules also went into `CONVENTIONS.md` ("Screen zones", "Words on screen").
 
 **Layout, every game, top to bottom**
 1. Bar.
@@ -215,4 +215,18 @@ Settled with Konsti on clickable mockups (X01, ATC). They change sections 2, 4 a
 
 **Solo:** no strip; the middle (board) grows.
 
-**Still open:** the hold progress line under the darts (Claude's addition), and an explicit OK on the pop-up colours. Shanghai, 121 and Halve-It get mockups in the same pattern.
+**Hold progress line:** a thin line directly under the darts fills from left to right during the hold, so the player sees the app is about to switch. Only during the hold.
+
+**Pop-up colours:** as listed under "Turn end" (OK'd 2026-12-15).
+
+**Shanghai, Halve-It, 121 (2026-12-15)**
+- Shanghai, Halve-It: the big number is the round's **target** (Halve-It text targets like "Any double" at display size); the total goes in the line below: `Total 24 · Rate 60% · Last 9`. Strip tiles show the total with `Rate` / `Last`.
+- Shanghai: board (current number lit) and a 2×2 pad: `S3`, `D3`, `T3`, `Miss`. Hint while throwing: what is missing for a Shanghai ("For a Shanghai: T3"). Pop-up "Shanghai" (success green).
+- Halve-It: **no board** (the full pad leaves no room; the big text names the target). Hint "Safe" once the target was hit. Pop-up "Halved" (penalty red); the header total is already halved during the hold. A halved turn's `Last` reads "Halved".
+- 121: title `121 · Round 2`; the round target goes in the line under the number: `Target 122 · Out 1/1 · Last 60`. Info line with a dart limit: `Darts left 8 · Checkout T10 D16`. Pop-up "Checkout" (green). Strip tiles: remaining with `Out` / `Last`.
+
+**Ring colours on the pads** (board colours): Single sisal, Double board red, Triple board green, Miss board black (the outer ring). Shanghai's keys get a tinted fill of their colour. In the full pad the Single/Double/Triple row is tinted, the selected one filled in its full colour; number keys stay neutral, Miss is black. ATC's Hit/Miss pad: Miss becomes black too (Hit stays green), so Miss looks the same everywhere.
+
+**Spacing:** more space between the strip and the board (mockup: 14 px).
+
+**Settings page (device):** a new Settings page, reached from a gear icon on Home, for settings of this device. Two sliders: "Pause after turn" (the hold, default 1.5 s) and "Switch speed" (the switch, default 0.5 s). Both snap to an increasing scale: 150, 300, 500, 1000, 1500, 2000 ms. Reduced motion: the switch is instant, the pause stays. No preview. Later home of "Dart input: Grid / Board" (`docs/roadmap/board-input.md`).
